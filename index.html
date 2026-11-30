@@ -149,7 +149,6 @@ table.yt td.r .w{color:var(--red)}
 table.yt td .p{font-size:10px;line-height:1.25;color:var(--mine);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 table.yt td.na{background:#e9ebef;cursor:default}
 table.yt td.today{background:var(--today)}
-table.yt td.fest{box-shadow:inset 3px 0 0 #e9a3ab}
 @media (max-width:899px){ table.yt .mcol.hide{display:none} }
 
 /* ---------- カレンダー（2年半） ---------- */
@@ -261,7 +260,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-12';
+const APP_VERSION = '2026-11-30-13';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -624,8 +623,7 @@ function yearHtml(){
       const hide = (m <= 6) !== (S.half === 0) ? ' hide' : '';
       if (d > daysIn(y,m)){ tr += `<td class="mcol na${hide}"></td>`; continue; }
       const day = ds(y,m,d), e = S.entries.get(day);
-      const fest = labelsFor(day).some(l => !S.holidays.has(day) || l.t !== S.holidays.get(day));
-      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${day===td?' today':''}${fest?' fest':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${e && e.plan ? `<div class="p${colCls(e.color)}">${esc(e.plan)}</div>` : ''}</td>`;
+      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${day===td?' today':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${e && e.plan ? `<div class="p${colCls(e.color)}">${esc(e.plan)}</div>` : ''}</td>`;
     }
     body += tr + '</tr>';
   }
@@ -633,7 +631,7 @@ function yearHtml(){
   <div class="navrow"><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
   <div class="half"><button data-act="h0" class="${S.half===0?'on':''}">1月〜6月</button><button data-act="h1" class="${S.half===1?'on':''}">7月〜12月</button></div>
   <div class="paper">
-    <div class="yhead"><b>${y}　年間計画表</b><span class="lb">マスを押すと書けます。左に色の線があるのは祭典・行事の日</span></div>
+    <div class="yhead"><b>${y}　年間計画表</b><span class="lb">マスを押すと書けます</span></div>
     <div class="ywrap"><table class="yt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
 }
