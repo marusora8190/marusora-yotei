@@ -94,6 +94,7 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 /* ---------- 文字の色（黒・赤・青） ---------- */
 .c-red{color:var(--cred) !important}
 .c-blue{color:var(--cblue) !important}
+.c-black{color:var(--mine) !important}
 .cp{display:inline-flex;gap:4px;flex:none}
 .cb{border:2px solid #d5d9e0;background:#fff;border-radius:16px;padding:2px 11px;font-weight:bold;font-size:14px;line-height:1.4;color:var(--mine)}
 .cb.c-red{border-color:#f1c4ca} .cb.c-blue{border-color:#c4d3f3}
@@ -118,8 +119,8 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .wday .h small{font-size:13px}
 .wday .h.r{color:var(--red)}
 .wday .h .mo{font-size:12px;color:var(--sub)}
-textarea.wt{width:100%;min-height:58px;border:0;border-bottom:1px dotted var(--dot);background:transparent;resize:none;padding:4px 2px;line-height:1.5;color:var(--mine);font-weight:700;overflow:hidden}
-textarea.wt:focus{outline:none;background:#f7f9ff}
+.wt{width:100%;min-height:58px;border:0;border-bottom:1px dotted var(--dot);background:transparent;padding:4px 2px;line-height:1.5;color:var(--mine);font-weight:700;font-size:16px;white-space:pre-wrap;word-break:break-word;outline:none;-webkit-user-select:text;user-select:text}
+.wt:focus{outline:none;background:#f7f9ff}
 .memo h3{margin:0 0 4px;font-size:15px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
 textarea.memo-t{width:100%;min-height:340px;border:0;resize:vertical;padding:4px 2px;line-height:32px;color:var(--mine);font-weight:700;
   background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--dot) 31px,var(--dot) 32px)}
@@ -181,7 +182,9 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 .dlg .navd button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;color:var(--ink)}
 .dlg .info{font-size:13px;color:var(--sub);margin:6px 0 8px;line-height:1.5}
 .dlg label{display:block;font-size:13px;color:var(--ink);font-weight:bold;margin:10px 0 4px}
-.dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.5;color:var(--mine);font-weight:700}
+.dlg .rich#dBody{width:100%;min-height:150px;max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.5;color:var(--mine);font-weight:700;font-size:16px;white-space:pre-wrap;word-break:break-word;outline:none;background:#fff;-webkit-user-select:text;user-select:text}
+.dlg .rich#dBody:focus{border-color:var(--ink)}
+.chint{font-size:12px;color:var(--sub);margin:-2px 0 4px}
 .dlg input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--mine);font-weight:700}
 .dlg input::placeholder,.dlg textarea::placeholder{font-weight:normal;color:#9aa1ab}
 .dlg .btns{display:flex;gap:8px;margin-top:14px}
@@ -253,7 +256,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-10';
+const APP_VERSION = '2026-11-30-11';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -345,6 +348,109 @@ function chotomeText(m, second){
   const c = S.chotome[m]; if (!c) return '';
   return second ? `朝${c.am_second}　夕${c.pm_second}` : `朝${c.am_first}　夕${c.pm_first}`;
 }
+// ===== 文字の塊ごとの色（予定の文章の中に {{赤|…}} {{青|…}} {{黒|…}} の印で残す。2026-11-30） =====
+const C_TAG = { red:'赤', blue:'青', black:'黒' }, C_REV = { '赤':'red', '青':'blue', '黒':'black' };
+function parseRich(s){
+  const out = [], re = /\{\{(赤|青|黒)\|([\s\S]*?)\}\}/g; let i = 0, m;
+  s = s || '';
+  while ((m = re.exec(s))){ if (m.index > i) out.push({ t: s.slice(i, m.index), c: '' }); out.push({ t: m[2], c: C_REV[m[1]] }); i = re.lastIndex; }
+  if (i < s.length) out.push({ t: s.slice(i), c: '' });
+  return out;
+}
+function normSegs(segs){
+  const out = [];
+  for (const g of segs){ if (!g.t) continue; const l = out[out.length-1]; if (l && l.c === g.c) l.t += g.t; else out.push({ t: g.t, c: g.c }); }
+  return out;
+}
+const toRich = segs => normSegs(segs).map(g => g.c ? `{{${C_TAG[g.c]}|${g.t.replace(/[{}]/g, ch => ch === '{' ? '｛' : '｝')}}}` : g.t).join('');
+const segHtml = segs => segs.map(g => g.c ? `<span class="c-${g.c}">${esc(g.t)}</span>` : esc(g.t)).join('');
+const richHtml = s => segHtml(parseRich(s));
+function edHtml(s){ const segs = parseRich(s); const t = segs.map(g => g.t).join(''); return segHtml(segs) + (t.endsWith('\n') ? '<br>' : ''); }
+function nodeColor(k){
+  if (k.classList.contains('c-red')) return 'red';
+  if (k.classList.contains('c-blue')) return 'blue';
+  if (k.classList.contains('c-black')) return 'black';
+  const col = ((k.getAttribute && k.getAttribute('color')) || (k.style && k.style.color) || '').replace(/\s/g, '').toLowerCase();
+  if (col === 'rgb(209,17,43)' || col === '#d1112b') return 'red';
+  if (col === 'rgb(26,79,214)' || col === '#1a4fd6') return 'blue';
+  if (col === 'rgb(10,13,20)' || col === '#0a0d14') return 'black';
+  return null;
+}
+// 書く欄の中身を、文字と色のかたまりに読み取る（range を渡すと、選んだ範囲の位置も数える）
+function readEd(root, range){
+  const segs = []; let len = 0, sIdx = null, eIdx = null;
+  const push = (t, c) => { if (!t) return; t = t.replace(/\u00a0/g, ' '); segs.push({ t, c }); len += t.length; };
+  const mark = (node, off) => { if (!range) return; if (sIdx == null && node === range.startContainer && off === range.startOffset) sIdx = len; if (eIdx == null && node === range.endContainer && off === range.endOffset) eIdx = len; };
+  const isBlock = n => n === root || /^(DIV|P|LI)$/.test(n.tagName);
+  (function walk(node, c){
+    const kids = node.childNodes;
+    for (let i = 0; i < kids.length; i++){
+      mark(node, i);
+      const k = kids[i];
+      if (k.nodeType === 3){
+        if (range){ if (k === range.startContainer) sIdx = len + range.startOffset; if (k === range.endContainer) eIdx = len + range.endOffset; }
+        push(k.data, c);
+      } else if (k.nodeType === 1){
+        if (k.tagName === 'BR'){ if (!(i === kids.length - 1 && isBlock(node))) push('\n', c); }
+        else {
+          if (/^(DIV|P|LI)$/.test(k.tagName) && len > 0) push('\n', c);
+          const nc = nodeColor(k);
+          walk(k, nc == null ? c : nc);
+        }
+      }
+    }
+    mark(node, kids.length);
+  })(root, '');
+  return { segs: normSegs(segs), sIdx, eIdx };
+}
+const edText = el => toRich(readEd(el).segs);
+function setEdSel(root, start, end){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let pos = 0, n, sN = null, sO = 0, eN = null, eO = 0;
+  while ((n = w.nextNode())){
+    const L = n.data.length;
+    if (sN == null && start <= pos + L){ sN = n; sO = start - pos; }
+    if (eN == null && end <= pos + L){ eN = n; eO = end - pos; break; }
+    pos += L;
+  }
+  if (!sN || !eN) return;
+  const r = document.createRange(); r.setStart(sN, sO); r.setEnd(eN, eO);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+}
+function colorRange(ed, start, end, c){
+  const { segs } = readEd(ed); const out = []; let pos = 0;
+  for (const g of segs){
+    const a = pos, b = pos + g.t.length; pos = b;
+    if (b <= start || a >= end){ out.push(g); continue; }
+    const x = Math.max(start, a) - a, y = Math.min(end, b) - a;
+    if (x > 0) out.push({ t: g.t.slice(0, x), c: g.c });
+    out.push({ t: g.t.slice(x, y), c });
+    if (y < g.t.length) out.push({ t: g.t.slice(y), c: g.c });
+  }
+  ed.innerHTML = edHtml(toRich(out));
+  try { setEdSel(ed, start, end); } catch(e){}
+}
+// 最後に書く欄の中で選んだ範囲を覚えておく（色のボタンを押した瞬間に選んだ印が消えるスマホのため）
+let lastSel = null;
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection(); if (!sel || !sel.rangeCount) return;
+  const r = sel.getRangeAt(0); let n = r.commonAncestorContainer; if (n.nodeType !== 1) n = n.parentNode;
+  const ed = n && n.closest ? n.closest('.rich') : null;
+  if (!ed) return;
+  if (r.collapsed){ lastSel = null; return; }
+  const { sIdx, eIdx } = readEd(ed, r);
+  lastSel = (sIdx != null && eIdx != null && eIdx > sIdx) ? { ed, s: sIdx, e: eIdx } : null;
+});
+function takeSel(ed){ const L = lastSel; lastSel = null; return (L && L.ed === ed && document.body.contains(ed)) ? L : null; }
+// 貼り付けは文字だけにする（ほかの所の色や大きさを持ち込まない）
+document.addEventListener('paste', ev => {
+  const ed = ev.target.closest && ev.target.closest('.rich'); if (!ed) return;
+  ev.preventDefault();
+  const t = (ev.clipboardData || window.clipboardData).getData('text/plain') || '';
+  document.execCommand('insertText', false, t);
+});
+// 色のボタンを押しても、書く欄の選んだ範囲が消えないようにする（パソコン）
+document.addEventListener('mousedown', ev => { if (ev.target.closest && ev.target.closest('.cb')) ev.preventDefault(); });
+
 const colCls = c => c === 'red' ? ' c-red' : (c === 'blue' ? ' c-blue' : '');
 function colorPick(cur, act, day){
   const b = (c, t) => `<button type="button" class="cb${colCls(c)}${(cur||'')===c?' on':''}" data-act="${act}" data-c="${c}"${day?` data-d="${day}"`:''} title="文字を${t}色に">${t}</button>`;
@@ -368,7 +474,7 @@ async function render(){
       const we = addDays(S.weekStart, 6);
       await loadYear(parse(S.weekStart).getFullYear()); await loadYear(parse(we).getFullYear());
       await loadMemo(S.weekStart);
-      main.innerHTML = weekHtml(); fitAll();
+      main.innerHTML = weekHtml();
     }
     else if (S.view === 'year'){ await loadYear(S.yy); main.innerHTML = yearHtml(); }
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
@@ -383,7 +489,7 @@ function monthHtml(){
     const day = ds(y,m,d), e = S.entries.get(day), red = isRed(day);
     return `<div class="mrow${day===td?' today':''}" data-d="${day}">
       <div class="dn${red?' r':''}"><span class="dnb"><b>${d}</b><small>${WD[parse(day).getDay()]}</small></span></div>
-      <div class="mc"><div class="lbs">${lbHtml(labelsFor(day))}</div>${e && e.body ? `<div class="bd${colCls(e.color)}">${esc(e.body)}</div>` : ''}</div></div>`;
+      <div class="mc"><div class="lbs">${lbHtml(labelsFor(day))}</div>${e && e.body ? `<div class="bd${colCls(e.color)}">${richHtml(e.body)}</div>` : ''}</div></div>`;
   };
   let c1 = '', c2 = '';
   for (let d = 1; d <= 15; d++) c1 += row(d);
@@ -410,7 +516,7 @@ function weekHtml(){
     const showMo = i === 0 || dt.getDate() === 1;
     days += `<div class="wday${day===td?' today':''}">
       <div class="h${red?' r':''}"><b>${dt.getDate()}</b><small>（${WD[dt.getDay()]}）</small>${showMo?`<span class="mo">${dt.getMonth()+1}月</span>`:''}${lbHtml(labelsFor(day))}${colorPick(e ? e.color : '', 'wcol', day)}</div>
-      <textarea class="wt${colCls(e && e.color)}" data-d="${day}" rows="2" placeholder="">${esc(e ? e.body : '')}</textarea>
+      <div class="wt rich${colCls(e && e.color)}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" data-d="${day}">${edHtml(e ? e.body : '')}</div>
       <div class="sv" id="sv-${day}"></div></div>`;
   }
   const mm = d0.getMonth()+1;
@@ -426,8 +532,6 @@ function weekHtml(){
     </div>
   </div>`;
 }
-function fit(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
-function fitAll(){ document.querySelectorAll('textarea.wt').forEach(fit); }
 
 // 自動保存（書くのをやめて0.8秒後）
 const timers = new Map();
@@ -438,7 +542,7 @@ async function flushAll(){
   for (const k of ks){ clearTimeout(timers.get(k)); timers.delete(k); }
   for (const k of ks){
     if (k === 'memo'){ const t = document.getElementById('memoT'); if (t) await saveMemo(t.dataset.w, t.value); }
-    else { const t = document.querySelector(`textarea.wt[data-d="${k}"]`); if (t) await saveBody(k, t.value); }
+    else { const t = document.querySelector(`.wt[data-d="${k}"]`); if (t) await saveBody(k, edText(t)); }
   }
 }
 async function saveEntry(day){
@@ -461,9 +565,20 @@ async function saveBody(day, body){
 }
 async function setWeekColor(day, c){
   const k = timers.get(day); if (k){ clearTimeout(k); timers.delete(day); }
-  const t = document.querySelector(`textarea.wt[data-d="${day}"]`);
+  const t = document.querySelector(`.wt[data-d="${day}"]`);
   const e = S.entries.get(day) || { body:'', plan:'', color:'' };
-  S.entries.set(day, { ...e, body: t ? t.value : e.body, color: c });
+  const sel = t ? takeSel(t) : null;
+  if (sel){
+    // 選んだ文字だけ色を変える（その日の色はそのまま）
+    colorRange(t, sel.s, sel.e, c || 'black');
+    S.entries.set(day, { ...e, body: edText(t) });
+    setSv('sv-'+day, '', '保存中…');
+    const err0 = await saveEntry(day);
+    if (err0){ setSv('sv-'+day, 'ng', '保存できませんでした'); handleErr(err0, '保存'); }
+    else setSv('sv-'+day, 'ok', '選んだ文字の色を変えて保存しました ✓');
+    return;
+  }
+  S.entries.set(day, { ...e, body: t ? edText(t) : e.body, color: c });
   if (t){ t.classList.remove('c-red','c-blue'); if (c) t.classList.add(c === 'red' ? 'c-red' : 'c-blue'); }
   document.querySelectorAll(`.cb[data-act="wcol"][data-d="${day}"]`).forEach(b => b.classList.toggle('on', b.dataset.c === c));
   setSv('sv-'+day, '', '保存中…');
@@ -559,8 +674,9 @@ function openEditor(day, focus){
     <h2><span class="${red?'r':''}">${m}月${dd}日（${WD[d.getDay()]}）</span><span class="navd"><button data-act="dprev" title="前の日">◀</button><button data-act="dnext" title="次の日">▶</button></span></h2>
     <div class="info">${info.join('　／　') || '　'}</div>
     <div class="cprow"><span class="t">文字の色</span>${colorPick(e.color, 'dcol')}</div>
+    <div class="chint">文字を選んでから押すと、選んだ文字だけ色が変わります。選ばずに押すと、この日の文字全部の色になります。</div>
     <label for="dBody">予定</label>
-    <textarea id="dBody" class="${colCls(e.color).trim()}">${esc(e.body)}</textarea>
+    <div id="dBody" class="rich ${colCls(e.color).trim()}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false">${edHtml(e.body)}</div>
     <label for="dPlan">年間計画表に出す短いメモ</label>
     <input type="text" id="dPlan" class="${colCls(e.color).trim()}" value="${esc(e.plan)}" placeholder="例）出張・旅行など">
     <div class="btns"><button data-act="dcancel">やめる</button><button class="pri" data-act="dsave">保存</button></div>
@@ -573,11 +689,13 @@ function openEditor(day, focus){
 function dlgDirty(){
   if (!dlgDay) return false;
   const e = S.entries.get(dlgDay) || { body:'', plan:'', color:'' };
-  return document.getElementById('dBody').value !== e.body || document.getElementById('dPlan').value !== e.plan || dlgColor() !== (e.color||'');
+  return edText(document.getElementById('dBody')) !== e.body || document.getElementById('dPlan').value !== e.plan || dlgColor() !== (e.color||'');
 }
 function dlgColor(){ const d = document.querySelector('.dlg'); return d ? (d.dataset.color || '') : ''; }
 function dlgSetColor(c){
   const d = document.querySelector('.dlg'); if (!d) return;
+  const ed = document.getElementById('dBody'), sel = takeSel(ed);
+  if (sel){ colorRange(ed, sel.s, sel.e, c || 'black'); return; }  // 選んだ文字だけ
   d.dataset.color = c;
   d.querySelectorAll('.cb[data-act="dcol"]').forEach(b => b.classList.toggle('on', b.dataset.c === c));
   ['dBody','dPlan'].forEach(id => { const el = document.getElementById(id); el.classList.remove('c-red','c-blue'); if (c) el.classList.add(c === 'red' ? 'c-red' : 'c-blue'); });
@@ -586,7 +704,7 @@ function closeEditor(){ const ov = document.getElementById('ov'); if (ov) ov.rem
 function dlgCancel(){ if (dlgDirty() && !confirm('書いた内容を保存せずに閉じますか？')) return; closeEditor(); }
 async function dlgSave(move){
   const day = dlgDay; if (!day) return;
-  const body = document.getElementById('dBody').value, plan = document.getElementById('dPlan').value.trim();
+  const body = edText(document.getElementById('dBody')), plan = document.getElementById('dPlan').value.trim();
   const old = S.entries.get(day);
   S.entries.set(day, { body, plan, color: dlgColor() });
   const err = await saveEntry(day);
@@ -632,7 +750,7 @@ function settingsHtml(){
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表に出す短いメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
-    <li>書いた文字は、濃い黒の太字で出します。<b>文字の色</b>は「黒」「赤」「青」のボタンで、1日ごとに選べます（書く画面の上、週の予定は日にちの右）。選んだ色は月の予定表・週の予定・年間計画表のどれにも出ます。</li>
+    <li>書いた文字は、濃い黒の太字で出します。<b>文字の色</b>は「黒」「赤」「青」のボタンで選べます（書く画面は予定の上、週の予定は日にちの右）。<b>文字を選んでから押すと、選んだ文字だけ</b>その色になります（スマホは文字を長押しして、出てくる印で範囲を広げます）。選ばずに押すと、その日の文字全部の色になります。年間計画表のメモは1日ごとの色です。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。本部祭典日・行事は下の設定で決めます。</li>
@@ -818,10 +936,10 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('input', ev => {
   const t = ev.target;
-  if (t.matches('textarea.wt')){ fit(t); setSv('sv-'+t.dataset.d, '', '…'); scheduleSave(t.dataset.d, () => saveBody(t.dataset.d, t.value)); }
+  if (t.matches && t.matches('.wt')){ setSv('sv-'+t.dataset.d, '', '…'); scheduleSave(t.dataset.d, () => saveBody(t.dataset.d, edText(t))); }
   else if (t.id === 'memoT'){ setSv('sv-memo', '', '…'); scheduleSave('memo', () => saveMemo(t.dataset.w, t.value)); }
 });
-document.addEventListener('focusout', ev => { if (ev.target.matches('textarea.wt, #memoT')) flushAll(); });
+document.addEventListener('focusout', ev => { if (ev.target.matches && ev.target.matches('.wt, #memoT')) flushAll(); });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && dlgDay) dlgCancel();
   if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter' && dlgDay) dlgSave(0);
@@ -829,7 +947,7 @@ document.addEventListener('keydown', ev => {
 // 左右に指でなでて前・次へ（書く欄の上では動かさない）
 let tx = null, ty = null;
 document.addEventListener('touchstart', ev => {
-  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,.ov,.ywrap') || S.view === 'settings'){ tx = null; return; }
+  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings'){ tx = null; return; }
   tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
 }, { passive: true });
 document.addEventListener('touchend', async ev => {
@@ -840,7 +958,7 @@ document.addEventListener('touchend', async ev => {
 // アプリに戻ったときに読み直す（書いている途中は読み直さない）
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden'){ flushAll(); return; }
-  if (!loggedIn || dlgDay || timers.size || (document.activeElement && document.activeElement.matches('textarea,input'))) return;
+  if (!loggedIn || dlgDay || timers.size || (document.activeElement && document.activeElement.matches('textarea,input,[contenteditable]'))) return;
   try { S.loadedYears.clear(); S.memos.clear(); await loadMasters(); await render(); } catch(e){ handleErr(e, '読み込み'); }
 });
 window.addEventListener('beforeunload', ev => { if (timers.size){ flushAll(); ev.preventDefault(); ev.returnValue = ''; } });
