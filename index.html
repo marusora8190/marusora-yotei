@@ -240,7 +240,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-8';
+const APP_VERSION = '2026-11-30-9';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -263,12 +263,8 @@ const EN = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','S
 const EN3 = ['JAN.','FEB.','MAR.','APR.','MAY','JUN.','JUL.','AUG.','SEP.','OCT.','NOV.','DEC.'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mondayOf(s){ const d = parse(s); const w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return fmt(d); }
-// 立教の年（立教元年＝1838年。10月26日に年が変わる）
-function rikkyoLabel(y,m){
-  if (m < 10) return `立教${y-1837}年`;
-  if (m > 10) return `立教${y-1836}年`;
-  return `立教${y-1837}年<small>（26日から${y-1836}年）</small>`;
-}
+// 立教の年（立教元年＝1838年。手帳と同じく、西暦と同じ1月1日に年が変わる。2025年＝立教188年、2026年＝立教189年）
+function rikkyoLabel(y){ return `立教${y-1837}年`; }
 
 // ===== 状態 =====
 const S = {
@@ -377,7 +373,7 @@ function monthHtml(){
   return `
   <div class="navrow"><button data-act="mprev">◀</button><span class="cur">${y}年${m}月</span><button data-act="mnext">▶</button><button data-act="mtoday">今月</button></div>
   <div class="paper">
-    <div class="mhead"><span class="ry">${rikkyoLabel(y,m)}</span><span class="mt">${m}月予定表</span><span class="wf"><b>${WAFU[m-1]}</b><span>${EN[m-1]}</span></span></div>
+    <div class="mhead"><span class="ry">${rikkyoLabel(y)}</span><span class="mt">${m}月予定表</span><span class="wf"><b>${WAFU[m-1]}</b><span>${EN[m-1]}</span></span></div>
     <div class="mcols">
       <div><div class="ot"><b>本部おつとめ時間（1日〜15日）</b>${chotomeText(m,false)}</div>${c1}</div>
       <div><div class="ot"><b>本部おつとめ時間（16日〜）</b>${chotomeText(m,true)}</div>${c2}</div>
