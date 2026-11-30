@@ -16,7 +16,7 @@
 <style>
 :root{
   --bg:#f3f2ee; --paper:#fffefb; --ink:#25365a; --text:#1f2733; --sub:#6b7480; --line:#b9c0cc; --dot:#c3c8d0;
-  --red:#d6293b; --accent:#25365a; --mine:#0a0d14; --today:#fff6cc; --ok:#2e7d32;
+  --red:#d6293b; --accent:#25365a; --mine:#0a0d14; --cred:#d1112b; --cblue:#1a4fd6; --today:#fff6cc; --ok:#2e7d32;
   --tabh:60px;
 }
 *{box-sizing:border-box}
@@ -90,6 +90,19 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .mc{flex:1;min-width:0}
 .mc .lbs{display:flex;flex-wrap:wrap;gap:0 6px}
 .bd{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45;color:var(--mine);font-weight:700}
+
+/* ---------- 文字の色（黒・赤・青） ---------- */
+.c-red{color:var(--cred) !important}
+.c-blue{color:var(--cblue) !important}
+.cp{display:inline-flex;gap:4px;flex:none}
+.cb{border:2px solid #d5d9e0;background:#fff;border-radius:16px;padding:2px 11px;font-weight:bold;font-size:14px;line-height:1.4;color:var(--mine)}
+.cb.c-red{border-color:#f1c4ca} .cb.c-blue{border-color:#c4d3f3}
+.cb.on{border-color:currentColor;background:#f2f4f8}
+.cb.on::before{content:"✓"}
+.wday .cp{margin-left:auto;align-self:center}
+.wday .cb{font-size:12px;padding:1px 8px}
+.dlg .cprow{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+.dlg .cprow span.t{font-size:13px;color:var(--ink);font-weight:bold}
 
 /* ---------- 週の予定 ---------- */
 .whead{display:flex;align-items:baseline;gap:10px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
@@ -240,7 +253,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-9';
+const APP_VERSION = '2026-11-30-10';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -298,13 +311,13 @@ async function loadMasters(){
 async function loadYear(y, force){
   if (!force && S.loadedYears.has(y)) return;
   const [e, h] = await Promise.all([
-    sb.from('marusora_entries').select('day,body,plan').gte('day', ds(y,1,1)).lte('day', ds(y,12,31)).order('day').range(0, 999),
+    sb.from('marusora_entries').select('day,body,plan,color').gte('day', ds(y,1,1)).lte('day', ds(y,12,31)).order('day').range(0, 999),
     (force || !S.holYears.has(y)) ? sb.from('yotei_holidays').select('day,name').gte('day', ds(y,1,1)).lte('day', ds(y,12,31)).range(0, 999) : Promise.resolve({data:null}),
   ]);
   if (e.error) throw e.error;
   if (h.error) throw h.error;
   for (const k of [...S.entries.keys()]) if (k.startsWith(y + '-')) S.entries.delete(k);
-  (e.data||[]).forEach(r => S.entries.set(r.day, { body: r.body||'', plan: r.plan||'' }));
+  (e.data||[]).forEach(r => S.entries.set(r.day, { body: r.body||'', plan: r.plan||'', color: r.color||'' }));
   S.loadedYears.add(y);
   if (h.data){ (h.data||[]).forEach(r => S.holidays.set(r.day, r.name)); S.holYears.add(y); }
 }
@@ -331,6 +344,11 @@ const isRed = day => parse(day).getDay() === 0 || S.holidays.has(day);
 function chotomeText(m, second){
   const c = S.chotome[m]; if (!c) return '';
   return second ? `朝${c.am_second}　夕${c.pm_second}` : `朝${c.am_first}　夕${c.pm_first}`;
+}
+const colCls = c => c === 'red' ? ' c-red' : (c === 'blue' ? ' c-blue' : '');
+function colorPick(cur, act, day){
+  const b = (c, t) => `<button type="button" class="cb${colCls(c)}${(cur||'')===c?' on':''}" data-act="${act}" data-c="${c}"${day?` data-d="${day}"`:''} title="文字を${t}色に">${t}</button>`;
+  return `<span class="cp">${b('', '黒')}${b('red', '赤')}${b('blue', '青')}</span>`;
 }
 const lbHtml = (labels) => labels.map(l => `<span class="lb${l.r?' r':''}">（${esc(l.t)}）</span>`).join('');
 
@@ -365,7 +383,7 @@ function monthHtml(){
     const day = ds(y,m,d), e = S.entries.get(day), red = isRed(day);
     return `<div class="mrow${day===td?' today':''}" data-d="${day}">
       <div class="dn${red?' r':''}"><span class="dnb"><b>${d}</b><small>${WD[parse(day).getDay()]}</small></span></div>
-      <div class="mc"><div class="lbs">${lbHtml(labelsFor(day))}</div>${e && e.body ? `<div class="bd">${esc(e.body)}</div>` : ''}</div></div>`;
+      <div class="mc"><div class="lbs">${lbHtml(labelsFor(day))}</div>${e && e.body ? `<div class="bd${colCls(e.color)}">${esc(e.body)}</div>` : ''}</div></div>`;
   };
   let c1 = '', c2 = '';
   for (let d = 1; d <= 15; d++) c1 += row(d);
@@ -391,8 +409,8 @@ function weekHtml(){
     const day = addDays(ws, i), dt = parse(day), e = S.entries.get(day), red = isRed(day);
     const showMo = i === 0 || dt.getDate() === 1;
     days += `<div class="wday${day===td?' today':''}">
-      <div class="h${red?' r':''}"><b>${dt.getDate()}</b><small>（${WD[dt.getDay()]}）</small>${showMo?`<span class="mo">${dt.getMonth()+1}月</span>`:''}${lbHtml(labelsFor(day))}</div>
-      <textarea class="wt" data-d="${day}" rows="2" placeholder="">${esc(e ? e.body : '')}</textarea>
+      <div class="h${red?' r':''}"><b>${dt.getDate()}</b><small>（${WD[dt.getDay()]}）</small>${showMo?`<span class="mo">${dt.getMonth()+1}月</span>`:''}${lbHtml(labelsFor(day))}${colorPick(e ? e.color : '', 'wcol', day)}</div>
+      <textarea class="wt${colCls(e && e.color)}" data-d="${day}" rows="2" placeholder="">${esc(e ? e.body : '')}</textarea>
       <div class="sv" id="sv-${day}"></div></div>`;
   }
   const mm = d0.getMonth()+1;
@@ -424,21 +442,33 @@ async function flushAll(){
   }
 }
 async function saveEntry(day){
-  const e = S.entries.get(day) || { body:'', plan:'' };
+  const e = S.entries.get(day) || { body:'', plan:'', color:'' };
   if (!e.body.trim() && !e.plan.trim()){
-    S.entries.delete(day);
+    if (!e.color) S.entries.delete(day);  // 色だけ選んだときは、書くまで画面の中だけで覚えておく
     const { error } = await sb.from('marusora_entries').delete().eq('day', day);
     return error;
   }
-  const { error } = await sb.from('marusora_entries').upsert({ day, body: e.body, plan: e.plan, updated_at: new Date().toISOString() });
+  const { error } = await sb.from('marusora_entries').upsert({ day, body: e.body, plan: e.plan, color: e.color || '', updated_at: new Date().toISOString() });
   return error;
 }
 async function saveBody(day, body){
-  const e = S.entries.get(day) || { body:'', plan:'' };
+  const e = S.entries.get(day) || { body:'', plan:'', color:'' };
   S.entries.set(day, { ...e, body });
   setSv('sv-'+day, '', '保存中…');
   const err = await saveEntry(day);
   if (err){ setSv('sv-'+day, 'ng', '保存できませんでした。もう一度書くと保存し直します'); handleErr(err, '保存'); }
+  else setSv('sv-'+day, 'ok', '保存しました ✓');
+}
+async function setWeekColor(day, c){
+  const k = timers.get(day); if (k){ clearTimeout(k); timers.delete(day); }
+  const t = document.querySelector(`textarea.wt[data-d="${day}"]`);
+  const e = S.entries.get(day) || { body:'', plan:'', color:'' };
+  S.entries.set(day, { ...e, body: t ? t.value : e.body, color: c });
+  if (t){ t.classList.remove('c-red','c-blue'); if (c) t.classList.add(c === 'red' ? 'c-red' : 'c-blue'); }
+  document.querySelectorAll(`.cb[data-act="wcol"][data-d="${day}"]`).forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  setSv('sv-'+day, '', '保存中…');
+  const err = await saveEntry(day);
+  if (err){ setSv('sv-'+day, 'ng', '保存できませんでした'); handleErr(err, '保存'); }
   else setSv('sv-'+day, 'ok', '保存しました ✓');
 }
 async function saveMemo(ws, body){
@@ -467,7 +497,7 @@ function yearHtml(){
       if (d > daysIn(y,m)){ tr += `<td class="mcol na${hide}"></td>`; continue; }
       const day = ds(y,m,d), e = S.entries.get(day);
       const fest = labelsFor(day).some(l => !S.holidays.has(day) || l.t !== S.holidays.get(day));
-      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${day===td?' today':''}${fest?' fest':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${e && e.plan ? `<div class="p">${esc(e.plan)}</div>` : ''}</td>`;
+      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${day===td?' today':''}${fest?' fest':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${e && e.plan ? `<div class="p${colCls(e.color)}">${esc(e.plan)}</div>` : ''}</td>`;
     }
     body += tr + '</tr>';
   }
@@ -517,7 +547,7 @@ function openEditor(day, focus){
   closeEditor();
   dlgDay = day;
   const d = parse(day), m = d.getMonth()+1, dd = d.getDate(), red = isRed(day);
-  const e = S.entries.get(day) || { body:'', plan:'' };
+  const e = S.entries.get(day) || { body:'', plan:'', color:'' };
   const labels = labelsFor(day);
   const info = [];
   labels.forEach(l => info.push(`<span class="${l.r?'red':''}">${esc(l.t)}${l.time?'（'+esc(l.time)+'）':''}</span>`));
@@ -525,13 +555,14 @@ function openEditor(day, focus){
   if (ot) info.push(`本部おつとめ ${ot}`);
   const ov = document.createElement('div');
   ov.className = 'ov'; ov.id = 'ov';
-  ov.innerHTML = `<div class="dlg" role="dialog">
+  ov.innerHTML = `<div class="dlg" role="dialog" data-color="${e.color||''}">
     <h2><span class="${red?'r':''}">${m}月${dd}日（${WD[d.getDay()]}）</span><span class="navd"><button data-act="dprev" title="前の日">◀</button><button data-act="dnext" title="次の日">▶</button></span></h2>
     <div class="info">${info.join('　／　') || '　'}</div>
+    <div class="cprow"><span class="t">文字の色</span>${colorPick(e.color, 'dcol')}</div>
     <label for="dBody">予定</label>
-    <textarea id="dBody">${esc(e.body)}</textarea>
+    <textarea id="dBody" class="${colCls(e.color).trim()}">${esc(e.body)}</textarea>
     <label for="dPlan">年間計画表に出す短いメモ</label>
-    <input type="text" id="dPlan" value="${esc(e.plan)}" placeholder="例）出張・旅行など">
+    <input type="text" id="dPlan" class="${colCls(e.color).trim()}" value="${esc(e.plan)}" placeholder="例）出張・旅行など">
     <div class="btns"><button data-act="dcancel">やめる</button><button class="pri" data-act="dsave">保存</button></div>
   </div>`;
   document.body.appendChild(ov);
@@ -541,8 +572,15 @@ function openEditor(day, focus){
 }
 function dlgDirty(){
   if (!dlgDay) return false;
-  const e = S.entries.get(dlgDay) || { body:'', plan:'' };
-  return document.getElementById('dBody').value !== e.body || document.getElementById('dPlan').value !== e.plan;
+  const e = S.entries.get(dlgDay) || { body:'', plan:'', color:'' };
+  return document.getElementById('dBody').value !== e.body || document.getElementById('dPlan').value !== e.plan || dlgColor() !== (e.color||'');
+}
+function dlgColor(){ const d = document.querySelector('.dlg'); return d ? (d.dataset.color || '') : ''; }
+function dlgSetColor(c){
+  const d = document.querySelector('.dlg'); if (!d) return;
+  d.dataset.color = c;
+  d.querySelectorAll('.cb[data-act="dcol"]').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  ['dBody','dPlan'].forEach(id => { const el = document.getElementById(id); el.classList.remove('c-red','c-blue'); if (c) el.classList.add(c === 'red' ? 'c-red' : 'c-blue'); });
 }
 function closeEditor(){ const ov = document.getElementById('ov'); if (ov) ov.remove(); dlgDay = null; }
 function dlgCancel(){ if (dlgDirty() && !confirm('書いた内容を保存せずに閉じますか？')) return; closeEditor(); }
@@ -550,7 +588,7 @@ async function dlgSave(move){
   const day = dlgDay; if (!day) return;
   const body = document.getElementById('dBody').value, plan = document.getElementById('dPlan').value.trim();
   const old = S.entries.get(day);
-  S.entries.set(day, { body, plan });
+  S.entries.set(day, { body, plan, color: dlgColor() });
   const err = await saveEntry(day);
   if (err){ if (old) S.entries.set(day, old); else S.entries.delete(day); return handleErr(err, '保存'); }
   toast('保存しました ✓');
@@ -594,7 +632,7 @@ function settingsHtml(){
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表に出す短いメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
-    <li>書いた文字は、濃い黒の太字で出します。</li>
+    <li>書いた文字は、濃い黒の太字で出します。<b>文字の色</b>は「黒」「赤」「青」のボタンで、1日ごとに選べます（書く画面の上、週の予定は日にちの右）。選んだ色は月の予定表・週の予定・年間計画表のどれにも出ます。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。本部祭典日・行事は下の設定で決めます。</li>
@@ -752,6 +790,8 @@ document.addEventListener('click', async ev => {
       case 'h0': S.half = 0; return render();
       case 'h1': S.half = 1; return render();
       case 'dsave': return dlgSave(0);
+      case 'dcol': return dlgSetColor(a.dataset.c);
+      case 'wcol': return setWeekColor(a.dataset.d, a.dataset.c);
       case 'dcancel': return dlgCancel();
       case 'dprev': return dlgMove(-1);
       case 'dnext': return dlgMove(1);
