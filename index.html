@@ -185,6 +185,11 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 .dlg .rich#dBody{width:100%;min-height:150px;max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.5;color:var(--mine);font-weight:700;font-size:16px;white-space:pre-wrap;word-break:break-word;outline:none;background:#fff;-webkit-user-select:text;user-select:text}
 .dlg .rich#dBody:focus{border-color:var(--ink)}
 .chint{font-size:12px;color:var(--sub);margin:-2px 0 4px}
+.dlg label .lsub{font-weight:normal;font-size:11px;color:var(--sub);margin-left:4px}
+.dlg label .cpy{float:right;border:1px solid var(--line);background:#fff;border-radius:12px;padding:1px 9px;font-size:12px;color:var(--ink);font-weight:normal}
+.dlg label[for=dPlan]{margin-top:14px}
+.wplan{font-size:13px;font-weight:700;color:var(--mine);margin:2px 0 0 2px}
+.wplan small{font-weight:normal;color:var(--sub);margin-right:4px}
 .dlg input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--mine);font-weight:700}
 .dlg input::placeholder,.dlg textarea::placeholder{font-weight:normal;color:#9aa1ab}
 .dlg .btns{display:flex;gap:8px;margin-top:14px}
@@ -256,7 +261,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-11';
+const APP_VERSION = '2026-11-30-12';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -516,6 +521,7 @@ function weekHtml(){
     const showMo = i === 0 || dt.getDate() === 1;
     days += `<div class="wday${day===td?' today':''}">
       <div class="h${red?' r':''}"><b>${dt.getDate()}</b><small>（${WD[dt.getDay()]}）</small>${showMo?`<span class="mo">${dt.getMonth()+1}月</span>`:''}${lbHtml(labelsFor(day))}${colorPick(e ? e.color : '', 'wcol', day)}</div>
+      ${wPlan(e)}
       <div class="wt rich${colCls(e && e.color)}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" data-d="${day}">${edHtml(e ? e.body : '')}</div>
       <div class="sv" id="sv-${day}"></div></div>`;
   }
@@ -533,6 +539,13 @@ function weekHtml(){
   </div>`;
 }
 
+// 週の予定に、年間計画表のメモも出す（同じ文がもう予定に書いてあるときは出さない）
+function wPlan(e){
+  if (!e || !e.plan) return '';
+  const plain = parseRich(e.body).map(g => g.t).join('');
+  if (plain.includes(e.plan)) return '';
+  return `<div class="wplan${colCls(e.color)}"><small>📆 年間計画表</small>${esc(e.plan)}</div>`;
+}
 // 自動保存（書くのをやめて0.8秒後）
 const timers = new Map();
 function setSv(id, cls, txt){ const el = document.getElementById(id); if (el){ el.className = 'sv ' + cls; el.textContent = txt; } }
@@ -657,7 +670,7 @@ function calHtml(){
 }
 
 // ===== 書く画面（1日分） =====
-let dlgDay = null;
+let dlgDay = null, dlgFrom = '';
 function openEditor(day, focus){
   closeEditor();
   dlgDay = day;
@@ -668,17 +681,24 @@ function openEditor(day, focus){
   labels.forEach(l => info.push(`<span class="${l.r?'red':''}">${esc(l.t)}${l.time?'（'+esc(l.time)+'）':''}</span>`));
   const ot = chotomeText(m, dd >= 16);
   if (ot) info.push(`本部おつとめ ${ot}`);
+  // 月の予定表・週の予定・カレンダーから開いたときは「予定」が先、年間計画表から開いたときは「年間計画表のメモ」が先
+  const fromYear = focus === 'plan';
+  dlgFrom = focus || '';
+  const cc = colCls(e.color).trim();
+  const bodyHtml = `
+    <label for="dBody">${fromYear ? '📅 月の予定表に出すメモ' : '📅 予定'}<span class="lsub">（月の予定表・週の予定に出ます）</span>${fromYear ? '<button type="button" class="cpy" data-act="dcopy" data-to="body">上と同じ文を入れる</button>' : ''}</label>
+    <div class="cprow"><span class="t">文字の色</span>${colorPick(e.color, 'dcol')}</div>
+    <div class="chint">文字を選んでから押すと、選んだ文字だけ色が変わります。選ばずに押すと、この日の文字全部の色になります。</div>
+    <div id="dBody" class="rich ${cc}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false">${edHtml(e.body)}</div>`;
+  const planHtml = `
+    <label for="dPlan">${fromYear ? '📆 年間計画表のメモ' : '📆 年間計画表に出すメモ'}<span class="lsub">（年間計画表と週の予定に出ます。空なら出ません）</span>${fromYear ? '' : '<button type="button" class="cpy" data-act="dcopy" data-to="plan">上と同じ文を入れる</button>'}</label>
+    <input type="text" id="dPlan" class="${cc}" value="${esc(e.plan)}" placeholder="例）出張・旅行など（短く）">`;
   const ov = document.createElement('div');
   ov.className = 'ov'; ov.id = 'ov';
   ov.innerHTML = `<div class="dlg" role="dialog" data-color="${e.color||''}">
     <h2><span class="${red?'r':''}">${m}月${dd}日（${WD[d.getDay()]}）</span><span class="navd"><button data-act="dprev" title="前の日">◀</button><button data-act="dnext" title="次の日">▶</button></span></h2>
     <div class="info">${info.join('　／　') || '　'}</div>
-    <div class="cprow"><span class="t">文字の色</span>${colorPick(e.color, 'dcol')}</div>
-    <div class="chint">文字を選んでから押すと、選んだ文字だけ色が変わります。選ばずに押すと、この日の文字全部の色になります。</div>
-    <label for="dBody">予定</label>
-    <div id="dBody" class="rich ${colCls(e.color).trim()}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false">${edHtml(e.body)}</div>
-    <label for="dPlan">年間計画表に出す短いメモ</label>
-    <input type="text" id="dPlan" class="${colCls(e.color).trim()}" value="${esc(e.plan)}" placeholder="例）出張・旅行など">
+    ${fromYear ? planHtml + bodyHtml : bodyHtml + planHtml}
     <div class="btns"><button data-act="dcancel">やめる</button><button class="pri" data-act="dsave">保存</button></div>
   </div>`;
   document.body.appendChild(ov);
@@ -703,7 +723,7 @@ function dlgSetColor(c){
 function closeEditor(){ const ov = document.getElementById('ov'); if (ov) ov.remove(); dlgDay = null; }
 function dlgCancel(){ if (dlgDirty() && !confirm('書いた内容を保存せずに閉じますか？')) return; closeEditor(); }
 async function dlgSave(move){
-  const day = dlgDay; if (!day) return;
+  const day = dlgDay, from = dlgFrom; if (!day) return;
   const body = edText(document.getElementById('dBody')), plan = document.getElementById('dPlan').value.trim();
   const old = S.entries.get(day);
   S.entries.set(day, { body, plan, color: dlgColor() });
@@ -712,11 +732,11 @@ async function dlgSave(move){
   toast('保存しました ✓');
   closeEditor();
   await render();
-  if (move){ const nd = addDays(day, move); await loadYear(parse(nd).getFullYear()); openEditor(nd); }
+  if (move){ const nd = addDays(day, move); await loadYear(parse(nd).getFullYear()); openEditor(nd, from); }
 }
 async function dlgMove(n){
   if (dlgDirty()) return dlgSave(n);
-  const nd = addDays(dlgDay, n); await loadYear(parse(nd).getFullYear()); openEditor(nd);
+  const nd = addDays(dlgDay, n); await loadYear(parse(nd).getFullYear()); openEditor(nd, dlgFrom);
 }
 
 // ===== 設定 =====
@@ -749,7 +769,9 @@ function settingsHtml(){
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
-    <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表に出す短いメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
+    <li><b>書く画面</b>：月の予定表・週の予定・カレンダーから開くと「📅 予定」が上、その下に「📆 年間計画表に出すメモ」が出ます。年間計画表から開くと「📆 年間計画表のメモ」が上、その下に「📅 月の予定表に出すメモ」が出ます。「上と同じ文を入れる」で上の欄の文を写せます。</li>
+    <li><b>週の予定</b>には、予定と年間計画表のメモの両方が出ます（同じ文が予定に書いてあるときは1回だけ）。</li>
+    <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表のメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
     <li>書いた文字は、濃い黒の太字で出します。<b>文字の色</b>は「黒」「赤」「青」のボタンで選べます（書く画面は予定の上、週の予定は日にちの右）。<b>文字を選んでから押すと、選んだ文字だけ</b>その色になります（スマホは文字を長押しして、出てくる印で範囲を広げます）。選ばずに押すと、その日の文字全部の色になります。年間計画表のメモは1日ごとの色です。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
@@ -909,6 +931,12 @@ document.addEventListener('click', async ev => {
       case 'h1': S.half = 1; return render();
       case 'dsave': return dlgSave(0);
       case 'dcol': return dlgSetColor(a.dataset.c);
+      case 'dcopy': {
+        const ed = document.getElementById('dBody'), pl = document.getElementById('dPlan');
+        if (a.dataset.to === 'plan'){ pl.value = parseRich(edText(ed)).map(g => g.t).join('').replace(/\s*\n\s*/g, ' ').trim(); }
+        else { ed.innerHTML = edHtml(pl.value); }
+        return;
+      }
       case 'wcol': return setWeekColor(a.dataset.d, a.dataset.c);
       case 'dcancel': return dlgCancel();
       case 'dprev': return dlgMove(-1);
