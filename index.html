@@ -188,7 +188,7 @@ table.yt td.fest{box-shadow:inset 3px 0 0 #e9a3ab}
 <div id="login" class="hidden">
   <div class="lbox">
     <div style="font-size:40px">📔</div>
-    <h1>⑧ マルソラ予定表</h1>
+    <h1>マルソラ予定表</h1>
     <p>ログインナンバー（6けた）を入れてください</p>
     <form id="lform" autocomplete="off">
       <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-label="ログインナンバー">
@@ -218,7 +218,7 @@ table.yt td.fest{box-shadow:inset 3px 0 0 #e9a3ab}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-1';
+const APP_VERSION = '2026-11-30-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -581,7 +581,7 @@ function settingsHtml(){
   <details><summary>🚪 ログアウト</summary><div class="sb">
     <p>この端末からログアウトします。次に開くときはログインナンバーが要ります。</p>
     <button class="btn del" data-act="logout">ログアウトする</button></div></details>
-  <div class="ver">⑧ マルソラ予定表　版 ${APP_VERSION}</div>
+  <div class="ver">マルソラ予定表　版 ${APP_VERSION}</div>
   </div>`;
 }
 function msg(id, txt, ok){ const el = document.getElementById(id); if (el){ el.className = 'msg ' + (ok ? 'ok' : 'ng'); el.textContent = txt; } }
