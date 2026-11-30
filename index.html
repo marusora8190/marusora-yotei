@@ -16,7 +16,7 @@
 <style>
 :root{
   --bg:#f3f2ee; --paper:#fffefb; --ink:#25365a; --text:#1f2733; --sub:#6b7480; --line:#b9c0cc; --dot:#c3c8d0;
-  --red:#d6293b; --accent:#25365a; --today:#fff6cc; --ok:#2e7d32;
+  --red:#d6293b; --accent:#25365a; --mine:#0a0d14; --today:#fff6cc; --ok:#2e7d32;
   --tabh:60px;
 }
 *{box-sizing:border-box}
@@ -88,7 +88,7 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .dn.r{color:var(--red)}
 .mc{flex:1;min-width:0}
 .mc .lbs{display:flex;flex-wrap:wrap;gap:0 6px}
-.bd{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45}
+.bd{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45;color:var(--mine);font-weight:700}
 
 /* ---------- 週の予定 ---------- */
 .whead{display:flex;align-items:baseline;gap:10px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
@@ -104,10 +104,10 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .wday .h small{font-size:13px}
 .wday .h.r{color:var(--red)}
 .wday .h .mo{font-size:12px;color:var(--sub)}
-textarea.wt{width:100%;min-height:58px;border:0;border-bottom:1px dotted var(--dot);background:transparent;resize:none;padding:4px 2px;line-height:1.5;color:var(--text);overflow:hidden}
+textarea.wt{width:100%;min-height:58px;border:0;border-bottom:1px dotted var(--dot);background:transparent;resize:none;padding:4px 2px;line-height:1.5;color:var(--mine);font-weight:700;overflow:hidden}
 textarea.wt:focus{outline:none;background:#f7f9ff}
 .memo h3{margin:0 0 4px;font-size:15px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
-textarea.memo-t{width:100%;min-height:340px;border:0;resize:vertical;padding:4px 2px;line-height:32px;color:var(--text);
+textarea.memo-t{width:100%;min-height:340px;border:0;resize:vertical;padding:4px 2px;line-height:32px;color:var(--mine);font-weight:700;
   background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--dot) 31px,var(--dot) 32px)}
 textarea.memo-t:focus{outline:none}
 .sv{font-size:12px;color:var(--sub);height:16px;text-align:right}
@@ -131,7 +131,7 @@ table.yt tbody th{width:26px;color:var(--ink);font-size:13px;text-align:center;v
 table.yt td{cursor:pointer;overflow:hidden}
 table.yt td .w{font-size:10px;color:var(--ink);margin-right:2px}
 table.yt td.r .w{color:var(--red)}
-table.yt td .p{font-size:10px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+table.yt td .p{font-size:10px;line-height:1.25;color:var(--mine);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 table.yt td.na{background:#e9ebef;cursor:default}
 table.yt td.today{background:var(--today)}
 table.yt td.fest{box-shadow:inset 3px 0 0 #e9a3ab}
@@ -148,8 +148,9 @@ table.yt td.fest{box-shadow:inset 3px 0 0 #e9a3ab}
 .dlg .navd button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;color:var(--ink)}
 .dlg .info{font-size:13px;color:var(--sub);margin:6px 0 8px;line-height:1.5}
 .dlg label{display:block;font-size:13px;color:var(--ink);font-weight:bold;margin:10px 0 4px}
-.dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.5}
-.dlg input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px}
+.dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.5;color:var(--mine);font-weight:700}
+.dlg input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--mine);font-weight:700}
+.dlg input::placeholder,.dlg textarea::placeholder{font-weight:normal;color:#9aa1ab}
 .dlg .btns{display:flex;gap:8px;margin-top:14px}
 .dlg .btns button{flex:1;padding:11px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:16px}
 .dlg .btns button.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
@@ -218,7 +219,7 @@ table.yt td.fest{box-shadow:inset 3px 0 0 #e9a3ab}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-2';
+const APP_VERSION = '2026-11-30-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -544,6 +545,7 @@ function settingsHtml(){
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表に出す短いメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
+    <li>書いた文字は、濃い黒の太字で出します。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。本部祭典日・行事は下の設定で決めます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
