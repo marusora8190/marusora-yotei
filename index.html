@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルソラ予定表">
+<meta name="theme-color" content="#25365a">
+<title>マルソラ予定表</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<!-- ⑧ マルソラ予定表（単一HTML＋Supabase「スパーベース」共用プロジェクト。表は marusora_ で始まる。
+     marusora@marusora-apps.example.com でログインしたときだけ読み書きできる〔データベース側で制限〕） -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{
+  --bg:#f3f2ee; --paper:#fffefb; --ink:#25365a; --text:#1f2733; --sub:#6b7480; --line:#b9c0cc; --dot:#c3c8d0;
+  --red:#d6293b; --accent:#25365a; --today:#fff6cc; --ok:#2e7d32;
+  --tabh:60px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo UI","Meiryo","Noto Sans JP",sans-serif;
+  -webkit-text-size-adjust:100%;}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;font-size:16px}
+.hidden{display:none !important}
+
+/* ---------- ログイン ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lbox{background:var(--paper);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:28px 24px;width:100%;max-width:360px;text-align:center}
+.lbox h1{font-size:22px;color:var(--ink);margin:6px 0 4px}
+.lbox p{color:var(--sub);font-size:14px;margin:0 0 18px}
+.lbox input{width:100%;font-size:28px;letter-spacing:10px;text-align:center;padding:10px;border:2px solid var(--line);border-radius:10px}
+.lbox input:focus{outline:none;border-color:var(--ink)}
+.lbox button{margin-top:16px;width:100%;padding:12px;font-size:18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:bold}
+.lerr{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+
+/* ---------- 上の帯・メニュー ---------- */
+header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+header.top .ttl{font-weight:bold;font-size:17px;white-space:nowrap}
+header.top .sp{flex:1}
+.updbtn{background:#d6293b;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:bold}
+nav.tabs{display:flex}
+nav.tabs button{flex:1;border:0;background:none;color:#cfd6e3;padding:6px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav.tabs button .ic{font-size:20px;line-height:1.1}
+nav.tabs button.on{color:#fff;font-weight:bold}
+@media (max-width:899px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 8px rgba(0,0,0,.15)}
+  main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px)}
+}
+@media (min-width:900px){
+  nav.tabs{gap:4px}
+  nav.tabs button{flex:none;flex-direction:row;gap:6px;font-size:15px;padding:6px 14px;border-radius:6px}
+  nav.tabs button .ic{font-size:16px}
+  nav.tabs button.on{background:rgba(255,255,255,.16)}
+}
+main{max-width:1180px;margin:0 auto;padding:10px}
+
+/* ---------- 共通 ---------- */
+.navrow{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 10px}
+.navrow button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:15px;font-weight:bold}
+.navrow .cur{min-width:120px;text-align:center;font-weight:bold;color:var(--ink);font-size:16px}
+.paper{background:var(--paper);border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:12px 14px}
+.lb{color:#8a919b;font-size:12px;white-space:nowrap}
+.lb.r{color:var(--red)}
+.red{color:var(--red)}
+
+/* ---------- 月の予定表 ---------- */
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:2px}
+.mhead .ry{color:var(--ink);font-weight:bold;font-size:15px}
+.mhead .mt{color:var(--ink);font-size:20px;font-weight:bold;letter-spacing:2px}
+.mhead .wf{color:var(--ink);font-size:14px;text-align:right}
+.mhead .wf b{font-size:16px;margin-right:6px}
+.mhead .wf span{font-family:"Times New Roman",serif;letter-spacing:1px}
+.mcols{display:grid;grid-template-columns:1fr;gap:0}
+@media (min-width:900px){.mcols{grid-template-columns:1fr 1fr;gap:28px}}
+.ot{display:flex;justify-content:flex-end;gap:10px;color:var(--ink);font-size:12px;padding:6px 2px 4px;border-bottom:1px solid var(--ink)}
+.ot b{font-weight:normal;color:var(--sub)}
+.mrow{display:flex;gap:10px;min-height:52px;padding:5px 4px 4px;border-bottom:1px dotted var(--dot);cursor:pointer}
+.mrow:hover{background:#f7f8fb}
+.mrow.today{background:var(--today)}
+.dn{width:34px;flex:none;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+.dn b{font-size:19px}
+.dn small{font-size:12px;margin-top:2px}
+.dn.r{color:var(--red)}
+.mc{flex:1;min-width:0}
+.mc .lbs{display:flex;flex-wrap:wrap;gap:0 6px}
+.bd{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45}
+
+/* ---------- 週の予定 ---------- */
+.whead{display:flex;align-items:baseline;gap:10px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
+.whead .n{font-size:22px;font-weight:bold}
+.whead .e{font-size:16px;font-family:"Times New Roman",serif;letter-spacing:1px}
+.whead .rg{margin-left:auto;font-size:13px;color:var(--sub)}
+.wgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:900px){.wgrid{grid-template-columns:1fr 1fr}}
+.wday{border-bottom:1px solid var(--line);padding:8px 2px 6px}
+.wday.today{background:var(--today)}
+.wday .h{display:flex;align-items:baseline;gap:8px;color:var(--ink)}
+.wday .h b{font-size:20px}
+.wday .h small{font-size:13px}
+.wday .h.r{color:var(--red)}
+.wday .h .mo{font-size:12px;color:var(--sub)}
+textarea.wt{width:100%;min-height:58px;border:0;border-bottom:1px dotted var(--dot);background:transparent;resize:none;padding:4px 2px;line-height:1.5;color:var(--text);overflow:hidden}
+textarea.wt:focus{outline:none;background:#f7f9ff}
+.memo h3{margin:0 0 4px;font-size:15px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
+textarea.memo-t{width:100%;min-height:340px;border:0;resize:vertical;padding:4px 2px;line-height:32px;color:var(--text);
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--dot) 31px,var(--dot) 32px)}
+textarea.memo-t:focus{outline:none}
+.sv{font-size:12px;color:var(--sub);height:16px;text-align:right}
+.sv.ok{color:var(--ok)}
+.sv.ng{color:var(--red);font-weight:bold}
+
+/* ---------- 年間計画表 ---------- */
+.yhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;color:var(--ink);margin-bottom:6px}
+.yhead b{font-size:18px;white-space:nowrap}
+.yhead .lb{white-space:normal}
+.half{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.half button{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:5px 16px;color:var(--ink)}
+.half button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (min-width:900px){.half{display:none}}
+.ywrap{overflow-x:auto}
+table.yt{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+table.yt th,table.yt td{border:1px solid #c9ced6;font-size:11px;padding:1px 2px;height:30px;vertical-align:top}
+table.yt thead th{background:#eef0f4;color:var(--ink);font-size:12px;height:auto;padding:4px 2px;white-space:nowrap}
+table.yt thead th small{font-size:9px;font-family:"Times New Roman",serif;margin-left:2px}
+table.yt tbody th{width:26px;color:var(--ink);font-size:13px;text-align:center;vertical-align:middle;background:#f8f9fb}
+table.yt td{cursor:pointer;overflow:hidden}
+table.yt td .w{font-size:10px;color:var(--ink);margin-right:2px}
+table.yt td.r .w{color:var(--red)}
+table.yt td .p{font-size:10px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+table.yt td.na{background:#e9ebef;cursor:default}
+table.yt td.today{background:var(--today)}
+table.yt td.fest{box-shadow:inset 3px 0 0 #e9a3ab}
+@media (max-width:899px){ table.yt .mcol.hide{display:none} }
+
+/* ---------- 書く画面（小窓） ---------- */
+.ov{position:fixed;inset:0;background:rgba(20,28,45,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.ov{align-items:center}}
+.dlg{background:var(--paper);width:100%;max-width:560px;border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:700px){.dlg{border-radius:14px}}
+.dlg h2{margin:0;font-size:19px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.dlg h2 .r{color:var(--red)}
+.dlg .navd{margin-left:auto;display:flex;gap:4px}
+.dlg .navd button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;color:var(--ink)}
+.dlg .info{font-size:13px;color:var(--sub);margin:6px 0 8px;line-height:1.5}
+.dlg label{display:block;font-size:13px;color:var(--ink);font-weight:bold;margin:10px 0 4px}
+.dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.5}
+.dlg input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px}
+.dlg .btns{display:flex;gap:8px;margin-top:14px}
+.dlg .btns button{flex:1;padding:11px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:16px}
+.dlg .btns button.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
+
+/* ---------- 設定 ---------- */
+.set details{background:var(--paper);border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);margin-bottom:10px}
+.set summary{padding:13px 14px;font-weight:bold;color:var(--ink);font-size:16px;cursor:pointer}
+.set .sb{padding:0 14px 14px;font-size:14px;line-height:1.6}
+.set table{border-collapse:collapse;width:100%}
+.set td,.set th{border-bottom:1px solid #e3e6eb;padding:5px 3px;text-align:left;font-size:14px}
+.set th{color:var(--sub);font-weight:normal;font-size:12px}
+.set input[type=text],.set input[type=number],.set input[type=password],.set select{border:1px solid var(--line);border-radius:6px;padding:6px;width:100%;min-width:0}
+.set .w4{width:4.2em}
+.set .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;color:var(--ink)}
+.set .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
+.set .btn.del{color:var(--red)}
+.set .msg{min-height:20px;font-size:13px;margin-top:6px}
+.set .msg.ok{color:var(--ok)} .set .msg.ng{color:var(--red)}
+.set .card{border:1px solid #e3e6eb;border-radius:8px;padding:8px;margin-bottom:8px;display:grid;gap:6px}
+.set .row2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.set .row2 > *{flex:none}
+.set .grow{flex:1 1 140px !important}
+.set ul{padding-left:20px;margin:6px 0}
+.ver{text-align:center;color:var(--sub);font-size:12px;margin:14px 0}
+
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 20px + env(safe-area-inset-bottom));background:#25365a;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:.95}
+#toast.ng{background:var(--red)}
+@media (min-width:900px){#toast{bottom:24px}}
+.loading{color:var(--sub);text-align:center;padding:30px}
+</style>
+</head>
+<body>
+
+<!-- ログイン画面 -->
+<div id="login" class="hidden">
+  <div class="lbox">
+    <div style="font-size:40px">📔</div>
+    <h1>⑧ マルソラ予定表</h1>
+    <p>ログインナンバー（6けた）を入れてください</p>
+    <form id="lform" autocomplete="off">
+      <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-label="ログインナンバー">
+      <button type="submit" id="lbtn">ログイン</button>
+    </form>
+    <div class="lerr" id="lerr"></div>
+  </div>
+</div>
+
+<!-- アプリ本体 -->
+<div id="app" class="hidden">
+  <header class="top">
+    <span class="ttl">📔 マルソラ予定表</span>
+    <span class="sp"></span>
+    <nav class="tabs" id="tabs">
+      <button data-v="month"><span class="ic">📅</span>月の予定表</button>
+      <button data-v="week"><span class="ic">🗓</span>週の予定</button>
+      <button data-v="year"><span class="ic">📆</span>年間計画表</button>
+      <button data-v="settings"><span class="ic">⚙</span>設定</button>
+    </nav>
+    <button class="updbtn" id="updBtn" title="最新版を読み込み直す">Update</button>
+  </header>
+  <main id="main"><div class="loading">読み込み中…</div></main>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+// ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
+const APP_VERSION = '2026-11-30-1';
+const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
+const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
+
+function safeLocal(){ try{ localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return localStorage; }catch(e){ return undefined; } }
+const LS = safeLocal();
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth:{ storage: LS, storageKey:'marusora-yotei-auth', persistSession: !!LS, autoRefreshToken:true } });
+
+// ===== 日付の部品 =====
+const pad = n => String(n).padStart(2,'0');
+const ds = (y,m,d) => `${y}-${pad(m)}-${pad(d)}`;
+const fmt = dt => ds(dt.getFullYear(), dt.getMonth()+1, dt.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const daysIn = (y,m) => new Date(y, m, 0).getDate();
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return fmt(d); };
+const todayStr = () => fmt(new Date());
+const WD = ['日','月','火','水','木','金','土'];
+const WAFU = ['睦月','如月','弥生','卯月','皐月','水無月','文月','葉月','長月','神無月','霜月','師走'];
+const EN = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const EN3 = ['JAN.','FEB.','MAR.','APR.','MAY','JUN.','JUL.','AUG.','SEP.','OCT.','NOV.','DEC.'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mondayOf(s){ const d = parse(s); const w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return fmt(d); }
+// 立教の年（立教元年＝1838年。10月26日に年が変わる）
+function rikkyoLabel(y,m){
+  if (m < 10) return `立教${y-1837}年`;
+  if (m > 10) return `立教${y-1836}年`;
+  return `立教${y-1837}年<small>（26日から${y-1836}年）</small>`;
+}
+
+// ===== 状態 =====
+const S = {
+  view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0,
+  entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
+  memos: new Map(), chotome: {}, festivals: [], events: [],
+};
+let loggedIn = false;
+
+// ===== 知らせ =====
+let toastTimer = null;
+function toast(msg, ng){ const t = document.getElementById('toast'); t.textContent = msg; t.className = 'show' + (ng?' ng':''); clearTimeout(toastTimer); toastTimer = setTimeout(()=> t.className = '', ng?4000:1800); }
+function isAuthErr(e){ const s = String(e && (e.message || e.code || e) || ''); return /JWT|401|not authenticated|invalid claim/i.test(s); }
+async function handleErr(e, what){
+  console.warn(what, e);
+  if (isAuthErr(e)) { toast('ログインが切れました。もう一度ログインしてください', true); await showLogin(); return; }
+  toast(what + 'できませんでした（電波を確かめてください）', true);
+}
+
+// ===== データの読み込み =====
+async function loadMasters(){
+  const [c, f, ev] = await Promise.all([
+    sb.from('marusora_chotome_times').select('*').order('month'),
+    sb.from('marusora_festivals').select('*').order('sort_order').order('id'),
+    sb.from('marusora_events').select('*').order('month', {nullsFirst:true}).order('day_from').order('id'),
+  ]);
+  for (const r of [c,f,ev]) if (r.error) throw r.error;
+  S.chotome = {}; (c.data||[]).forEach(r => S.chotome[r.month] = r);
+  S.festivals = f.data || []; S.events = ev.data || [];
+}
+async function loadYear(y, force){
+  if (!force && S.loadedYears.has(y)) return;
+  const [e, h] = await Promise.all([
+    sb.from('marusora_entries').select('day,body,plan').gte('day', ds(y,1,1)).lte('day', ds(y,12,31)).order('day').range(0, 999),
+    (force || !S.holYears.has(y)) ? sb.from('yotei_holidays').select('day,name').gte('day', ds(y,1,1)).lte('day', ds(y,12,31)).range(0, 999) : Promise.resolve({data:null}),
+  ]);
+  if (e.error) throw e.error;
+  if (h.error) throw h.error;
+  for (const k of [...S.entries.keys()]) if (k.startsWith(y + '-')) S.entries.delete(k);
+  (e.data||[]).forEach(r => S.entries.set(r.day, { body: r.body||'', plan: r.plan||'' }));
+  S.loadedYears.add(y);
+  if (h.data){ (h.data||[]).forEach(r => S.holidays.set(r.day, r.name)); S.holYears.add(y); }
+}
+async function loadMemo(ws, force){
+  if (!force && S.memos.has(ws)) return;
+  const { data, error } = await sb.from('marusora_week_memos').select('body').eq('week_start', ws).maybeSingle();
+  if (error) throw error;
+  S.memos.set(ws, data ? (data.body||'') : '');
+}
+
+// ===== その日の印（祝日・祭典・行事） =====
+function labelsFor(day){
+  const d = parse(day), m = d.getMonth()+1, dd = d.getDate();
+  const out = [];
+  const hol = S.holidays.get(day);
+  if (hol) out.push({ t: hol, r: true });
+  const spec = S.festivals.filter(f => f.month === m && f.day === dd);
+  spec.forEach(f => out.push({ t: f.name, r: false, time: f.time }));
+  if (!spec.length) S.festivals.filter(f => f.month == null && f.day === dd).forEach(f => out.push({ t: f.name, r: false, time: f.time }));
+  S.events.filter(e => (e.month == null || e.month === m) && dd >= e.day_from && dd <= e.day_to).forEach(e => out.push({ t: e.name, r: !!e.red }));
+  return out;
+}
+const isRed = day => parse(day).getDay() === 0 || S.holidays.has(day);
+function chotomeText(m, second){
+  const c = S.chotome[m]; if (!c) return '';
+  return second ? `朝${c.am_second}　夕${c.pm_second}` : `朝${c.am_first}　夕${c.pm_first}`;
+}
+const lbHtml = (labels) => labels.map(l => `<span class="lb${l.r?' r':''}">（${esc(l.t)}）</span>`).join('');
+
+// ===== 画面の切り替え =====
+function setView(v){
+  S.view = v;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  try { LS && LS.setItem('marusora-yotei-view', v); } catch(e){}
+  render();
+  window.scrollTo(0, 0);
+}
+async function render(){
+  const main = document.getElementById('main');
+  try {
+    if (S.view === 'month'){ await loadYear(S.y); main.innerHTML = monthHtml(); }
+    else if (S.view === 'week'){
+      const we = addDays(S.weekStart, 6);
+      await loadYear(parse(S.weekStart).getFullYear()); await loadYear(parse(we).getFullYear());
+      await loadMemo(S.weekStart);
+      main.innerHTML = weekHtml(); fitAll();
+    }
+    else if (S.view === 'year'){ await loadYear(S.yy); main.innerHTML = yearHtml(); }
+    else main.innerHTML = settingsHtml();
+  } catch(e){ await handleErr(e, '読み込み'); }
+}
+
+// ===== 月の予定表 =====
+function monthHtml(){
+  const y = S.y, m = S.m, n = daysIn(y,m), td = todayStr();
+  const row = d => {
+    const day = ds(y,m,d), e = S.entries.get(day), red = isRed(day);
+    return `<div class="mrow${day===td?' today':''}" data-d="${day}">
+      <div class="dn${red?' r':''}"><b>${d}</b><small>${WD[parse(day).getDay()]}</small></div>
+      <div class="mc"><div class="lbs">${lbHtml(labelsFor(day))}</div>${e && e.body ? `<div class="bd">${esc(e.body)}</div>` : ''}</div></div>`;
+  };
+  let c1 = '', c2 = '';
+  for (let d = 1; d <= 15; d++) c1 += row(d);
+  for (let d = 16; d <= n; d++) c2 += row(d);
+  return `
+  <div class="navrow"><button data-act="mprev">◀</button><span class="cur">${y}年${m}月</span><button data-act="mnext">▶</button><button data-act="mtoday">今月</button></div>
+  <div class="paper">
+    <div class="mhead"><span class="ry">${rikkyoLabel(y,m)}</span><span class="mt">${m}月予定表</span><span class="wf"><b>${WAFU[m-1]}</b><span>${EN[m-1]}</span></span></div>
+    <div class="mcols">
+      <div><div class="ot"><b>本部おつとめ時間（1日〜15日）</b>${chotomeText(m,false)}</div>${c1}</div>
+      <div><div class="ot"><b>本部おつとめ時間（16日〜）</b>${chotomeText(m,true)}</div>${c2}</div>
+    </div>
+  </div>`;
+}
+
+// ===== 週の予定 =====
+function weekHtml(){
+  const ws = S.weekStart, we = addDays(ws, 6), td = todayStr();
+  const d0 = parse(ws), d1 = parse(we);
+  const rg = `${d0.getFullYear()}年${d0.getMonth()+1}月${d0.getDate()}日（月）〜${d1.getMonth()+1}月${d1.getDate()}日（日）`;
+  let days = '';
+  for (let i = 0; i < 7; i++){
+    const day = addDays(ws, i), dt = parse(day), e = S.entries.get(day), red = isRed(day);
+    const showMo = i === 0 || dt.getDate() === 1;
+    days += `<div class="wday${day===td?' today':''}">
+      <div class="h${red?' r':''}"><b>${dt.getDate()}</b><small>（${WD[dt.getDay()]}）</small>${showMo?`<span class="mo">${dt.getMonth()+1}月</span>`:''}${lbHtml(labelsFor(day))}</div>
+      <textarea class="wt" data-d="${day}" rows="2" placeholder="">${esc(e ? e.body : '')}</textarea>
+      <div class="sv" id="sv-${day}"></div></div>`;
+  }
+  const mm = d0.getMonth()+1;
+  return `
+  <div class="navrow"><button data-act="wprev">◀</button><span class="cur">${d0.getMonth()+1}月${d0.getDate()}日の週</span><button data-act="wnext">▶</button><button data-act="wtoday">今週</button></div>
+  <div class="paper">
+    <div class="whead"><span class="n">${mm}</span><span class="e">${EN[mm-1]} ${d0.getFullYear()}</span><span class="rg">${rg}</span></div>
+    <div class="wgrid">
+      <div>${days}</div>
+      <div class="memo"><h3>メモ（この週）</h3>
+        <textarea class="memo-t" id="memoT" data-w="${ws}">${esc(S.memos.get(ws)||'')}</textarea>
+        <div class="sv" id="sv-memo"></div></div>
+    </div>
+  </div>`;
+}
+function fit(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+function fitAll(){ document.querySelectorAll('textarea.wt').forEach(fit); }
+
+// 自動保存（書くのをやめて0.8秒後）
+const timers = new Map();
+function setSv(id, cls, txt){ const el = document.getElementById(id); if (el){ el.className = 'sv ' + cls; el.textContent = txt; } }
+function scheduleSave(key, fn){ clearTimeout(timers.get(key)); timers.set(key, setTimeout(()=>{ timers.delete(key); fn(); }, 800)); }
+async function flushAll(){
+  const ks = [...timers.keys()];
+  for (const k of ks){ clearTimeout(timers.get(k)); timers.delete(k); }
+  for (const k of ks){
+    if (k === 'memo'){ const t = document.getElementById('memoT'); if (t) await saveMemo(t.dataset.w, t.value); }
+    else { const t = document.querySelector(`textarea.wt[data-d="${k}"]`); if (t) await saveBody(k, t.value); }
+  }
+}
+async function saveEntry(day){
+  const e = S.entries.get(day) || { body:'', plan:'' };
+  if (!e.body.trim() && !e.plan.trim()){
+    S.entries.delete(day);
+    const { error } = await sb.from('marusora_entries').delete().eq('day', day);
+    return error;
+  }
+  const { error } = await sb.from('marusora_entries').upsert({ day, body: e.body, plan: e.plan, updated_at: new Date().toISOString() });
+  return error;
+}
+async function saveBody(day, body){
+  const e = S.entries.get(day) || { body:'', plan:'' };
+  S.entries.set(day, { ...e, body });
+  setSv('sv-'+day, '', '保存中…');
+  const err = await saveEntry(day);
+  if (err){ setSv('sv-'+day, 'ng', '保存できませんでした。もう一度書くと保存し直します'); handleErr(err, '保存'); }
+  else setSv('sv-'+day, 'ok', '保存しました ✓');
+}
+async function saveMemo(ws, body){
+  S.memos.set(ws, body);
+  setSv('sv-memo', '', '保存中…');
+  const r = body.trim()
+    ? await sb.from('marusora_week_memos').upsert({ week_start: ws, body, updated_at: new Date().toISOString() })
+    : await sb.from('marusora_week_memos').delete().eq('week_start', ws);
+  if (r.error){ setSv('sv-memo', 'ng', '保存できませんでした。もう一度書くと保存し直します'); handleErr(r.error, '保存'); }
+  else setSv('sv-memo', 'ok', '保存しました ✓');
+}
+
+// ===== 年間計画表 =====
+function yearHtml(){
+  const y = S.yy, td = todayStr();
+  let head = '<th></th>';
+  for (let m = 1; m <= 12; m++){
+    const hide = (m <= 6) !== (S.half === 0);
+    head += `<th class="mcol${hide?' hide':''}">${m}<small>${EN3[m-1]}</small></th>`;
+  }
+  let body = '';
+  for (let d = 1; d <= 31; d++){
+    let tr = `<tr><th>${d}</th>`;
+    for (let m = 1; m <= 12; m++){
+      const hide = (m <= 6) !== (S.half === 0) ? ' hide' : '';
+      if (d > daysIn(y,m)){ tr += `<td class="mcol na${hide}"></td>`; continue; }
+      const day = ds(y,m,d), e = S.entries.get(day);
+      const fest = labelsFor(day).some(l => !S.holidays.has(day) || l.t !== S.holidays.get(day));
+      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${day===td?' today':''}${fest?' fest':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${e && e.plan ? `<div class="p">${esc(e.plan)}</div>` : ''}</td>`;
+    }
+    body += tr + '</tr>';
+  }
+  return `
+  <div class="navrow"><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
+  <div class="half"><button data-act="h0" class="${S.half===0?'on':''}">1月〜6月</button><button data-act="h1" class="${S.half===1?'on':''}">7月〜12月</button></div>
+  <div class="paper">
+    <div class="yhead"><b>${y}　年間計画表</b><span class="lb">マスを押すと書けます。左に色の線があるのは祭典・行事の日</span></div>
+    <div class="ywrap"><table class="yt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+  </div>`;
+}
+
+// ===== 書く画面（1日分） =====
+let dlgDay = null;
+function openEditor(day, focus){
+  closeEditor();
+  dlgDay = day;
+  const d = parse(day), m = d.getMonth()+1, dd = d.getDate(), red = isRed(day);
+  const e = S.entries.get(day) || { body:'', plan:'' };
+  const labels = labelsFor(day);
+  const info = [];
+  labels.forEach(l => info.push(`<span class="${l.r?'red':''}">${esc(l.t)}${l.time?'（'+esc(l.time)+'）':''}</span>`));
+  const ot = chotomeText(m, dd >= 16);
+  if (ot) info.push(`本部おつとめ ${ot}`);
+  const ov = document.createElement('div');
+  ov.className = 'ov'; ov.id = 'ov';
+  ov.innerHTML = `<div class="dlg" role="dialog">
+    <h2><span class="${red?'r':''}">${m}月${dd}日（${WD[d.getDay()]}）</span><span class="navd"><button data-act="dprev" title="前の日">◀</button><button data-act="dnext" title="次の日">▶</button></span></h2>
+    <div class="info">${info.join('　／　') || '　'}</div>
+    <label for="dBody">予定</label>
+    <textarea id="dBody">${esc(e.body)}</textarea>
+    <label for="dPlan">年間計画表に出す短いメモ</label>
+    <input type="text" id="dPlan" value="${esc(e.plan)}" placeholder="例）出張・旅行など">
+    <div class="btns"><button data-act="dcancel">やめる</button><button class="pri" data-act="dsave">保存</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', ev => { if (ev.target === ov) dlgCancel(); });
+  const f = document.getElementById(focus === 'plan' ? 'dPlan' : 'dBody');
+  if (window.matchMedia('(min-width:700px)').matches) f.focus();
+}
+function dlgDirty(){
+  if (!dlgDay) return false;
+  const e = S.entries.get(dlgDay) || { body:'', plan:'' };
+  return document.getElementById('dBody').value !== e.body || document.getElementById('dPlan').value !== e.plan;
+}
+function closeEditor(){ const ov = document.getElementById('ov'); if (ov) ov.remove(); dlgDay = null; }
+function dlgCancel(){ if (dlgDirty() && !confirm('書いた内容を保存せずに閉じますか？')) return; closeEditor(); }
+async function dlgSave(move){
+  const day = dlgDay; if (!day) return;
+  const body = document.getElementById('dBody').value, plan = document.getElementById('dPlan').value.trim();
+  const old = S.entries.get(day);
+  S.entries.set(day, { body, plan });
+  const err = await saveEntry(day);
+  if (err){ if (old) S.entries.set(day, old); else S.entries.delete(day); return handleErr(err, '保存'); }
+  toast('保存しました ✓');
+  closeEditor();
+  await render();
+  if (move){ const nd = addDays(day, move); await loadYear(parse(nd).getFullYear()); openEditor(nd); }
+}
+async function dlgMove(n){
+  if (dlgDirty()) return dlgSave(n);
+  const nd = addDays(dlgDay, n); await loadYear(parse(nd).getFullYear()); openEditor(nd);
+}
+
+// ===== 設定 =====
+function monthSel(v, cls){
+  let o = `<option value=""${v==null?' selected':''}>毎月</option>`;
+  for (let m = 1; m <= 12; m++) o += `<option value="${m}"${v===m?' selected':''}>${m}月</option>`;
+  return `<select class="${cls||''}" style="width:5.6em">${o}</select>`;
+}
+function settingsHtml(){
+  let cho = '';
+  for (let m = 1; m <= 12; m++){
+    const c = S.chotome[m] || {};
+    cho += `<tr data-m="${m}"><td>${m}月</td>
+      <td><input type="text" class="w4" data-k="am_first" value="${esc(c.am_first||'')}"></td><td><input type="text" class="w4" data-k="pm_first" value="${esc(c.pm_first||'')}"></td>
+      <td><input type="text" class="w4" data-k="am_second" value="${esc(c.am_second||'')}"></td><td><input type="text" class="w4" data-k="pm_second" value="${esc(c.pm_second||'')}"></td></tr>`;
+  }
+  const fest = S.festivals.map(f => `<div class="card" data-id="${f.id}">
+      <div class="row2"><input type="text" class="grow" data-k="name" value="${esc(f.name)}" placeholder="祭典の名前"></div>
+      <div class="row2">${monthSel(f.month,'fm')}<input type="number" class="w4" data-k="day" min="1" max="31" value="${f.day}"><span>日</span>
+        <input type="text" class="grow" data-k="time" value="${esc(f.time)}" placeholder="時間（例 午前9時）"></div>
+      <div class="row2"><input type="number" class="w4" data-k="sort_order" value="${f.sort_order}" title="並び順"><span style="color:var(--sub);font-size:12px">並び順</span><span class="grow"></span>
+        <button class="btn del" data-act="fdel">削除</button><button class="btn pri" data-act="fsave">保存</button></div></div>`).join('');
+  const evs = S.events.map(e => `<div class="card" data-id="${e.id}">
+      <div class="row2"><input type="text" class="grow" data-k="name" value="${esc(e.name)}" placeholder="行事の名前"></div>
+      <div class="row2">${monthSel(e.month,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="${e.day_from}"><span>日から</span>
+        <input type="number" class="w4" data-k="day_to" min="1" max="31" value="${e.day_to}"><span>日まで</span></div>
+      <div class="row2"><label><input type="checkbox" data-k="red"${e.red?' checked':''}> 赤字</label><span class="grow"></span>
+        <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></div></div>`).join('');
+  return `<div class="set">
+  <details open><summary>📖 使い方</summary><div class="sb"><ul>
+    <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
+    <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
+    <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表に出す短いメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
+    <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
+    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。本部祭典日・行事は下の設定で決めます。</li>
+    <li>画面が古いときは、上の赤い「Update」を押してください。</li>
+    <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
+  </ul></div></details>
+
+  <details><summary>🔑 ログインナンバーを変える</summary><div class="sb">
+    <p>数字6けたにしてください。変えたあと、ほかのスマホやパソコンでは、次に開いたときにもう一度ログインが要ることがあります。</p>
+    <div class="card">
+      <label>今のログインナンバー<input type="password" inputmode="numeric" maxlength="6" id="pwOld" autocomplete="current-password"></label>
+      <label>新しいログインナンバー（6けた）<input type="password" inputmode="numeric" maxlength="6" id="pwNew" autocomplete="new-password"></label>
+      <label>新しいログインナンバー（もう一度）<input type="password" inputmode="numeric" maxlength="6" id="pwNew2" autocomplete="new-password"></label>
+      <div><button class="btn pri" data-act="pwsave">変える</button></div>
+      <div class="msg" id="pwMsg"></div>
+    </div></div></details>
+
+  <details><summary>🕰 本部おつとめ時間</summary><div class="sb">
+    <p>①神殿奉仕当番表の「おつとめ時間」を写したものです（2026年11月30日）。時間が変わったときは、ここで直して「保存」を押してください。前半は1日〜15日、後半は16日〜末日です。</p>
+    <div style="overflow-x:auto"><table id="choT"><tr><th>月</th><th>前半 朝</th><th>前半 夕</th><th>後半 朝</th><th>後半 夕</th></tr>${cho}</table></div>
+    <div style="margin-top:8px"><button class="btn pri" data-act="chosave">保存</button></div>
+    <div class="msg" id="choMsg"></div></div></details>
+
+  <details><summary>⛩ 本部祭典日</summary><div class="sb">
+    <p>①神殿奉仕当番表の「本部祭典日」を写したものです。月を「毎月」にすると毎月その日に出ます（その日にほかの祭典があれば、そちらだけを出します。1月・10月の26日は大祭だけが出ます）。</p>
+    <div id="festList">${fest || '<p>まだありません</p>'}</div>
+    <button class="btn" data-act="fadd">＋ 祭典日を足す</button>
+    <div class="msg" id="festMsg"></div></div></details>
+
+  <details><summary>🎌 行事</summary><div class="sb">
+    <p>お節会のように毎年決まっている行事を足します。月を「毎月」にすると毎月出ます。1日だけのときは「から」と「まで」を同じ日にしてください。</p>
+    <div id="evList">${evs || '<p>まだありません</p>'}</div>
+    <button class="btn" data-act="eadd">＋ 行事を足す</button>
+    <div class="msg" id="evMsg"></div></div></details>
+
+  <details><summary>🚪 ログアウト</summary><div class="sb">
+    <p>この端末からログアウトします。次に開くときはログインナンバーが要ります。</p>
+    <button class="btn del" data-act="logout">ログアウトする</button></div></details>
+  <div class="ver">⑧ マルソラ予定表　版 ${APP_VERSION}</div>
+  </div>`;
+}
+function msg(id, txt, ok){ const el = document.getElementById(id); if (el){ el.className = 'msg ' + (ok ? 'ok' : 'ng'); el.textContent = txt; } }
+async function pwSave(){
+  const o = document.getElementById('pwOld').value, n = document.getElementById('pwNew').value, n2 = document.getElementById('pwNew2').value;
+  if (!/^\d{6}$/.test(n)) return msg('pwMsg', '新しいログインナンバーは数字6けたにしてください', false);
+  if (n !== n2) return msg('pwMsg', '新しいログインナンバーが2つで違っています', false);
+  if (n === o) return msg('pwMsg', '今と同じ番号です', false);
+  msg('pwMsg', '確かめています…', true);
+  const r1 = await sb.auth.signInWithPassword({ email: LOGIN_EMAIL, password: o });
+  if (r1.error) return msg('pwMsg', '今のログインナンバーが違います', false);
+  const r2 = await sb.auth.updateUser({ password: n });
+  if (r2.error) return msg('pwMsg', '変えられませんでした：' + r2.error.message, false);
+  ['pwOld','pwNew','pwNew2'].forEach(id => document.getElementById(id).value = '');
+  msg('pwMsg', '変えました ✓　次からは新しいログインナンバーでログインします', true);
+}
+async function choSave(){
+  const rows = [...document.querySelectorAll('#choT tr[data-m]')].map(tr => {
+    const r = { month: Number(tr.dataset.m) };
+    tr.querySelectorAll('input').forEach(i => r[i.dataset.k] = i.value.trim());
+    return r;
+  });
+  const { error } = await sb.from('marusora_chotome_times').upsert(rows);
+  if (error) return msg('choMsg', '保存できませんでした：' + error.message, false);
+  rows.forEach(r => S.chotome[r.month] = r);
+  msg('choMsg', '保存しました ✓', true);
+}
+function cardVals(card){
+  const r = {};
+  card.querySelectorAll('[data-k]').forEach(i => r[i.dataset.k] = i.type === 'checkbox' ? i.checked : (i.type === 'number' ? Number(i.value) : i.value.trim()));
+  const sel = card.querySelector('select'); r.month = sel.value === '' ? null : Number(sel.value);
+  return r;
+}
+const dayOk = n => Number.isInteger(n) && n >= 1 && n <= 31;
+async function festSave(card){
+  const r = cardVals(card);
+  if (!r.name) return msg('festMsg', '名前を入れてください', false);
+  if (!dayOk(r.day)) return msg('festMsg', '日は1〜31にしてください', false);
+  const row = { name: r.name, month: r.month, day: r.day, time: r.time, sort_order: Number.isFinite(r.sort_order) ? r.sort_order : 0 };
+  const id = card.dataset.id;
+  const q = id ? sb.from('marusora_festivals').update(row).eq('id', id) : sb.from('marusora_festivals').insert(row);
+  const { error } = await q;
+  if (error) return msg('festMsg', '保存できませんでした：' + error.message, false);
+  await loadMasters(); await render(); openDetails(3); msg('festMsg', '保存しました ✓', true);
+}
+async function evSave(card){
+  const r = cardVals(card);
+  if (!r.name) return msg('evMsg', '名前を入れてください', false);
+  if (!dayOk(r.day_from) || !dayOk(r.day_to)) return msg('evMsg', '日は1〜31にしてください', false);
+  if (r.day_to < r.day_from) return msg('evMsg', '「まで」の日を「から」の日より後にしてください', false);
+  const row = { name: r.name, month: r.month, day_from: r.day_from, day_to: r.day_to, red: !!r.red };
+  const id = card.dataset.id;
+  const q = id ? sb.from('marusora_events').update(row).eq('id', id) : sb.from('marusora_events').insert(row);
+  const { error } = await q;
+  if (error) return msg('evMsg', '保存できませんでした：' + error.message, false);
+  await loadMasters(); await render(); openDetails(4); msg('evMsg', '保存しました ✓', true);
+}
+async function delRow(table, card, msgId, idx){
+  const id = card.dataset.id;
+  if (!id){ card.remove(); return; }
+  const name = card.querySelector('[data-k=name]').value;
+  if (!confirm(`「${name}」を削除しますか？`)) return;
+  const { error } = await sb.from(table).delete().eq('id', id);
+  if (error) return msg(msgId, '削除できませんでした：' + error.message, false);
+  await loadMasters(); await render(); openDetails(idx); msg(msgId, '削除しました', true);
+}
+function openDetails(i){ const d = document.querySelectorAll('.set details'); d.forEach((x,k) => x.open = (k === i)); }
+function addCard(listId, kind){
+  const list = document.getElementById(listId);
+  if (list.querySelector('p')) list.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'card';
+  if (kind === 'f'){
+    div.innerHTML = `<div class="row2"><input type="text" class="grow" data-k="name" placeholder="祭典の名前"></div>
+      <div class="row2">${monthSel(1,'fm')}<input type="number" class="w4" data-k="day" min="1" max="31" value="1"><span>日</span><input type="text" class="grow" data-k="time" placeholder="時間（例 午前9時）"></div>
+      <div class="row2"><input type="number" class="w4" data-k="sort_order" value="${S.festivals.length+1}"><span style="color:var(--sub);font-size:12px">並び順</span><span class="grow"></span><button class="btn del" data-act="fdel">やめる</button><button class="btn pri" data-act="fsave">保存</button></div>`;
+  } else {
+    div.innerHTML = `<div class="row2"><input type="text" class="grow" data-k="name" placeholder="行事の名前"></div>
+      <div class="row2">${monthSel(1,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="1"><span>日から</span><input type="number" class="w4" data-k="day_to" min="1" max="31" value="1"><span>日まで</span></div>
+      <div class="row2"><label><input type="checkbox" data-k="red"> 赤字</label><span class="grow"></span><button class="btn del" data-act="edel">やめる</button><button class="btn pri" data-act="esave">保存</button></div>`;
+  }
+  list.appendChild(div);
+  div.querySelector('[data-k=name]').focus();
+}
+
+// ===== 前・次 =====
+function move(n){
+  if (S.view === 'month'){ let m = S.m + n, y = S.y; if (m < 1){ m = 12; y--; } if (m > 12){ m = 1; y++; } S.y = y; S.m = m; }
+  else if (S.view === 'week'){ S.weekStart = addDays(S.weekStart, 7*n); }
+  else if (S.view === 'year'){
+    const narrow = !window.matchMedia('(min-width:900px)').matches;
+    if (narrow){ let h = S.half + n; if (h > 1){ h = 0; S.yy++; } if (h < 0){ h = 1; S.yy--; } S.half = h; }
+    else S.yy += n;
+  }
+  render();
+}
+async function goToday(){
+  const t = new Date();
+  S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1;
+  await render();
+}
+
+// ===== 操作の受け付け =====
+document.addEventListener('click', async ev => {
+  const tab = ev.target.closest('#tabs button');
+  if (tab){ await flushAll(); return setView(tab.dataset.v); }
+  const a = ev.target.closest('[data-act]');
+  if (a){
+    const act = a.dataset.act;
+    const card = a.closest('.card');
+    switch(act){
+      case 'mprev': case 'wprev': case 'yprev': await flushAll(); return move(-1);
+      case 'mnext': case 'wnext': case 'ynext': await flushAll(); return move(1);
+      case 'mtoday': case 'wtoday': case 'ytoday': await flushAll(); return goToday();
+      case 'h0': S.half = 0; return render();
+      case 'h1': S.half = 1; return render();
+      case 'dsave': return dlgSave(0);
+      case 'dcancel': return dlgCancel();
+      case 'dprev': return dlgMove(-1);
+      case 'dnext': return dlgMove(1);
+      case 'pwsave': return pwSave();
+      case 'chosave': return choSave();
+      case 'fsave': return festSave(card);
+      case 'esave': return evSave(card);
+      case 'fdel': return delRow('marusora_festivals', card, 'festMsg', 3);
+      case 'edel': return delRow('marusora_events', card, 'evMsg', 4);
+      case 'fadd': return addCard('festList', 'f');
+      case 'eadd': return addCard('evList', 'e');
+      case 'logout': if (confirm('ログアウトしますか？')){ await sb.auth.signOut(); return showLogin(); } return;
+    }
+    return;
+  }
+  const row = ev.target.closest('.mrow[data-d]');
+  if (row) return openEditor(row.dataset.d);
+  const cell = ev.target.closest('table.yt td[data-d]');
+  if (cell) return openEditor(cell.dataset.d, 'plan');
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.matches('textarea.wt')){ fit(t); setSv('sv-'+t.dataset.d, '', '…'); scheduleSave(t.dataset.d, () => saveBody(t.dataset.d, t.value)); }
+  else if (t.id === 'memoT'){ setSv('sv-memo', '', '…'); scheduleSave('memo', () => saveMemo(t.dataset.w, t.value)); }
+});
+document.addEventListener('focusout', ev => { if (ev.target.matches('textarea.wt, #memoT')) flushAll(); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && dlgDay) dlgCancel();
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter' && dlgDay) dlgSave(0);
+});
+// 左右に指でなでて前・次へ（書く欄の上では動かさない）
+let tx = null, ty = null;
+document.addEventListener('touchstart', ev => {
+  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,.ov,.ywrap') || S.view === 'settings'){ tx = null; return; }
+  tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', async ev => {
+  if (tx == null) return;
+  const dx = ev.changedTouches[0].clientX - tx, dy = ev.changedTouches[0].clientY - ty; tx = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8){ await flushAll(); move(dx < 0 ? 1 : -1); }
+}, { passive: true });
+// アプリに戻ったときに読み直す（書いている途中は読み直さない）
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'hidden'){ flushAll(); return; }
+  if (!loggedIn || dlgDay || timers.size || (document.activeElement && document.activeElement.matches('textarea,input'))) return;
+  try { S.loadedYears.clear(); S.memos.clear(); await loadMasters(); await render(); } catch(e){ handleErr(e, '読み込み'); }
+});
+window.addEventListener('beforeunload', ev => { if (timers.size){ flushAll(); ev.preventDefault(); ev.returnValue = ''; } });
+document.getElementById('updBtn').addEventListener('click', async () => {
+  await flushAll();
+  try { await fetch(location.href.split('#')[0], { cache: 'reload' }); } catch(e){}
+  location.reload();
+});
+
+// ===== ログイン =====
+async function showLogin(){
+  loggedIn = false;
+  closeEditor();
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+  document.getElementById('lnum').value = '';
+  setTimeout(() => document.getElementById('lnum').focus(), 50);
+}
+async function showApp(){
+  loggedIn = true;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
+  let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
+  if (!['month','week','year','settings'].includes(v)) v = 'month';
+  const t = new Date();
+  S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1;
+  setView(v);
+}
+document.getElementById('lform').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const n = document.getElementById('lnum').value.trim(), er = document.getElementById('lerr');
+  if (!/^\d{6}$/.test(n)){ er.textContent = '数字6けたを入れてください'; return; }
+  er.textContent = ''; document.getElementById('lbtn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: LOGIN_EMAIL, password: n });
+  document.getElementById('lbtn').disabled = false;
+  if (error){ er.textContent = /invalid/i.test(error.message) ? 'ログインナンバーが違います' : 'ログインできませんでした（' + error.message + '）'; return; }
+  showApp();
+});
+document.getElementById('lnum').addEventListener('input', ev => { if (/^\d{6}$/.test(ev.target.value)) document.getElementById('lform').requestSubmit(); });
+
+(async function init(){
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) showApp(); else showLogin();
+})();
+</script>
+</body>
+</html>
