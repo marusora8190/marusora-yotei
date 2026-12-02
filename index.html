@@ -264,7 +264,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-2';
+const APP_VERSION = '2026-12-02-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -722,10 +722,6 @@ function settingsHtml(){
       <div class="msg" id="pwMsg"></div>
     </div></div></details>
 
-  <details><summary>⛩ 本部祭典日・本部お勤め時間</summary><div class="sb">
-    <p>メニューの「祭典・お勤め」に移しました（①神殿奉仕当番表と同じ形の画面です）。</p>
-    <button class="btn pri" data-act="gohonbu">開く</button></div></details>
-
   <details><summary>🎌 行事</summary><div class="sb">
     <p>お節会のように毎年決まっている行事を足します。月を「毎月」にすると毎月出ます。1日だけのときは「から」と「まで」を同じ日にしてください。</p>
     <div id="evList">${evs || '<p>まだありません</p>'}</div>
@@ -841,7 +837,6 @@ document.addEventListener('click', async ev => {
       case 'hfsave': return saveHonbuFest();
       case 'hcsave': return saveHonbuCho();
       case 'hfadd': { document.getElementById('festRows').insertAdjacentHTML('beforeend', festRowHtml(null)); const r = document.querySelectorAll('#festRows .frow'); r[r.length-1].querySelector('input').focus(); return; }
-      case 'gohonbu': return setView('honbu');
       case 'eadd': return addCard('evList', 'e');
       case 'logout': if (confirm('ログアウトしますか？')){ await sb.auth.signOut(); return showLogin(); } return;
     }
