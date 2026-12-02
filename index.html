@@ -94,6 +94,11 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .bd{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45;color:var(--mine);font-weight:700}
 .mc .bd{display:inline}
 .mc{line-height:1.25} .mc .bd{line-height:1.25} /* 1行の高さを最小に（2026-12-02） */
+@media (min-width:900px){ /* パソコンは行を広く（2026-12-02） */
+  .mrow{min-height:40px;padding:8px 4px 6px}
+  .dn b{width:30px}
+  .mc,.mc .bd{line-height:1.45}
+}
 
 /* ---------- 週の予定 ---------- */
 .whead{display:flex;align-items:baseline;gap:10px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
@@ -309,7 +314,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-19';
+const APP_VERSION = '2026-12-02-20';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
