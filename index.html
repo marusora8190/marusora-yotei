@@ -42,6 +42,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;dis
   padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 header.top .ttl{font-weight:bold;font-size:17px;white-space:nowrap}
 header.top .sp{flex:1}
+.outbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:bold;white-space:nowrap}
 .updbtn{background:#d6293b;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:bold}
 nav.tabs{display:flex}
 nav.tabs button{flex:1 1 auto;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 0;font-size:min(11px, 2.9vw);white-space:nowrap;letter-spacing:-.4px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -274,6 +275,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
       <button data-v="duty">当番</button>
       <button data-v="settings">設定</button>
     </nav>
+    <button class="outbtn" data-act="logout" title="ログアウトする">ログアウト</button>
     <button class="updbtn" id="updBtn" title="最新版を読み込み直す">Update</button>
   </header>
   <main id="main"><div class="loading">読み込み中…</div></main>
@@ -283,14 +285,18 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-15';
+const APP_VERSION = '2026-12-02-16';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
 
 function safeLocal(){ try{ localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return localStorage; }catch(e){ return undefined; } }
 const LS = safeLocal();
-const sb = supabase.createClient(SB_URL, SB_KEY, { auth:{ storage: LS, storageKey:'marusora-yotei-auth', persistSession: !!LS, autoRefreshToken:true } });
+// ログインはアプリを開いている間だけ覚える（sessionStorage）。アプリを閉じて開き直すとログインナンバーを聞く（2026-12-02）
+function safeSession(){ try{ sessionStorage.setItem('_t','1'); sessionStorage.removeItem('_t'); return sessionStorage; }catch(e){ return undefined; } }
+const SS = safeSession();
+try { LS && LS.removeItem('marusora-yotei-auth'); } catch(e){}  // 前の版でずっと残していたログインを消す
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth:{ storage: SS, storageKey:'marusora-yotei-auth', persistSession: !!SS, autoRefreshToken:true } });
 
 // ===== 日付の部品 =====
 const pad = n => String(n).padStart(2,'0');
@@ -857,6 +863,7 @@ function settingsHtml(){
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。</li>
+    <li><b>ログイン</b>：アプリを開くたびにログインナンバー（6けた）を入れます。開いている間は聞きません。使い終わったら、上の帯の「ログアウト」を押すと、すぐにログインナンバーの画面に戻ります。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
   </ul></div></details>
@@ -878,7 +885,7 @@ function settingsHtml(){
     <div class="msg" id="evMsg"></div></div></details>
 
   <details><summary>🚪 ログアウト</summary><div class="sb">
-    <p>この端末からログアウトします。次に開くときはログインナンバーが要ります。</p>
+    <p>ログアウトします（上の帯の「ログアウト」と同じです）。次に開くときはログインナンバーが要ります。</p>
     <button class="btn del" data-act="logout">ログアウトする</button></div></details>
   <div class="ver">青木手帳　版 ${APP_VERSION}</div>
   </div>`;
