@@ -97,13 +97,16 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .whead .rg{margin-left:auto;font-size:13px;color:var(--sub)}
 .wgrid{display:grid;grid-template-columns:1fr;gap:14px}
 @media (min-width:900px){.wgrid{grid-template-columns:1fr 1fr}}
-.wday{border-bottom:1px solid var(--line);padding:8px 2px 6px}
+.wday{border-bottom:1px solid var(--line);padding:6px 2px 4px;display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:start}
 .wday.today{background:var(--today)}
-.wday .h{display:flex;align-items:baseline;gap:8px;color:var(--ink)}
+.wday .h{display:flex;flex-direction:column;align-items:center;line-height:1.1;color:var(--ink);padding-top:2px}
+.wbody{position:relative;min-width:0}
+.wlb{display:flex;flex-wrap:wrap;gap:0 6px}
+.wlb:empty{display:none}
 .wday .h b{font-size:20px}
-.wday .h small{font-size:13px}
+.wday .h small{font-size:13px;margin-top:1px}
 .wday .h.r{color:var(--red)}
-.wday .h .mo{font-size:12px;color:var(--sub)}
+.wday .h .mo{font-size:11px;color:var(--sub);margin-bottom:1px}
 textarea.wt{width:100%;min-height:58px;border:0;border-bottom:1px dotted var(--dot);background:transparent;resize:none;padding:4px 2px;line-height:1.5;color:var(--mine);font-weight:700;overflow:hidden}
 textarea.wt:focus{outline:none;background:#f7f9ff}
 .memo h3{margin:0 0 4px;font-size:15px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:4px}
@@ -113,6 +116,22 @@ textarea.memo-t:focus{outline:none}
 .sv{font-size:12px;color:var(--sub);height:16px;text-align:right}
 .sv.ok{color:var(--ok)}
 .sv.ng{color:var(--red);font-weight:bold}
+.wbody .sv{position:absolute;right:2px;bottom:1px;height:auto;font-size:11px;background:rgba(255,255,255,.85);border-radius:4px;padding:0 3px;pointer-events:none}
+.wbody .sv:empty{display:none}
+/* スマホの「週」：1週間が1画面に入るように低くする（2026-12-02） */
+@media (max-width:899px){
+  .navrow{margin:0 0 6px}
+  .navrow button{padding:5px 10px}
+  .whead{padding-bottom:2px}
+  .whead .n{font-size:17px} .whead .e{font-size:13px} .whead .rg{font-size:11px}
+  .wday{grid-template-columns:30px 1fr;gap:4px;padding:3px 1px 2px}
+  .wday .h b{font-size:17px}
+  .wday .h small{font-size:11px}
+  .wday .h .mo{font-size:9px}
+  textarea.wt{min-height:40px;font-size:15px;line-height:1.3;padding:2px 2px}
+  .wplan{font-size:12px;margin:0 0 0 2px}
+  .wlb .lb{font-size:11px}
+}
 
 /* ---------- 年間計画表 ---------- */
 .yhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;color:var(--ink);margin-bottom:6px}
@@ -285,7 +304,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-16';
+const APP_VERSION = '2026-12-02-17';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -461,10 +480,10 @@ function weekHtml(){
     const day = addDays(ws, i), dt = parse(day), e = S.entries.get(day), red = isRed(day);
     const showMo = i === 0 || dt.getDate() === 1;
     days += `<div class="wday${day===td?' today':''}">
-      <div class="h${red?' r':''}"><b>${dt.getDate()}</b><small>（${WD[dt.getDay()]}）</small>${showMo?`<span class="mo">${dt.getMonth()+1}月</span>`:''}${lbHtml(labelsFor(day))}</div>
-      ${wPlan(e)}
+      <div class="h${red?' r':''}">${showMo?`<span class="mo">${dt.getMonth()+1}月</span>`:''}<b>${dt.getDate()}</b><small>${WD[dt.getDay()]}</small></div>
+      <div class="wbody"><div class="wlb">${lbHtml(labelsFor(day))}</div>${wPlan(e)}
       <textarea class="wt" data-d="${day}" rows="2">${esc(e ? plainText(e.body) : '')}</textarea>
-      <div class="sv" id="sv-${day}"></div></div>`;
+      <div class="sv" id="sv-${day}"></div></div></div>`;
   }
   const mm = d0.getMonth()+1;
   return `
