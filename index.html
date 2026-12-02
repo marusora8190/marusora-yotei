@@ -139,6 +139,16 @@ table.yt td.shinden{background:#e6eef7}
 .yhead .dusync:disabled{opacity:.5}
 table.yt td.today{background:var(--today)}
 @media (max-width:899px){ table.yt .mcol.hide{display:none} }
+/* 日付の列はいちばん細く（2026-12-02）。そのぶん月の列が広くなる */
+table.yt thead th:first-child{width:28px}
+@media (max-width:899px){
+  table.yt thead th:first-child{width:19px}
+  table.yt tbody th{font-size:11px;padding:1px 0}
+  table.yt td{padding:1px 1px}
+}
+/* 年間当番表の長い名前 */
+table.yt td .p.n5{font-size:9px;letter-spacing:-.4px;white-space:nowrap;left:1px;right:1px}
+table.yt td .p.n7{font-size:8.5px;letter-spacing:-.4px;left:1px;right:1px}
 
 /* ---------- カレンダー（2年半） ---------- */
 .cyear{margin-bottom:14px}
@@ -273,7 +283,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-14';
+const APP_VERSION = '2026-12-02-15';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -545,6 +555,8 @@ function yearHtml(){
 const MY_DUTY_NAME = '青木年朗';
 // 当番の名前の選び先の初めの値：①神殿奉仕当番表の名簿で当番をしている27名（名簿の順。2026-12-02 の写し）。ふだんは marusora_duty_names を使う
 const DUTY_NAMES = ['菊田睦治','深谷忠直','神田健次郎','橋本 毅','髙岡典治','青木年朗','森本孝一','文岡育則','中川利行','中嶋理一郎','宮田裕生','平野隆士','中川善晴','下村朋之','清瀬理弘','井筒 誠','世古昌人','西尾典和','岡本孝雄','井上成人','荒木元冶','植谷晴彦','川崎正典','村田 淳','尾上貴行','千葉敏彦','小島敏幸'];
+// 名前の長さで字の大きさを変える（5〜6文字は少し小さく1行、7文字以上はもっと小さく2行まで）
+function nameCls(nm){ const n = [...nm.replace(/\s/g, '')].length; return n >= 7 ? ' n7' : (n >= 5 ? ' n5' : ''); }
 function dutyHtml(){
   const y = S.yy, td = todayStr();
   let head = '<th></th>';
@@ -560,7 +572,7 @@ function dutyHtml(){
       if (d > daysIn(y,m)){ tr += `<td class="mcol na${hide}"></td>`; continue; }
       const day = ds(y,m,d), nm = S.duty.get(day) || '';
       if (nm) has++;
-      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${nm.replace(/\s/g,'') === MY_DUTY_NAME ? ' shinden' : ''}${day===td?' today':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${nm ? `<div class="p">${esc(nm)}</div>` : ''}</td>`;
+      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${nm.replace(/\s/g,'') === MY_DUTY_NAME ? ' shinden' : ''}${day===td?' today':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${nm ? `<div class="p${nameCls(nm)}">${esc(nm)}</div>` : ''}</td>`;
     }
     body += tr + '</tr>';
   }
