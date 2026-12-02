@@ -206,7 +206,9 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 .set td,.set th{border-bottom:1px solid #e3e6eb;padding:5px 3px;text-align:left;font-size:14px}
 .set th{color:var(--sub);font-weight:normal;font-size:12px}
 .set input[type=text],.set input[type=number],.set input[type=password],.set select{border:1px solid var(--line);border-radius:6px;padding:6px;width:100%;min-width:0}
-.set .w4{width:4.2em}
+.set input.w4{width:4.2em}
+.set .grp{display:flex;gap:6px;align-items:center;flex:none}
+@media (max-width:899px){ .set input.w4{width:3.4em} .set select.em{width:4.8em !important} }
 .set .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;color:var(--ink)}
 .set .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
 .set .btn.del{color:var(--red)}
@@ -264,7 +266,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-3';
+const APP_VERSION = '2026-12-02-4';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -692,11 +694,11 @@ async function saveHonbuCho(){
 
 function settingsHtml(){
   const evs = S.events.map(e => `<div class="card" data-id="${e.id}">
-      <div class="row2"><input type="text" class="grow" data-k="name" value="${esc(e.name)}" placeholder="行事の名前"></div>
-      <div class="row2">${monthSel(e.month,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="${e.day_from}"><span>日から</span>
-        <input type="number" class="w4" data-k="day_to" min="1" max="31" value="${e.day_to}"><span>日まで</span></div>
-      <div class="row2"><label><input type="checkbox" data-k="red"${e.red?' checked':''}> 赤字</label><span class="grow"></span>
-        <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></div></div>`).join('');
+      <div class="row2"><input type="text" class="grow" data-k="name" value="${esc(e.name)}" placeholder="行事の名前">
+        <span class="grp">${monthSel(e.month,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="${e.day_from}"><span>日から</span>
+        <input type="number" class="w4" data-k="day_to" min="1" max="31" value="${e.day_to}"><span>日まで</span></span>
+        <span class="grp"><label><input type="checkbox" data-k="red"${e.red?' checked':''}> 赤字</label>
+        <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
@@ -765,7 +767,7 @@ async function evSave(card){
   const q = id ? sb.from('marusora_events').update(row).eq('id', id) : sb.from('marusora_events').insert(row);
   const { error } = await q;
   if (error) return msg('evMsg', '保存できませんでした：' + error.message, false);
-  await loadMasters(); await render(); openDetails(3); msg('evMsg', '保存しました ✓', true);
+  await loadMasters(); await render(); openDetails(2); msg('evMsg', '保存しました ✓', true);
 }
 async function delRow(table, card, msgId, idx){
   const id = card.dataset.id;
@@ -782,9 +784,9 @@ function addCard(listId, kind){
   if (list.querySelector('p')) list.innerHTML = '';
   const div = document.createElement('div');
   div.className = 'card';
-    div.innerHTML = `<div class="row2"><input type="text" class="grow" data-k="name" placeholder="行事の名前"></div>
-      <div class="row2">${monthSel(1,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="1"><span>日から</span><input type="number" class="w4" data-k="day_to" min="1" max="31" value="1"><span>日まで</span></div>
-      <div class="row2"><label><input type="checkbox" data-k="red"> 赤字</label><span class="grow"></span><button class="btn del" data-act="edel">やめる</button><button class="btn pri" data-act="esave">保存</button></div>`;
+    div.innerHTML = `<div class="row2"><input type="text" class="grow" data-k="name" placeholder="行事の名前">
+      <span class="grp">${monthSel(1,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="1"><span>日から</span><input type="number" class="w4" data-k="day_to" min="1" max="31" value="1"><span>日まで</span></span>
+      <span class="grp"><label><input type="checkbox" data-k="red"> 赤字</label><button class="btn del" data-act="edel">やめる</button><button class="btn pri" data-act="esave">保存</button></span></div>`;
   list.appendChild(div);
   div.querySelector('[data-k=name]').focus();
 }
@@ -833,7 +835,7 @@ document.addEventListener('click', async ev => {
       case 'dnext': return dlgMove(1);
       case 'pwsave': return pwSave();
       case 'esave': return evSave(card);
-      case 'edel': return delRow('marusora_events', card, 'evMsg', 3);
+      case 'edel': return delRow('marusora_events', card, 'evMsg', 2);
       case 'hfsave': return saveHonbuFest();
       case 'hcsave': return saveHonbuCho();
       case 'hfadd': { document.getElementById('festRows').insertAdjacentHTML('beforeend', festRowHtml(null)); const r = document.querySelectorAll('#festRows .frow'); r[r.length-1].querySelector('input').focus(); return; }
