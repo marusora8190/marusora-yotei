@@ -44,7 +44,7 @@ header.top .ttl{font-weight:bold;font-size:17px;white-space:nowrap}
 header.top .sp{flex:1}
 .updbtn{background:#d6293b;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:bold}
 nav.tabs{display:flex}
-nav.tabs button{flex:1;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 0;font-size:min(11px, 2.9vw);white-space:nowrap;letter-spacing:-.4px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav.tabs button{flex:1 1 auto;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 0;font-size:min(11px, 2.9vw);white-space:nowrap;letter-spacing:-.4px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav.tabs button.on{color:#fff;font-weight:bold}
 @media (max-width:899px){
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 8px rgba(0,0,0,.15)}
@@ -251,11 +251,12 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
     <span class="ttl">📔 青木手帳</span>
     <span class="sp"></span>
     <nav class="tabs" id="tabs">
-      <button data-v="month">月の予定表</button>
-      <button data-v="week">週の予定</button>
-      <button data-v="year">年間計画表</button>
+      <button data-v="month">月</button>
+      <button data-v="week">週</button>
+      <button data-v="year">年</button>
       <button data-v="cal">カレンダー</button>
       <button data-v="honbu">祭典・お勤め</button>
+      <button data-v="duty">当番</button>
       <button data-v="settings">設定</button>
     </nav>
     <button class="updbtn" id="updBtn" title="最新版を読み込み直す">Update</button>
@@ -267,7 +268,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-8';
+const APP_VERSION = '2026-12-02-9';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -297,7 +298,7 @@ function rikkyoLabel(y){ return `立教${y-1837}年`; }
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), chotome: {}, festivals: [], events: [],
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), chotome: {}, festivals: [], events: [],
 };
 let loggedIn = false;
 
@@ -334,6 +335,15 @@ async function loadYear(y, force){
   (e.data||[]).forEach(r => S.entries.set(r.day, { body: r.body||'', plan: r.plan||'', color: r.color||'' }));
   S.loadedYears.add(y);
   if (h.data){ (h.data||[]).forEach(r => S.holidays.set(r.day, r.name)); S.holYears.add(y); }
+}
+// 年間当番表（①神殿奉仕当番表の当番表の名前の写し。2026-12-02）
+async function loadDuty(y, force){
+  if (!force && S.dutyYears.has(y)) return;
+  const { data, error } = await sb.from('marusora_duty').select('day,name').gte('day', ds(y,1,1)).lte('day', ds(y,12,31)).order('day').range(0, 999);
+  if (error) throw error;
+  for (const k of [...S.duty.keys()]) if (k.startsWith(y + '-')) S.duty.delete(k);
+  (data||[]).forEach(r => S.duty.set(r.day, r.name || ''));
+  S.dutyYears.add(y);
 }
 async function loadMemo(ws, force){
   if (!force && S.memos.has(ws)) return;
@@ -383,6 +393,7 @@ async function render(){
       main.innerHTML = weekHtml(); fitAll();
     }
     else if (S.view === 'year'){ await loadYear(S.yy); main.innerHTML = yearHtml(); }
+    else if (S.view === 'duty'){ await Promise.all([loadYear(S.yy), loadDuty(S.yy)]); main.innerHTML = dutyHtml(); }
     else if (S.view === 'honbu'){ main.innerHTML = honbuHtml(); }
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
     else main.innerHTML = settingsHtml();
@@ -516,6 +527,61 @@ function yearHtml(){
     <div class="yhead"><b>${y}　年間計画表</b><span class="lb">マスを押すと書けます</span></div>
     <div class="ywrap"><table class="yt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
+}
+
+// ===== 年間当番表（年間計画表と同じ表。マスには①の当番表から写した名前。自分の当番の日は塗る） =====
+const MY_DUTY_NAME = '青木年朗';
+function dutyHtml(){
+  const y = S.yy, td = todayStr();
+  let head = '<th></th>';
+  for (let m = 1; m <= 12; m++){
+    const hide = (m <= 6) !== (S.half === 0);
+    head += `<th class="mcol${hide?' hide':''}">${m}<small>${EN3[m-1]}</small></th>`;
+  }
+  let body = '', has = 0;
+  for (let d = 1; d <= 31; d++){
+    let tr = `<tr><th>${d}</th>`;
+    for (let m = 1; m <= 12; m++){
+      const hide = (m <= 6) !== (S.half === 0) ? ' hide' : '';
+      if (d > daysIn(y,m)){ tr += `<td class="mcol na${hide}"></td>`; continue; }
+      const day = ds(y,m,d), nm = S.duty.get(day) || '';
+      if (nm) has++;
+      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${nm.replace(/\s/g,'') === MY_DUTY_NAME ? ' shinden' : ''}${day===td?' today':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${nm ? `<div class="p">${esc(nm)}</div>` : ''}</td>`;
+    }
+    body += tr + '</tr>';
+  }
+  return `
+  <div class="navrow"><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
+  <div class="half"><button data-act="h0" class="${S.half===0?'on':''}">1月〜6月</button><button data-act="h1" class="${S.half===1?'on':''}">7月〜12月</button></div>
+  <div class="paper">
+    <div class="yhead"><b>${y}　年間当番表</b><span class="lb">①神殿奉仕当番表の当番表から写した名前です（2026年12月2日に写しました）。マスを押すと直せます。${MY_DUTY_NAME}さんの日は色を付けています${has ? '' : '。<br>この年の名前はまだありません'}</span></div>
+    <div class="ywrap"><table class="yt duty"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+  </div>`;
+}
+function openDutyEditor(day){
+  closeEditor();
+  const d = parse(day), red = isRed(day), cur = S.duty.get(day) || '';
+  const names = [...new Set([...S.duty.values()].filter(Boolean))].sort((a,b) => a.localeCompare(b, 'ja'));
+  const ov = document.createElement('div');
+  ov.className = 'ov'; ov.id = 'ov';
+  ov.innerHTML = `<div class="dlg" role="dialog">
+    <h2><span class="${red?'r':''}">${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）の当番</span></h2>
+    <label for="dDuty">名前<span class="lsub">（空にして保存すると消します）</span></label>
+    <input type="text" id="dDuty" list="dDutyList" value="${esc(cur)}" placeholder="例 青木年朗">
+    <datalist id="dDutyList">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="btns"><button data-act="ducancel">やめる</button><button class="pri" data-act="dusave" data-d="${day}">保存</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', ev => { if (ev.target === ov) closeEditor(); });
+}
+async function saveDuty(day){
+  const name = document.getElementById('dDuty').value.trim();
+  const r = name
+    ? await sb.from('marusora_duty').upsert({ day, name, updated_at: new Date().toISOString() })
+    : await sb.from('marusora_duty').delete().eq('day', day);
+  if (r.error) return handleErr(r.error, '保存');
+  if (name) S.duty.set(day, name); else S.duty.delete(day);
+  closeEditor(); toast('保存しました ✓'); render();
 }
 
 // ===== カレンダー（2年半。手帳と同じく、今年の1月から再来年の6月まで） =====
@@ -702,10 +768,12 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「当番」は年間当番表です。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>書く画面</b>：月の予定表・週の予定・カレンダーから開くと「📅 予定」が上、その下に「📆 年間計画表に出すメモ」が出ます。年間計画表から開くと「📆 年間計画表のメモ」が上、その下に「📅 月の予定表に出すメモ」が出ます。「上と同じ文を入れる」で上の欄の文を写せます。</li>
     <li><b>週の予定</b>には、予定と年間計画表のメモの両方が出ます（同じ文が予定に書いてあるときは1回だけ）。</li>
+    <li><b>当番</b>（年間当番表）：①神殿奉仕当番表の当番表から写した名前を、年間計画表と同じ表で出します。マスを押すと名前を直せます。①の当番表が変わったときは、Claudeに「⑧の年間当番表を①から写し直して」と頼んでください。</li>
     <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表のメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
@@ -797,7 +865,7 @@ function move(n){
   if (S.view === 'month'){ let m = S.m + n, y = S.y; if (m < 1){ m = 12; y--; } if (m > 12){ m = 1; y++; } S.y = y; S.m = m; }
   else if (S.view === 'week'){ S.weekStart = addDays(S.weekStart, 7*n); }
   else if (S.view === 'cal'){ S.cy += n; }
-  else if (S.view === 'year'){
+  else if (S.view === 'year' || S.view === 'duty'){
     const narrow = !window.matchMedia('(min-width:900px)').matches;
     if (narrow){ let h = S.half + n; if (h > 1){ h = 0; S.yy++; } if (h < 0){ h = 1; S.yy--; } S.half = h; }
     else S.yy += n;
@@ -824,6 +892,8 @@ document.addEventListener('click', async ev => {
       case 'mtoday': case 'wtoday': case 'ytoday': case 'ctoday': await flushAll(); return goToday();
       case 'h0': S.half = 0; return render();
       case 'h1': S.half = 1; return render();
+      case 'dusave': return saveDuty(a.dataset.d);
+      case 'ducancel': return closeEditor();
       case 'dsave': return dlgSave(0);
       case 'dcopy': {
         const ed = document.getElementById('dBody'), pl = document.getElementById('dPlan');
@@ -847,6 +917,8 @@ document.addEventListener('click', async ev => {
   }
   const row = ev.target.closest('.mrow[data-d]');
   if (row) return openEditor(row.dataset.d);
+  const dcell = ev.target.closest('table.yt.duty td[data-d]');
+  if (dcell) return openDutyEditor(dcell.dataset.d);
   const cell = ev.target.closest('table.yt td[data-d]');
   if (cell) return openEditor(cell.dataset.d, 'plan');
   const cd = ev.target.closest('table.cm td[data-d]');
@@ -879,7 +951,7 @@ document.addEventListener('touchend', async ev => {
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden'){ flushAll(); return; }
   if (!loggedIn || dlgDay || timers.size || (document.activeElement && document.activeElement.matches('textarea,input,[contenteditable]'))) return;
-  try { S.loadedYears.clear(); S.memos.clear(); await loadMasters(); await render(); } catch(e){ handleErr(e, '読み込み'); }
+  try { S.loadedYears.clear(); S.memos.clear(); S.dutyYears.clear(); await loadMasters(); await render(); } catch(e){ handleErr(e, '読み込み'); }
 });
 window.addEventListener('beforeunload', ev => { if (timers.size){ flushAll(); ev.preventDefault(); ev.returnValue = ''; } });
 document.getElementById('updBtn').addEventListener('click', async () => {
@@ -903,7 +975,7 @@ async function showApp(){
   document.getElementById('app').classList.remove('hidden');
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
-  if (!['month','week','year','cal','honbu','settings'].includes(v)) v = 'month';
+  if (!['month','week','year','cal','honbu','duty','settings'].includes(v)) v = 'month';
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
   setView(v);
