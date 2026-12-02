@@ -58,7 +58,7 @@ nav.tabs button.on{color:#fff;font-weight:bold}
 }
 main{max-width:1180px;margin:0 auto;padding:10px}
 /* パソコンの「年」「暦」「当番」は画面いっぱいまで横に広げる（2026-12-02） */
-@media (min-width:900px){ body[data-view=year] main, body[data-view=duty] main, body[data-view=cal] main{max-width:none;padding:10px 20px} }
+@media (min-width:900px){ body[data-view=year] main, body[data-view=duty] main, body[data-view=cal] main, body[data-view=month] main, body[data-view=week] main{max-width:none;padding:10px 20px} }
 
 /* ---------- 共通 ---------- */
 .navrow{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 10px}
@@ -235,6 +235,29 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
   table.yt td .p.n7{font-size:10px;letter-spacing:-.4px}
 }
 
+/* パソコンの「月」「週」：字を大きく（2026-12-02） */
+@media (min-width:900px){
+  .mhead .ry{font-size:19px} .mhead .mt{font-size:26px} .mhead .wf{font-size:17px} .mhead .wf b{font-size:20px}
+  .ot{font-size:15px}
+  .mcols{gap:40px}
+  .mrow{min-height:50px;padding:10px 6px 8px;gap:12px}
+  .dn b{font-size:25px;width:38px}
+  .dn small{font-size:16px;width:18px}
+  .lb{font-size:14px}
+  .bd{font-size:19px}
+  .whead .n{font-size:28px} .whead .e{font-size:20px} .whead .rg{font-size:16px}
+  .wgrid{gap:28px}
+  .wday{grid-template-columns:62px 1fr;gap:10px}
+  .wday .h b{font-size:27px}
+  .wday .h small{font-size:16px}
+  .wday .h .mo{font-size:13px}
+  textarea.wt{font-size:19px;min-height:90px}
+  .wplan{font-size:16px}
+  .memo h3{font-size:18px}
+  textarea.memo-t{font-size:19px;line-height:40px;min-height:760px;
+    background:repeating-linear-gradient(to bottom,transparent 0,transparent 39px,var(--dot) 39px,var(--dot) 40px)}
+}
+
 /* ---------- 書く画面（小窓） ---------- */
 .ov{position:fixed;inset:0;background:rgba(20,28,45,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:700px){.ov{align-items:center}}
@@ -350,7 +373,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-23';
+const APP_VERSION = '2026-12-02-24';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
