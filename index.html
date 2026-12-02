@@ -132,6 +132,7 @@ table.yt td .w{font-size:10px;color:var(--ink);margin-right:2px}
 table.yt td.r .w{color:var(--red)}
 table.yt td .p{font-size:10px;line-height:1.25;color:var(--mine);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 table.yt td.na{background:#e9ebef;cursor:default}
+table.yt td.shinden{background:#e6eef7}
 table.yt td.today{background:var(--today)}
 @media (max-width:899px){ table.yt .mcol.hide{display:none} }
 
@@ -266,7 +267,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-4';
+const APP_VERSION = '2026-12-02-5';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -504,7 +505,7 @@ function yearHtml(){
       const hide = (m <= 6) !== (S.half === 0) ? ' hide' : '';
       if (d > daysIn(y,m)){ tr += `<td class="mcol na${hide}"></td>`; continue; }
       const day = ds(y,m,d), e = S.entries.get(day);
-      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${day===td?' today':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${e && e.plan ? `<div class="p">${esc(e.plan)}</div>` : ''}</td>`;
+      tr += `<td class="mcol${hide}${isRed(day)?' r':''}${e && e.plan && plainText(e.plan).includes('神殿当番')?' shinden':''}${day===td?' today':''}" data-d="${day}"><span class="w">${WD[parse(day).getDay()]}</span>${e && e.plan ? `<div class="p">${esc(e.plan)}</div>` : ''}</td>`;
     }
     body += tr + '</tr>';
   }
