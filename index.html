@@ -121,10 +121,12 @@ textarea.memo-t:focus{outline:none}
 .half button{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:5px 16px;color:var(--ink)}
 .half button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (min-width:900px){.half{display:none}}
-.ywrap{overflow-x:auto}
+.ywrap{overflow:visible}
 table.yt{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
 table.yt th,table.yt td{border:1px solid #c9ced6;font-size:11px;padding:1px 2px;height:40px;vertical-align:top}
 table.yt thead th{background:#eef0f4;color:var(--ink);font-size:12px;height:auto;padding:4px 2px;white-space:nowrap}
+/* 見出し（月の行）を上に固定する。上の帯の高さ（--hdrh）の下で止まる。2026-12-02 */
+table.yt thead th{position:sticky;top:var(--hdrh,49px);z-index:6;box-shadow:inset 0 -1px 0 #c9ced6, inset 0 1px 0 #c9ced6}
 table.yt thead th small{font-size:9px;font-family:"Times New Roman",serif;margin-left:2px}
 table.yt tbody th{width:26px;color:var(--ink);font-size:13px;text-align:center;vertical-align:middle;background:#f8f9fb}
 table.yt td{cursor:pointer;overflow:hidden;position:relative}
@@ -271,7 +273,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-13';
+const APP_VERSION = '2026-12-02-14';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1034,10 +1036,14 @@ async function showLogin(){
   document.getElementById('lnum').value = '';
   setTimeout(() => document.getElementById('lnum').focus(), 50);
 }
+// 上の帯の高さを測って、表の見出しを止める位置にする
+function setHdrH(){ const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hdrh', h.offsetHeight + 'px'); }
+window.addEventListener('resize', setHdrH);
 async function showApp(){
   loggedIn = true;
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
+  setHdrH();
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
   if (!['month','week','year','cal','honbu','duty','settings'].includes(v)) v = 'month';
