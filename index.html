@@ -44,7 +44,7 @@ header.top .ttl{font-weight:bold;font-size:17px;white-space:nowrap}
 header.top .sp{flex:1}
 .updbtn{background:#d6293b;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:bold}
 nav.tabs{display:flex}
-nav.tabs button{flex:1;border:0;background:none;color:#cfd6e3;padding:6px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 1px;font-size:11px;white-space:nowrap;letter-spacing:-.3px;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav.tabs button .ic{font-size:20px;line-height:1.1}
 nav.tabs button.on{color:#fff;font-weight:bold}
 @media (max-width:899px){
@@ -179,6 +179,27 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 .dlg .btns button{flex:1;padding:11px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:16px}
 .dlg .btns button.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
 
+/* ---------- 本部祭典日・本部お勤め時間（①と同じ形。2026-12-02） ---------- */
+.hb .stitle{font-size:18px;font-weight:bold;color:var(--ink);margin:4px 2px 8px}
+.hb .info{background:#eef3fb;border:1px solid #cfdcf0;color:#2c3e5c;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.hb .cards{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.hb .hcard{flex:1 1 0;min-width:280px;background:var(--paper);border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:16px 14px}
+.hb .ctitle{font-size:16px;color:var(--text);margin-bottom:12px}
+.hb .frow{display:flex;gap:6px;margin-bottom:8px}
+.hb .frow input{border:1px solid #d9dde3;border-radius:8px;padding:7px 8px;font-size:15px;min-width:0;background:#fff;color:var(--text)}
+.hb .frow .fn{flex:1.2} .hb .frow .fd{flex:1} .hb .frow .ft{flex:1.3}
+.hb table.ct{border-collapse:collapse}
+.hb table.ct th{font-weight:normal;color:var(--text);font-size:13px;padding:3px 3px;text-align:center;white-space:nowrap;line-height:1.3}
+.hb table.ct th small{display:block;font-size:11px;color:var(--sub)}
+.hb table.ct td{padding:3px 3px;border-top:1px solid #e6e8ec}
+.hb table.ct td.m{font-weight:bold;font-size:14px;text-align:center;white-space:nowrap}
+.hb table.ct input{width:4.6em;border:1px solid #d9dde3;border-radius:8px;padding:6px 4px;font-size:15px;text-align:center;background:#fff;color:var(--text)}
+.hb .save{margin-top:12px;background:#2f3b24;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-size:15px;font-weight:bold}
+.hb .addf{margin:4px 0 0;border:1px dashed #b9c0cc;background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink);font-size:13px}
+.hb .msg{min-height:20px;font-size:13px;margin-top:8px}
+.hb .msg.ok{color:var(--ok)} .hb .msg.ng{color:var(--red)}
+@media (max-width:899px){ .hb table.ct input{width:3.9em;font-size:14px} .hb table.ct th{font-size:12px} }
+
 /* ---------- 設定 ---------- */
 .set details{background:var(--paper);border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);margin-bottom:10px}
 .set summary{padding:13px 14px;font-weight:bold;color:var(--ink);font-size:16px;cursor:pointer}
@@ -233,6 +254,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
       <button data-v="week"><span class="ic">📝</span>週の予定</button>
       <button data-v="year"><span class="ic">📆</span>年間計画表</button>
       <button data-v="cal"><span class="ic">🗓</span>カレンダー</button>
+      <button data-v="honbu"><span class="ic">⛩</span>祭典・お勤め</button>
       <button data-v="settings"><span class="ic">⚙</span>設定</button>
     </nav>
     <button class="updbtn" id="updBtn" title="最新版を読み込み直す">Update</button>
@@ -244,7 +266,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-11-30-16';
+const APP_VERSION = '2026-12-02-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -360,6 +382,7 @@ async function render(){
       main.innerHTML = weekHtml(); fitAll();
     }
     else if (S.view === 'year'){ await loadYear(S.yy); main.innerHTML = yearHtml(); }
+    else if (S.view === 'honbu'){ main.innerHTML = honbuHtml(); }
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
     else main.innerHTML = settingsHtml();
   } catch(e){ await handleErr(e, '読み込み'); }
@@ -589,20 +612,87 @@ function monthSel(v, cls){
   for (let m = 1; m <= 12; m++) o += `<option value="${m}"${v===m?' selected':''}>${m}月</option>`;
   return `<select class="${cls||''}" style="width:5.6em">${o}</select>`;
 }
-function settingsHtml(){
-  let cho = '';
+// ===== 本部祭典日・本部お勤め時間（①admin.html の同じ名前の画面と同じ形。⑧の中の写しを直す） =====
+const z2h = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').trim();
+const festDate = f => f.month ? `${f.month}月${f.day}日` : `毎月${f.day}日`;
+function parseFestDate(t){
+  t = z2h(t).replace(/\s/g, '');
+  let m = t.match(/^毎月(\d{1,2})日?$/);
+  if (m) return { month: null, day: Number(m[1]) };
+  m = t.match(/^(\d{1,2})月(\d{1,2})日?$/) || t.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (m) return { month: Number(m[1]), day: Number(m[2]) };
+  return null;
+}
+function festRowHtml(f){
+  return `<div class="frow"${f && f.id ? ` data-id="${f.id}"` : ''}>
+    <input class="fn" type="text" value="${esc(f ? f.name : '')}" placeholder="祭典名">
+    <input class="fd" type="text" value="${esc(f ? festDate(f) : '')}" placeholder="例 1月26日・毎月26日">
+    <input class="ft" type="text" value="${esc(f ? f.time : '')}" placeholder="例 午前9時"></div>`;
+}
+function honbuHtml(){
+  let rows = '';
   for (let m = 1; m <= 12; m++){
     const c = S.chotome[m] || {};
-    cho += `<tr data-m="${m}"><td>${m}月</td>
-      <td><input type="text" class="w4" data-k="am_first" value="${esc(c.am_first||'')}"></td><td><input type="text" class="w4" data-k="pm_first" value="${esc(c.pm_first||'')}"></td>
-      <td><input type="text" class="w4" data-k="am_second" value="${esc(c.am_second||'')}"></td><td><input type="text" class="w4" data-k="pm_second" value="${esc(c.pm_second||'')}"></td></tr>`;
+    const inp = k => `<td><input type="text" inputmode="decimal" data-month="${m}" data-field="${k}" value="${esc(c[k]||'')}"></td>`;
+    rows += `<tr><td class="m">${m}月</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}</tr>`;
   }
-  const fest = S.festivals.map(f => `<div class="card" data-id="${f.id}">
-      <div class="row2"><input type="text" class="grow" data-k="name" value="${esc(f.name)}" placeholder="祭典の名前"></div>
-      <div class="row2">${monthSel(f.month,'fm')}<input type="number" class="w4" data-k="day" min="1" max="31" value="${f.day}"><span>日</span>
-        <input type="text" class="grow" data-k="time" value="${esc(f.time)}" placeholder="時間（例 午前9時）"></div>
-      <div class="row2"><input type="number" class="w4" data-k="sort_order" value="${f.sort_order}" title="並び順"><span style="color:var(--sub);font-size:12px">並び順</span><span class="grow"></span>
-        <button class="btn del" data-act="fdel">削除</button><button class="btn pri" data-act="fsave">保存</button></div></div>`).join('');
+  return `<div class="hb">
+  <div class="stitle">本部祭典日・本部お勤め時間</div>
+  <div class="info">左（スマホは上）は本部の年間祭典日、右（スマホは下）は「月の予定表」の上に出る「朝づとめ・夕づとめ」の時刻です（前半1日〜15日・後半16日〜月末日ごとに月別設定）。祭典名・日付・時間はすべて変更できます。変更後は、それぞれの「保存する」ボタンを押してください。<br>日付は「1月26日」のように、毎月のものは「毎月26日」と書きます。祭典名を空にして保存すると、その行を消します。①神殿奉仕当番表とは別に、この手帳の中に持っています（①を直しても、ここは変わりません）。</div>
+  <div class="cards">
+    <div class="hcard">
+      <div class="ctitle">📌 本部祭典日</div>
+      <div id="festRows">${S.festivals.map(festRowHtml).join('')}</div>
+      <button type="button" class="addf" data-act="hfadd">＋ 行を足す</button><br>
+      <button type="button" class="save" data-act="hfsave">保存する</button>
+      <div class="msg" id="hfMsg"></div>
+    </div>
+    <div class="hcard">
+      <div class="ctitle">📌 月別 朝づとめ・夕づとめ時間</div>
+      <div style="overflow-x:auto"><table class="ct">
+        <thead><tr><th>月</th><th>朝づとめ<small>1日〜15日</small></th><th>夕づとめ<small>1日〜15日</small></th><th>朝づとめ<small>16日〜月末日</small></th><th>夕づとめ<small>16日〜月末日</small></th></tr></thead>
+        <tbody id="choBody">${rows}</tbody></table></div>
+      <button type="button" class="save" data-act="hcsave">保存する</button>
+      <div class="msg" id="hcMsg"></div>
+    </div>
+  </div></div>`;
+}
+async function saveHonbuFest(){
+  const rows = [...document.querySelectorAll('#festRows .frow')];
+  const ups = [], ins = [], dels = [];
+  let order = 0;
+  for (const r of rows){
+    const [n, d, t] = r.querySelectorAll('input');
+    const name = n.value.trim(), id = r.dataset.id;
+    if (!name){ if (id) dels.push(id); continue; }
+    const pd = parseFestDate(d.value);
+    if (!pd || pd.day < 1 || pd.day > (pd.month ? daysIn(2024, pd.month) : 31) || (pd.month && (pd.month < 1 || pd.month > 12)))
+      return msg('hfMsg', `「${name}」の日付が読めません。「1月26日」か「毎月26日」の形で書いてください`, false);
+    const row = { name, month: pd.month, day: pd.day, time: t.value.trim(), sort_order: ++order };
+    if (id) ups.push({ id, row }); else ins.push(row);
+  }
+  if (dels.length && !confirm(`祭典名が空の ${dels.length} 行を消します。よろしいですか？`)) return;
+  msg('hfMsg', '保存しています…', true);
+  for (const u of ups){ const { error } = await sb.from('marusora_festivals').update(u.row).eq('id', u.id); if (error) return msg('hfMsg', '保存できませんでした：' + error.message, false); }
+  if (ins.length){ const { error } = await sb.from('marusora_festivals').insert(ins); if (error) return msg('hfMsg', '保存できませんでした：' + error.message, false); }
+  for (const id of dels){ const { error } = await sb.from('marusora_festivals').delete().eq('id', id); if (error) return msg('hfMsg', '消せませんでした：' + error.message, false); }
+  await loadMasters(); await render();
+  msg('hfMsg', '保存しました ✓', true);
+}
+async function saveHonbuCho(){
+  const by = {};
+  document.querySelectorAll('#choBody input[data-month]').forEach(i => {
+    const m = Number(i.dataset.month); (by[m] = by[m] || { month: m })[i.dataset.field] = z2h(i.value);
+  });
+  const rows = Object.values(by);
+  const { error } = await sb.from('marusora_chotome_times').upsert(rows);
+  if (error) return msg('hcMsg', '保存できませんでした：' + error.message, false);
+  rows.forEach(r => S.chotome[r.month] = r);
+  await render();
+  msg('hcMsg', '保存しました ✓', true);
+}
+
+function settingsHtml(){
   const evs = S.events.map(e => `<div class="card" data-id="${e.id}">
       <div class="row2"><input type="text" class="grow" data-k="name" value="${esc(e.name)}" placeholder="行事の名前"></div>
       <div class="row2">${monthSel(e.month,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="${e.day_from}"><span>日から</span>
@@ -619,7 +709,7 @@ function settingsHtml(){
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
-    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。本部祭典日・行事は下の設定で決めます。</li>
+    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「⛩ 祭典・お勤め」で、行事は下の「🎌 行事」で決めます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
   </ul></div></details>
@@ -634,17 +724,9 @@ function settingsHtml(){
       <div class="msg" id="pwMsg"></div>
     </div></div></details>
 
-  <details><summary>🕰 本部おつとめ時間</summary><div class="sb">
-    <p>①神殿奉仕当番表の「おつとめ時間」を写したものです（2026年11月30日）。時間が変わったときは、ここで直して「保存」を押してください。前半は1日〜15日、後半は16日〜末日です。</p>
-    <div style="overflow-x:auto"><table id="choT"><tr><th>月</th><th>前半 朝</th><th>前半 夕</th><th>後半 朝</th><th>後半 夕</th></tr>${cho}</table></div>
-    <div style="margin-top:8px"><button class="btn pri" data-act="chosave">保存</button></div>
-    <div class="msg" id="choMsg"></div></div></details>
-
-  <details><summary>⛩ 本部祭典日</summary><div class="sb">
-    <p>①神殿奉仕当番表の「本部祭典日」を写したものです。月を「毎月」にすると毎月その日に出ます（その日にほかの祭典があれば、そちらだけを出します。1月・10月の26日は大祭だけが出ます）。</p>
-    <div id="festList">${fest || '<p>まだありません</p>'}</div>
-    <button class="btn" data-act="fadd">＋ 祭典日を足す</button>
-    <div class="msg" id="festMsg"></div></div></details>
+  <details><summary>⛩ 本部祭典日・本部お勤め時間</summary><div class="sb">
+    <p>メニューの「⛩ 祭典・お勤め」に移しました（①神殿奉仕当番表と同じ形の画面です）。</p>
+    <button class="btn pri" data-act="gohonbu">開く</button></div></details>
 
   <details><summary>🎌 行事</summary><div class="sb">
     <p>お節会のように毎年決まっている行事を足します。月を「毎月」にすると毎月出ます。1日だけのときは「から」と「まで」を同じ日にしてください。</p>
@@ -672,17 +754,6 @@ async function pwSave(){
   ['pwOld','pwNew','pwNew2'].forEach(id => document.getElementById(id).value = '');
   msg('pwMsg', '変えました ✓　次からは新しいログインナンバーでログインします', true);
 }
-async function choSave(){
-  const rows = [...document.querySelectorAll('#choT tr[data-m]')].map(tr => {
-    const r = { month: Number(tr.dataset.m) };
-    tr.querySelectorAll('input').forEach(i => r[i.dataset.k] = i.value.trim());
-    return r;
-  });
-  const { error } = await sb.from('marusora_chotome_times').upsert(rows);
-  if (error) return msg('choMsg', '保存できませんでした：' + error.message, false);
-  rows.forEach(r => S.chotome[r.month] = r);
-  msg('choMsg', '保存しました ✓', true);
-}
 function cardVals(card){
   const r = {};
   card.querySelectorAll('[data-k]').forEach(i => r[i.dataset.k] = i.type === 'checkbox' ? i.checked : (i.type === 'number' ? Number(i.value) : i.value.trim()));
@@ -690,17 +761,6 @@ function cardVals(card){
   return r;
 }
 const dayOk = n => Number.isInteger(n) && n >= 1 && n <= 31;
-async function festSave(card){
-  const r = cardVals(card);
-  if (!r.name) return msg('festMsg', '名前を入れてください', false);
-  if (!dayOk(r.day)) return msg('festMsg', '日は1〜31にしてください', false);
-  const row = { name: r.name, month: r.month, day: r.day, time: r.time, sort_order: Number.isFinite(r.sort_order) ? r.sort_order : 0 };
-  const id = card.dataset.id;
-  const q = id ? sb.from('marusora_festivals').update(row).eq('id', id) : sb.from('marusora_festivals').insert(row);
-  const { error } = await q;
-  if (error) return msg('festMsg', '保存できませんでした：' + error.message, false);
-  await loadMasters(); await render(); openDetails(3); msg('festMsg', '保存しました ✓', true);
-}
 async function evSave(card){
   const r = cardVals(card);
   if (!r.name) return msg('evMsg', '名前を入れてください', false);
@@ -711,7 +771,7 @@ async function evSave(card){
   const q = id ? sb.from('marusora_events').update(row).eq('id', id) : sb.from('marusora_events').insert(row);
   const { error } = await q;
   if (error) return msg('evMsg', '保存できませんでした：' + error.message, false);
-  await loadMasters(); await render(); openDetails(4); msg('evMsg', '保存しました ✓', true);
+  await loadMasters(); await render(); openDetails(3); msg('evMsg', '保存しました ✓', true);
 }
 async function delRow(table, card, msgId, idx){
   const id = card.dataset.id;
@@ -728,15 +788,9 @@ function addCard(listId, kind){
   if (list.querySelector('p')) list.innerHTML = '';
   const div = document.createElement('div');
   div.className = 'card';
-  if (kind === 'f'){
-    div.innerHTML = `<div class="row2"><input type="text" class="grow" data-k="name" placeholder="祭典の名前"></div>
-      <div class="row2">${monthSel(1,'fm')}<input type="number" class="w4" data-k="day" min="1" max="31" value="1"><span>日</span><input type="text" class="grow" data-k="time" placeholder="時間（例 午前9時）"></div>
-      <div class="row2"><input type="number" class="w4" data-k="sort_order" value="${S.festivals.length+1}"><span style="color:var(--sub);font-size:12px">並び順</span><span class="grow"></span><button class="btn del" data-act="fdel">やめる</button><button class="btn pri" data-act="fsave">保存</button></div>`;
-  } else {
     div.innerHTML = `<div class="row2"><input type="text" class="grow" data-k="name" placeholder="行事の名前"></div>
       <div class="row2">${monthSel(1,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="1"><span>日から</span><input type="number" class="w4" data-k="day_to" min="1" max="31" value="1"><span>日まで</span></div>
       <div class="row2"><label><input type="checkbox" data-k="red"> 赤字</label><span class="grow"></span><button class="btn del" data-act="edel">やめる</button><button class="btn pri" data-act="esave">保存</button></div>`;
-  }
   list.appendChild(div);
   div.querySelector('[data-k=name]').focus();
 }
@@ -784,12 +838,12 @@ document.addEventListener('click', async ev => {
       case 'dprev': return dlgMove(-1);
       case 'dnext': return dlgMove(1);
       case 'pwsave': return pwSave();
-      case 'chosave': return choSave();
-      case 'fsave': return festSave(card);
       case 'esave': return evSave(card);
-      case 'fdel': return delRow('marusora_festivals', card, 'festMsg', 3);
-      case 'edel': return delRow('marusora_events', card, 'evMsg', 4);
-      case 'fadd': return addCard('festList', 'f');
+      case 'edel': return delRow('marusora_events', card, 'evMsg', 3);
+      case 'hfsave': return saveHonbuFest();
+      case 'hcsave': return saveHonbuCho();
+      case 'hfadd': { document.getElementById('festRows').insertAdjacentHTML('beforeend', festRowHtml(null)); const r = document.querySelectorAll('#festRows .frow'); r[r.length-1].querySelector('input').focus(); return; }
+      case 'gohonbu': return setView('honbu');
       case 'eadd': return addCard('evList', 'e');
       case 'logout': if (confirm('ログアウトしますか？')){ await sb.auth.signOut(); return showLogin(); } return;
     }
@@ -817,7 +871,7 @@ document.addEventListener('keydown', ev => {
 // 左右に指でなでて前・次へ（書く欄の上では動かさない）
 let tx = null, ty = null;
 document.addEventListener('touchstart', ev => {
-  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings'){ tx = null; return; }
+  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu'){ tx = null; return; }
   tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
 }, { passive: true });
 document.addEventListener('touchend', async ev => {
@@ -853,7 +907,7 @@ async function showApp(){
   document.getElementById('app').classList.remove('hidden');
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
-  if (!['month','week','year','cal','settings'].includes(v)) v = 'month';
+  if (!['month','week','year','cal','honbu','settings'].includes(v)) v = 'month';
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
   setView(v);
