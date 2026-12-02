@@ -57,6 +57,8 @@ nav.tabs button.on{color:#fff;font-weight:bold}
   nav.tabs button.on{background:rgba(255,255,255,.16)}
 }
 main{max-width:1180px;margin:0 auto;padding:10px}
+/* パソコンの「年」「暦」「当番」は画面いっぱいまで横に広げる（2026-12-02） */
+@media (min-width:900px){ body[data-view=year] main, body[data-view=duty] main, body[data-view=cal] main{max-width:none;padding:10px 20px} }
 
 /* ---------- 共通 ---------- */
 .navrow{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 10px}
@@ -348,7 +350,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-22';
+const APP_VERSION = '2026-12-02-23';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -474,6 +476,7 @@ function setView(v){
   window.scrollTo(0, 0);
 }
 async function render(){
+  document.body.dataset.view = S.view; /* 画面ごとの幅の切り替え用（2026-12-02） */
   const main = document.getElementById('main');
   try {
     if (S.view === 'month'){ await loadYear(S.y); main.innerHTML = monthHtml(); }
