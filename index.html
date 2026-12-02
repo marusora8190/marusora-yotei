@@ -172,6 +172,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 .dlg label[for=dPlan]{margin-top:14px}
 .wplan{font-size:13px;font-weight:700;color:var(--mine);margin:2px 0 0 2px}
 .wplan small{font-weight:normal;color:var(--sub);margin-right:4px}
+.dlg select.dsel{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 8px;font-size:17px;background:#fff;color:var(--text)}
 .dlg input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--mine);font-weight:700}
 .dlg input::placeholder,.dlg textarea::placeholder{font-weight:normal;color:#9aa1ab}
 .dlg .btns{display:flex;gap:8px;margin-top:14px}
@@ -268,7 +269,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-10';
+const APP_VERSION = '2026-12-02-11';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -531,6 +532,8 @@ function yearHtml(){
 
 // ===== 年間当番表（年間計画表と同じ表。マスには①の当番表から写した名前。自分の当番の日は塗る） =====
 const MY_DUTY_NAME = '青木年朗';
+// 当番の名前の選び先：①神殿奉仕当番表の名簿で当番をしている27名（名簿の順。2026-12-02 の写し。名簿が変わったら Claude が直す）
+const DUTY_NAMES = ['菊田睦治','深谷忠直','神田健次郎','橋本 毅','髙岡典治','青木年朗','森本孝一','文岡育則','中川利行','中嶋理一郎','宮田裕生','平野隆士','中川善晴','下村朋之','清瀬理弘','井筒 誠','世古昌人','西尾典和','岡本孝雄','井上成人','荒木元冶','植谷晴彦','川崎正典','村田 淳','尾上貴行','千葉敏彦','小島敏幸'];
 function dutyHtml(){
   const y = S.yy, td = todayStr();
   let head = '<th></th>';
@@ -561,14 +564,16 @@ function dutyHtml(){
 function openDutyEditor(day){
   closeEditor();
   const d = parse(day), red = isRed(day), cur = S.duty.get(day) || '';
-  const names = [...new Set([...S.duty.values()].filter(Boolean))].sort((a,b) => a.localeCompare(b, 'ja'));
   const ov = document.createElement('div');
   ov.className = 'ov'; ov.id = 'ov';
   ov.innerHTML = `<div class="dlg" role="dialog">
     <h2><span class="${red?'r':''}">${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）の当番</span></h2>
-    <label for="dDuty">名前<span class="lsub">（空にして保存すると消します）</span></label>
-    <input type="text" id="dDuty" list="dDutyList" value="${esc(cur)}" placeholder="例 青木年朗">
-    <datalist id="dDutyList">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <label for="dDuty">名前<span class="lsub">（27名から選びます。「なし」で保存すると消します）</span></label>
+    <select id="dDuty" class="dsel">
+      ${cur && !DUTY_NAMES.includes(cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}（今の名前）</option>` : ''}
+      ${DUTY_NAMES.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+      <option value=""${cur ? '' : ' selected'}>（なし）</option>
+    </select>
     <div class="btns"><button data-act="ducancel">やめる</button><button class="pri" data-act="dusave" data-d="${day}">保存</button></div>
   </div>`;
   document.body.appendChild(ov);
@@ -773,7 +778,7 @@ function settingsHtml(){
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>書く画面</b>：月の予定表・週の予定・カレンダーから開くと「📅 予定」が上、その下に「📆 年間計画表に出すメモ」が出ます。年間計画表から開くと「📆 年間計画表のメモ」が上、その下に「📅 月の予定表に出すメモ」が出ます。「上と同じ文を入れる」で上の欄の文を写せます。</li>
     <li><b>週の予定</b>には、予定と年間計画表のメモの両方が出ます（同じ文が予定に書いてあるときは1回だけ）。</li>
-    <li><b>当番</b>（年間当番表）：①神殿奉仕当番表の当番表から写した名前を、年間計画表と同じ表で出します。マスを押すと名前を直せます。①の当番表が変わったときは、Claudeに「⑧の年間当番表を①から写し直して」と頼んでください。</li>
+    <li><b>当番</b>（年間当番表）：①神殿奉仕当番表の当番表から写した名前を、年間計画表と同じ表で出します。マスを押すと、27名の名前の一覧から選んで直せます。①の当番表が変わったときは、Claudeに「⑧の年間当番表を①から写し直して」と頼んでください。</li>
     <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表のメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
