@@ -17,7 +17,7 @@
 :root{
   --bg:#f3f2ee; --paper:#fffefb; --ink:#25365a; --text:#1f2733; --sub:#6b7480; --line:#b9c0cc; --dot:#c3c8d0;
   --red:#d6293b; --accent:#25365a; --mine:#1a4fd6; --cred:#d1112b; --cblue:#1a4fd6; --today:#fff6cc; --ok:#2e7d32;
-  --tabh:60px;
+  --tabh:48px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
@@ -44,8 +44,7 @@ header.top .ttl{font-weight:bold;font-size:17px;white-space:nowrap}
 header.top .sp{flex:1}
 .updbtn{background:#d6293b;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:bold}
 nav.tabs{display:flex}
-nav.tabs button{flex:1;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 1px;font-size:11px;white-space:nowrap;letter-spacing:-.3px;display:flex;flex-direction:column;align-items:center;gap:1px}
-nav.tabs button .ic{font-size:20px;line-height:1.1}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 0;font-size:min(11px, 2.9vw);white-space:nowrap;letter-spacing:-.4px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav.tabs button.on{color:#fff;font-weight:bold}
 @media (max-width:899px){
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 8px rgba(0,0,0,.15)}
@@ -54,7 +53,6 @@ nav.tabs button.on{color:#fff;font-weight:bold}
 @media (min-width:900px){
   nav.tabs{gap:4px}
   nav.tabs button{flex:none;flex-direction:row;gap:6px;font-size:15px;padding:6px 14px;border-radius:6px}
-  nav.tabs button .ic{font-size:16px}
   nav.tabs button.on{background:rgba(255,255,255,.16)}
 }
 main{max-width:1180px;margin:0 auto;padding:10px}
@@ -250,12 +248,12 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
     <span class="ttl">📔 青木手帳</span>
     <span class="sp"></span>
     <nav class="tabs" id="tabs">
-      <button data-v="month"><span class="ic">📅</span>月の予定表</button>
-      <button data-v="week"><span class="ic">📝</span>週の予定</button>
-      <button data-v="year"><span class="ic">📆</span>年間計画表</button>
-      <button data-v="cal"><span class="ic">🗓</span>カレンダー</button>
-      <button data-v="honbu"><span class="ic">⛩</span>祭典・お勤め</button>
-      <button data-v="settings"><span class="ic">⚙</span>設定</button>
+      <button data-v="month">月の予定表</button>
+      <button data-v="week">週の予定</button>
+      <button data-v="year">年間計画表</button>
+      <button data-v="cal">カレンダー</button>
+      <button data-v="honbu">祭典・お勤め</button>
+      <button data-v="settings">設定</button>
     </nav>
     <button class="updbtn" id="updBtn" title="最新版を読み込み直す">Update</button>
   </header>
@@ -266,7 +264,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-02-1';
+const APP_VERSION = '2026-12-02-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -709,7 +707,7 @@ function settingsHtml(){
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
-    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「⛩ 祭典・お勤め」で、行事は下の「🎌 行事」で決めます。</li>
+    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭典・お勤め」で、行事は下の「🎌 行事」で決めます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
   </ul></div></details>
@@ -725,7 +723,7 @@ function settingsHtml(){
     </div></div></details>
 
   <details><summary>⛩ 本部祭典日・本部お勤め時間</summary><div class="sb">
-    <p>メニューの「⛩ 祭典・お勤め」に移しました（①神殿奉仕当番表と同じ形の画面です）。</p>
+    <p>メニューの「祭典・お勤め」に移しました（①神殿奉仕当番表と同じ形の画面です）。</p>
     <button class="btn pri" data-act="gohonbu">開く</button></div></details>
 
   <details><summary>🎌 行事</summary><div class="sb">
