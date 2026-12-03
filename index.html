@@ -413,7 +413,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-4';
+const APP_VERSION = '2026-12-03-5';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1016,11 +1016,10 @@ function ageHtml(){
     ? `<tr class="era"><td></td><td></td><td class="g">${esc(it.era)}</td><td></td></tr>`
     : `<tr class="${it.y === base ? 'base' : (it.y === ty ? 'now' : '')}${FAMILY_YEARS.includes(it.y) ? ' fam' : ''}"><td>${it.r}</td><td>${it.y}</td><td class="g">${esc(it.g)}</td><td class="a">${base - it.y}</td></tr>`;
   const tbl = part => `<table class="at"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>立教</th><th>西暦</th><th>年号</th><th>年齢</th></tr></thead><tbody>${part.map(rowHtml).join('')}</tbody></table>`;
-  const be = eraOf(base);
   return `
   <div class="navrow"><button data-act="aprev">◀</button><span class="agel">立教</span><input type="number" class="agein" id="ageIn" inputmode="numeric" min="75" max="363" value="${base - 1837}"><span class="agel">年現在</span><button data-act="anext">▶</button></div>
   <div class="paper">
-    <div class="ahead"><b>立教・西暦・年号・年齢　対照表　立教${base - 1837}年現在</b><span class="lb">${base}年（${esc(be.next || be.name)}${be.next ? '元' : be.n}年）に何歳になるかの表です（その年の誕生日のあとの年齢）。「○年現在」は ◀ ▶ か数字で変えられます。${base === ty ? '' : '薄い黄色の行は今年です。'}罫線で囲んだ行は家族の生まれた年です。</span></div>
+    <div class="ahead"><b>立教・西暦・年号・年齢　対照表　立教${base - 1837}年現在</b></div>
     <div class="agegrid" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(tbl).join('')}</div>
   </div>`;
 }
