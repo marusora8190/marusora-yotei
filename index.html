@@ -239,6 +239,8 @@ table.at tr.fam td:last-child{border-right:1.5px solid var(--ink)}
 .mipaper{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;color:#2b3442;padding:14px 8px}
 .msec{border-top:1px solid #9aa3b0;padding:14px 0 10px;scroll-margin-top:calc(var(--hdrh,49px) + var(--mijh,40px) + 8px)}
 .msec:first-child{border-top:0;padding-top:2px}
+/* 最後の章（十二下り目）も、ボタンで上の線まで送れるように、画面の高さ分の空きを取る（2026-12-03-11） */
+.msec:last-child{min-height:calc(100vh - var(--hdrh,49px) - var(--mijh,40px) - 8px);box-sizing:border-box}
 .msec.first .mv{margin-left:1.4em}
 .mflow{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;row-gap:16px}
 .mflow .mtl{writing-mode:vertical-rl;font-size:16px;letter-spacing:.35em;padding:2.2em 6px 0 10px;color:var(--ink);font-weight:bold}
@@ -441,7 +443,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-10';
+const APP_VERSION = '2026-12-03-11';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
