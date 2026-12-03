@@ -228,6 +228,28 @@ table.at tr.fam td:last-child{border-right:1.5px solid var(--ink)}
   table.at tr.era td{font-size:15px}
 }
 
+/* ---------- み（みかぐらうた・縦書き。2026-12-03-7） ---------- */
+.mijump{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:2px 0 8px}
+.mijump button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:3px 9px;font-size:13px;font-weight:bold}
+.mipaper{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;color:#2b3442;padding:14px 8px}
+.msec{border-top:1px solid #9aa3b0;padding:14px 0 10px;scroll-margin-top:calc(var(--hdrh,49px) + 8px)}
+.msec:first-child{border-top:0;padding-top:2px}
+.msec.first .mv{margin-left:1.4em}
+.mflow{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;row-gap:16px}
+.mflow .mtl{writing-mode:vertical-rl;font-size:16px;letter-spacing:.35em;padding:2.2em 6px 0 10px;color:var(--ink);font-weight:bold}
+.mflow .mtl.big{font-size:19px;letter-spacing:.9em;padding:3em 4px 0 12px}
+.mv{writing-mode:vertical-rl;font-size:15px;line-height:1.75;letter-spacing:.06em}
+.ml{white-space:nowrap}
+.ml.ind{padding-top:2em}
+.ml .mn{display:inline-block;inline-size:3.2em}
+@media (min-width:900px){
+  .mipaper{padding:20px 18px}
+  .mv{font-size:19px;line-height:1.8}
+  .mflow .mtl{font-size:20px}
+  .mflow .mtl.big{font-size:24px}
+  .mijump button{font-size:15px;padding:5px 12px}
+}
+
 /* ---------- カレンダー（2年半） ---------- */
 .cyear{margin-bottom:14px}
 .cyh{display:flex;justify-content:space-between;align-items:baseline;color:var(--ink);font-weight:bold;border-bottom:2px solid var(--ink);padding-bottom:3px;margin-bottom:8px}
@@ -401,6 +423,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
       <button data-v="honbu">祭・勤</button>
       <button data-v="duty">当番</button>
       <button data-v="age">歳</button>
+      <button data-v="mi">み</button>
       <button data-v="settings">設定</button>
     </nav>
     <button class="outbtn" data-act="logout" title="ログアウトする">ログアウト</button>
@@ -413,7 +436,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-6';
+const APP_VERSION = '2026-12-03-7';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -553,6 +576,7 @@ async function render(){
     else if (S.view === 'duty'){ await Promise.all([loadYear(S.yy), loadDuty(S.yy), loadDutyNames()]); main.innerHTML = dutyHtml(); }
     else if (S.view === 'honbu'){ main.innerHTML = honbuHtml(); }
     else if (S.view === 'age'){ main.innerHTML = ageHtml(); }
+    else if (S.view === 'mi'){ main.innerHTML = miHtml(); }
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
     else main.innerHTML = settingsHtml();
   } catch(e){ await handleErr(e, '読み込み'); }
@@ -973,6 +997,191 @@ async function saveHonbuCho(){
   msg('hcMsg', '保存しました ✓', true);
 }
 
+// ===== み（みかぐらうた。手帳の「み1」〜「み4」のページの写し。2026-12-03-7） =====
+// 1つの歌は [数え, 1行目, 2行目, …]。数えの無い歌は ''。行の頭の '>' は字下げ
+const MIKAGURA = [
+  { t:'', v:[
+    ['', 'あしきをはらうてたすけたまへ', '>てんりわうのみこと'],
+    ['', 'ちよとはなしかみのいふこときいてくれ', '>あしきのことはいはんでな', 'このよのぢいとてんとをかたどりて', '>ふうふをこしらへきたるでな', 'これハこのよのはじめだし'],
+    ['', 'あしきをはらうてたすけせきこむ', '>いちれつすましてかんろだい'],
+  ]},
+  { t:'よろづよ', v:[
+    ['', 'よろづよのせかい一れつみはらせど', '>むねのわかりたものはない'],
+    ['', 'そのはずやといてきかしたことハない', '>しらぬがむりでハないわいな'],
+    ['', 'このたびはかみがおもてへあらハれて', '>なにかいさいをとききかす'],
+    ['', 'このところやまとのぢばのかみがたと', '>いうていれどももとしらぬ'],
+    ['', 'このもとをくはしくきいたことならバ', '>いかなものでもこいしなる'],
+    ['', 'きゝたくバたづねくるならいうてきかす', '>よろづいさいのもとなるを'],
+    ['', 'かみがでゝなにかいさいをとくならバ', '>せかい一れついさむなり'],
+    ['', '一れつにはやくたすけをいそぐから', '>せかいのこゝろもいさめかけ'],
+  ]},
+  { t:'一下り目', v:[
+    ['一ッ', '正月こゑのさづけは　　やれめづらしい'],
+    ['二ニ', 'につこりさづけもろたら　やれたのもしや'],
+    ['三ニ', 'さんざいこゝろをさだめ'],
+    ['四ッ', 'よのなか'],
+    ['五ッ', 'りをふく'],
+    ['六ッ', 'むしやうにでけまわす'],
+    ['七ッ', 'なにかにつくりとるなら'],
+    ['八ッ', 'やまとハほうねんや'],
+    ['九ッ', 'こゝまでついてこい'],
+    ['十ド', 'とりめがさだまりた'],
+  ]},
+  { t:'二下り目', v:[
+    ['', 'とん〳〵とんと正月をどりはじめハ', '>やれおもしろい'],
+    ['二ッ', 'ふしぎなふしんかゝれバ　やれにぎはしや'],
+    ['三ッ', 'みにつく'],
+    ['四ッ', 'よなほり'],
+    ['五ッ', 'いづれもつきくるならば'],
+    ['六ッ', 'むほんのねえをきらふ'],
+    ['七ッ', 'なんじふをすくひあぐれバ'],
+    ['八ッ', 'やまひのねをきらふ'],
+    ['九ッ', 'こゝろをさだめゐやうなら'],
+    ['十デ', 'ところのをさまりや'],
+  ]},
+  { t:'三下り目', v:[
+    ['一ッ', 'ひのもとしよやしきの', '>つとめのばしよハよのもとや'],
+    ['二ッ', 'ふしぎなつとめばしよハ', '>たれにたのみはかけねども'],
+    ['三ッ', 'みなせかいがよりあうて', '>でけたちきたるがこれふしぎ'],
+    ['四ッ', 'よう〳〵こゝまでついてきた', '>じつのたすけハこれからや'],
+    ['五ッ', 'いつもわらはれそしられて', '>めづらしたすけをするほどに'],
+    ['六ッ', 'むりなねがひはしてくれな', '>ひとすぢごゝろになりてこい'],
+    ['七ッ', 'なんでもこれからひとすぢに', '>かみにもたれてゆきまする'],
+    ['八ッ', 'やむほどつらいことハない', '>わしもこれからひのきしん'],
+    ['九ッ', 'こゝまでしん〴〵したけれど', '>もとのかみとハしらなんだ'],
+    ['十ド', 'このたびあらはれた', '>じつのかみにはさうゐない'],
+  ]},
+  { t:'四下り目', v:[
+    ['一ッ', 'ひとがなにごといはうとも', '>かみがみているきをしずめ'],
+    ['二ッ', 'ふたりのこゝろををさめいよ', '>なにかのことをもあらはれる'],
+    ['三ッ', 'みなみてゐよそばなもの', '>かみのすることなすことを'],
+    ['四ッ', 'よるひるどんちやんつとめする', '>そばもやかましうたてかろ'],
+    ['五ッ', 'いつもたすけがせくからに', '>はやくやうきになりてこい'],
+    ['六ッ', 'むらかたはやくにたすけたい', '>なれどこゝろがわからいで'],
+    ['七ッ', 'なにかよろづのたすけあい', '>むねのうちよりしあんせよ'],
+    ['八ッ', 'やまひのすつきりねはぬける', '>こゝろハだん〳〵いさみくる'],
+    ['九ッ', 'こゝはこのよのごくらくや', '>わしもはや〳〵まゐりたい'],
+    ['十ド', 'このたびむねのうち', '>すみきりましたがありがたい'],
+  ]},
+  { t:'五下り目', v:[
+    ['一ッ', 'ひろいせかいのうちなれバ', '>たすけるところがまゝあらう'],
+    ['二ッ', 'ふしぎなたすけハこのところ', '>おびやはうそのゆるしだす'],
+    ['三ッ', 'みづとかみとはおなじこと', '>こゝろのよごれをあらひきる'],
+    ['四ッ', 'よくのないものなけれども', '>かみのまへにハよくはない'],
+    ['五ッ', 'いつまでしん〴〵したとても', '>やうきづくめであるほどに'],
+    ['六ッ', 'むごいこゝろをうちわすれ', '>やさしきこゝろになりてこい'],
+    ['七ッ', 'なんでもなんぎハさゝぬぞへ', '>たすけいちじよのこのところ'],
+    ['八ッ', 'やまとばかりやないほどに', '>くに〳〵までへもたすけゆく'],
+    ['九ッ', 'こゝはこのよのもとのぢば', '>めづらしところがあらはれた'],
+    ['', 'どうでもしん〴〵するならバ', '>かうをむすぼやないかいな'],
+  ]},
+  { t:'六下り目', v:[
+    ['一ッ', 'ひとのこゝろといふものハ', '>うたがひぶかいものなるぞ'],
+    ['二ッ', 'ふしぎなたすけをするからに', '>いかなることもみさだめる'],
+    ['三ッ', 'みなせかいのむねのうち', '>かゞみのごとくにうつるなり'],
+    ['四ッ', 'ようこそつとめについてきた', '>これがたすけのもとだてや'],
+    ['五ッ', 'いつもかぐらやてをどりや', '>すゑではめづらしたすけする'],
+    ['六ッ', 'むしやうやたらにねがひでる', '>うけとるすぢもせんすぢや'],
+    ['七ッ', 'なんぼしん〴〵したとても', '>こゝろえちがひはならんぞへ'],
+    ['八ッ', 'やつぱりしん〴〵せにやならん', '>こゝろえちがひはでなほしや'],
+    ['九ッ', 'こゝまでしん〴〵してからハ', '>ひとつのかうをもみにやならぬ'],
+    ['十ド', 'このたびみえました', '>あふぎのうかゞひこれふしぎ'],
+  ]},
+  { t:'七下り目', v:[
+    ['一ッ', 'ひとことはなしハひのきしん', '>にほひばかりをかけておく'],
+    ['二ッ', 'ふかいこゝろがあるなれバ', '>たれもとめるでないほどに'],
+    ['三ッ', 'みなせかいのこゝろにハ', '>でんぢのいらぬものハない'],
+    ['四ッ', 'よきぢがあらバ一れつに', '>たれもほしいであらうがな'],
+    ['五ッ', 'いづれのかたもおなしこと', '>わしもあのぢをもとめたい'],
+    ['六ッ', 'むりにどうせといはんでな', '>そこはめい〳〵のむねしだい'],
+    ['七ッ', 'なんでもでんぢがほしいから', '>あたへハなにほどいるとても'],
+    ['八ッ', 'やしきハかみのでんぢやで', '>まいたるたねハみなはへる'],
+    ['九ッ', 'こゝハこのよのでんぢなら', '>わしもしつかりたねをまこ'],
+    ['十ド', 'このたびいちれつに', '>ようこそたねをまきにきた', '>たねをまいたるそのかたハ', '>こえをおかずにつくりとり'],
+  ]},
+  { t:'八下り目', v:[
+    ['一ッ', 'ひろいせかいやくになかに', '>いしもたちきもないかいな'],
+    ['二ッ', 'ふしぎなふしんをするなれど', '>たれにたのみハかけんでな'],
+    ['三ッ', 'みなだん〳〵とせかいから', '>よりきたことならでけてくる'],
+    ['四ッ', 'よくのこゝろをうちわすれ', '>とくとこゝろをさだめかけ'],
+    ['五ッ', 'いつまでみあわせゐたるとも', '>うちからするのやないほどに'],
+    ['六ッ', 'むしやうやたらにせきこむな', '>むねのうちよりしあんせよ'],
+    ['七ッ', 'なにかこゝろがすんだなら', '>はやくふしんにとりかゝれ'],
+    ['八ッ', 'やまのなかへといりこんで', '>いしもたちきもみておいた'],
+    ['九ッ', 'このききらうかあのいしと', '>おもへどかみのむねしだい'],
+    ['十ド', 'このたびいちれつに', '>すみきりましたがむねのうち'],
+  ]},
+  { t:'九下り目', v:[
+    ['一ッ', 'ひろいせかいをうちまわり', '>一せん二せんでたすけゆく'],
+    ['二ッ', 'ふじゆうなきやうにしてやらう', '>かみのこゝろにもたれつけ'],
+    ['三ッ', 'みれバせかいのこゝろにハ', '>よくがまじりてあるほどに'],
+    ['四ッ', 'よくがあるならやめてくれ', '>かみのうけとりでけんから'],
+    ['五ッ', 'いづれのかたもおなじこと', '>しあんさだめてついてこい'],
+    ['六ッ', 'むりにでやうといふでない', '>こゝろさだめのつくまでハ'],
+    ['七ッ', 'なか〳〵このたびいちれつに', '>しつかりしあんをせにやならん'],
+    ['八ッ', 'やまのなかでもあちこちと', '>てんりわうのつとめする'],
+    ['九ッ', 'こゝでつとめをしてゐれど', '>むねのわかりたものハない'],
+    ['', 'とてもかみなをよびだせば', '>はやくこもとへたづねでよ'],
+  ]},
+  { t:'十下り目', v:[
+    ['一ッ', 'ひとのこゝろといふものハ', '>ちよとにわからんものなるぞ'],
+    ['二ッ', 'ふしぎなたすけをしてゐれど', '>あらはれでるのがいまはじめ'],
+    ['三ッ', 'みづのなかなるこのどろう', '>はやくいだしてもらひたい'],
+    ['四ッ', 'よくにきりないどろみづや', '>こゝろすみきれごくらくや'],
+    ['五ッ', 'いつ〳〵までもこのことハ', '>はなしのたねになるほどに'],
+    ['六ッ', 'むごいことばをだしたるも', '>はやくたすけをいそぐから'],
+    ['七ッ', 'なんぎするのもこゝろから', '>わがみうらみであるほどに'],
+    ['八ッ', 'やまひはつらいものなれど', '>もとをしりたるものハない'],
+    ['九ッ', 'このたびまでハいちれつに', '>やまひのもとハしれなんだ'],
+    ['十ド', 'このたびあらはれた', '>やまひのもとハこゝろから'],
+  ]},
+  { t:'十一下り目', v:[
+    ['一ッ', 'ひのもとしよやしきの', '>かみのやかたのぢばさだめ'],
+    ['二ッ', 'ふうふそろうてひのきしん', '>これがだいゝちものだねや'],
+    ['三ッ', 'みれバせかいがだん〳〵と', '>もつこになうてひのきしん'],
+    ['四ッ', 'よくをわすれてひのきしん', '>これがだいゝちこえとなる'],
+    ['五ッ', 'いつ〳〵までもつちもちや', '>まだあるならバわしもゆこ'],
+    ['六ッ', 'むりにとめるやないほどに', '>こゝろあるならたれなりと'],
+    ['七ッ', 'なにかめづらしつちもちや', '>これがきしんとなるならバ'],
+    ['八ッ', 'やしきのつちをほりとりて', '>ところかへるばかりやで'],
+    ['九ッ', 'このたびまではいちれつに', '>むねがわからんざんねんな'],
+    ['十ド', 'ことしハこえおかず', '>じふぶんものをつくりとり', '>やれたのもしやありがたや'],
+  ]},
+  { t:'十二下り目', v:[
+    ['一ッ', 'いちにだいくのうかゞひに', '>なにかのこともまかせおく'],
+    ['二ッ', 'ふしぎなふしんをするならバ', '>うかゞひたてゝいひつけよ'],
+    ['三ッ', 'みなせかいからだん〳〵と', '>きたるだいくににほいかけ'],
+    ['四ッ', 'よきとうりやうかあるならバ', '>はやくこもとへよせておけ'],
+    ['五ッ', 'いづれとうりやうよにんいる', '>はやくうかゞいたてゝみよ'],
+    ['六ッ', 'むりにこいとハいはんでな', '>いづれだん〳〵つきくるで'],
+    ['七ッ', 'なにかめづらしこのふしん', '>しかけたことならきりハない'],
+    ['八ッ', 'やまのなかへとゆくならバ', '>あらきとうりやうつれてゆけ'],
+    ['九ッ', 'これハこざいくとうりやうや', '>たてまへとうりやうこれかんな'],
+    ['十ド', 'このたびいちれつに', '>だいくのにんもそろひきた'],
+  ]},
+];
+// 縦書き。歌ごとに縦の箱を作り、右から左へ並べて、入りきらないと下の段へ回す（手帳と同じ読み順）
+function miHtml(){
+  const kanNum = t => t.replace('下り目','');
+  const jump = MIKAGURA.map((s,i) => s.t ? `<button type="button" data-act="mijump" data-i="${i}">${esc(s.t === 'よろづよ' ? 'よろづよ' : kanNum(s.t))}</button>` : '').join('');
+  const verse = (v, hasNum) => {
+    const [n, ...ls] = v;
+    const cols = ls.map((l, k) => {
+      const ind = l.startsWith('>'), tx = ind ? l.slice(1) : l;
+      const head = hasNum && n ? (k === 0 ? `<span class="mn">${esc(n)}</span>` : '<span class="mn"></span>') : '';  // 数えの無い歌（とん〳〵…・どうでも…）は上から書く
+      return `<div class="ml${ind ? ' ind' : ''}">${head}${esc(tx)}</div>`;
+    }).join('');
+    return `<div class="mv">${cols}</div>`;
+  };
+  const secs = MIKAGURA.map((s, i) => {
+    const hasNum = s.v.some(v => v[0]);
+    const title = s.t && s.t !== 'よろづよ' ? `<div class="mtl">${esc(s.t)}</div>` : '';
+    const top = i === 0 ? '<div class="mtl big">みかぐらうた</div>' : '';
+    return `<section class="msec${i === 0 ? ' first' : ''}" id="mi${i}"><div class="mflow">${top}${title}${s.v.map(v => verse(v, hasNum)).join('')}</div></section>`;
+  }).join('');
+  return `<div class="mijump">${jump}</div><div class="paper mipaper">${secs}</div>`;
+}
+
 // ===== 歳（立教・西暦・年号・年齢 対照表。手帳の「立教190年現在」の表と同じ。2026-12-03） =====
 // 年齢＝基準の年（○年現在）−生まれた年。基準の年は ◀▶ か数字で変えられ、端末に覚える（初めは手帳と同じ立教190年＝2027年）
 const AGE_BASE_DEFAULT = 2027;
@@ -1033,7 +1242,7 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
-    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭・勤」は本部祭典日・本部お勤め時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表です。</li>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭・勤」は本部祭典日・本部お勤め時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
@@ -1162,6 +1371,7 @@ document.addEventListener('click', async ev => {
       case 'dusave': return saveDuty(a.dataset.d);
       case 'ducancel': return closeEditor();
       case 'dusync': return syncDutyFromToban(a);
+      case 'mijump': { const el = document.getElementById('mi' + a.dataset.i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
       case 'aprev': return setAgeBase((S.ageBase || loadAgeBase()) - 1);
       case 'anext': return setAgeBase((S.ageBase || loadAgeBase()) + 1);
       case 'dsave': return dlgSave(0);
@@ -1212,7 +1422,7 @@ document.addEventListener('keydown', ev => {
 // 左右に指でなでて前・次へ（書く欄の上では動かさない）
 let tx = null, ty = null;
 document.addEventListener('touchstart', ev => {
-  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'age'){ tx = null; return; }
+  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'age' || S.view === 'mi'){ tx = null; return; }
   tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
 }, { passive: true });
 document.addEventListener('touchend', async ev => {
@@ -1252,7 +1462,7 @@ async function showApp(){
   setHdrH();
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
-  if (!['month','week','year','cal','honbu','duty','age','settings'].includes(v)) v = 'month';
+  if (!['month','week','year','cal','honbu','duty','age','mi','settings'].includes(v)) v = 'month';
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
   setView(v);
