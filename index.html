@@ -406,7 +406,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-1';
+const APP_VERSION = '2026-12-03-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1010,7 +1010,7 @@ function ageHtml(){
   const tbl = part => `<table class="at"><thead><tr><th>立教</th><th>西暦</th><th>年号</th><th>年齢</th></tr></thead><tbody>${part.map(rowHtml).join('')}</tbody></table>`;
   const be = eraOf(base);
   return `
-  <div class="navrow"><button data-act="aprev">◀</button><span class="agel">立教</span><input type="number" class="agein" id="ageIn" inputmode="numeric" min="75" max="363" value="${base - 1837}"><span class="agel">年現在</span><button data-act="anext">▶</button><button data-act="areset">手帳（190年）</button></div>
+  <div class="navrow"><button data-act="aprev">◀</button><span class="agel">立教</span><input type="number" class="agein" id="ageIn" inputmode="numeric" min="75" max="363" value="${base - 1837}"><span class="agel">年現在</span><button data-act="anext">▶</button></div>
   <div class="paper">
     <div class="ahead"><b>立教・西暦・年号・年齢　対照表　立教${base - 1837}年現在</b><span class="lb">${base}年（${esc(be.next || be.name)}${be.next ? '元' : be.n}年）に何歳になるかの表です（その年の誕生日のあとの年齢）。「○年現在」は ◀ ▶ か数字で変えられます。${base === ty ? '' : '薄い黄色の行は今年です。'}</span></div>
     <div class="agegrid" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(tbl).join('')}</div>
@@ -1029,7 +1029,7 @@ function settingsHtml(){
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭・勤」は本部祭典日・本部お勤め時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表です。</li>
-    <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます。「手帳（190年）」で立教190年に戻ります）。</li>
+    <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>書く画面</b>：月の予定表・週の予定・カレンダーから開くと「📅 予定」が上、その下に「📆 年間計画表に出すメモ」が出ます。年間計画表から開くと「📆 年間計画表のメモ」が上、その下に「📅 月の予定表に出すメモ」が出ます。「上と同じ文を入れる」で上の欄の文を写せます。</li>
@@ -1159,7 +1159,6 @@ document.addEventListener('click', async ev => {
       case 'dusync': return syncDutyFromToban(a);
       case 'aprev': return setAgeBase((S.ageBase || loadAgeBase()) - 1);
       case 'anext': return setAgeBase((S.ageBase || loadAgeBase()) + 1);
-      case 'areset': return setAgeBase(AGE_BASE_DEFAULT);
       case 'dsave': return dlgSave(0);
       case 'dcopy': {
         const ed = document.getElementById('dBody'), pl = document.getElementById('dPlan');
