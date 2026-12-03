@@ -52,7 +52,10 @@ nav.tabs button.on{color:#fff;font-weight:bold}
   main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px)}
 }
 @media (min-width:900px){
-  nav.tabs{gap:4px}
+  /* パソコンはメニューを上の帯の真ん中に置き、間を少し広げる（2026-12-03-8） */
+  header.top .sp{display:none}
+  header.top .ttl{min-width:160px}
+  nav.tabs{flex:1;justify-content:center;gap:12px}
   nav.tabs button{flex:none;flex-direction:row;gap:6px;font-size:15px;padding:6px 14px;border-radius:6px}
   nav.tabs button.on{background:rgba(255,255,255,.16)}
 }
@@ -436,7 +439,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-7';
+const APP_VERSION = '2026-12-03-8';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
