@@ -35,6 +35,7 @@ input,textarea,select{font:inherit;font-size:16px}
 .lbox input{width:100%;font-size:28px;letter-spacing:10px;text-align:center;padding:10px;border:2px solid var(--line);border-radius:10px}
 .lbox input:focus{outline:none;border-color:var(--ink)}
 .lbox button{margin-top:16px;width:100%;padding:12px;font-size:18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:bold}
+.hno{font-size:.62em;font-weight:normal;margin-left:.5em;letter-spacing:0}  /* 題名の横の番号（2026-12-04-1） */
 .lerr{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
 
 /* ---------- 上の帯・メニュー ---------- */
@@ -407,7 +408,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <div id="login" class="hidden">
   <div class="lbox">
     <div style="font-size:40px">📔</div>
-    <h1>青木手帳</h1>
+    <h1>青木手帳<span class="hno"></span></h1>
     <p>ログインナンバー（6けた）を入れてください</p>
     <form id="lform" autocomplete="off">
       <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-label="ログインナンバー">
@@ -420,7 +421,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <!-- アプリ本体 -->
 <div id="app" class="hidden">
   <header class="top">
-    <span class="ttl">📔 青木手帳</span>
+    <span class="ttl">📔 青木手帳<span class="hno"></span></span>
     <span class="sp"></span>
     <nav class="tabs" id="tabs">
       <button data-v="month">月</button>
@@ -443,7 +444,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-11';
+const APP_VERSION = '2026-12-04-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1191,6 +1192,16 @@ function miHtml(){
 // ===== 歳（立教・西暦・年号・年齢 対照表。手帳の「立教190年現在」の表と同じ。2026-12-03） =====
 // 年齢＝基準の年（○年現在）−生まれた年。基準の年は ◀▶ か数字で変えられ、端末に覚える（初めは手帳と同じ立教190年＝2027年）
 const AGE_BASE_DEFAULT = 2027;
+// 題名の横の番号（「No.01245」）。設定の「🔢 題名の横の番号」で書き換える。ログインの前の画面にも出すので、この端末に覚える（localStorage marusora-yotei-no。2026-12-04-1。利用者の希望）
+const BOOK_NO_DEFAULT = 'No.01245';
+function loadBookNo(){ try { const x = LS && LS.getItem('marusora-yotei-no'); if (x !== null && x !== undefined) return x; } catch(e){} return BOOK_NO_DEFAULT; }
+function showBookNo(){ const v = loadBookNo(); document.querySelectorAll('.hno').forEach(el => { el.textContent = v; el.style.display = v ? '' : 'none'; }); }
+function saveBookNo(){
+  const v = document.getElementById('bookNo').value.trim().slice(0, 30);
+  try { LS && LS.setItem('marusora-yotei-no', v); } catch(e){ return msg('noMsg', '覚えられませんでした', false); }
+  document.getElementById('bookNo').value = v; showBookNo(); setHdrH();
+  msg('noMsg', v ? '保存しました ✓' : '番号を出さないようにしました', true);
+}
 // 家族の生まれた年（罫線で囲んで薄く塗る。昭和40・46、平成12・14・15・16・18。2026-12-03-4。利用者の希望）
 const FAMILY_YEARS = [1965, 1971, 2000, 2002, 2003, 2004, 2006];
 const ERAS = [['明治',1868],['大正',1912],['昭和',1926],['平成',1989],['令和',2019]];
@@ -1261,6 +1272,7 @@ function settingsHtml(){
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。</li>
     <li><b>ログイン</b>：はじめに一度ログインナンバー（6けた）を入れると、その端末が覚えておくので、閉じて開き直しても聞きません。上の帯の「ログアウト」を押すと忘れて、ログインナンバーの画面に戻ります。</li>
+    <li>「青木手帳」の横の番号（No.○○○○○）は、下の「🔢 題名の横の番号」で書き換えられます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
   </ul></div></details>
@@ -1280,6 +1292,14 @@ function settingsHtml(){
     <div id="evList">${evs || '<p>まだありません</p>'}</div>
     <button class="btn" data-act="eadd">＋ 行事を足す</button>
     <div class="msg" id="evMsg"></div></div></details>
+
+  <details><summary>🔢 題名の横の番号</summary><div class="sb">
+    <p>「青木手帳」の横に出す番号です（ログインの画面と上の帯）。書き換えて「保存する」を押してください。空にして保存すると出しません。この端末に覚えます（ほかのスマホやパソコンでは、そちらでも書き換えてください）。</p>
+    <div class="card">
+      <label>番号<input type="text" id="bookNo" maxlength="30" value="${esc(loadBookNo())}" placeholder="${BOOK_NO_DEFAULT}"></label>
+      <div><button class="btn pri" data-act="nosave">保存する</button></div>
+      <div class="msg" id="noMsg"></div>
+    </div></div></details>
 
   <details><summary>🚪 ログアウト</summary><div class="sb">
     <p>ログアウトします（上の帯の「ログアウト」と同じです）。次に開くときはログインナンバーが要ります。</p>
@@ -1391,6 +1411,7 @@ document.addEventListener('click', async ev => {
       case 'dprev': return dlgMove(-1);
       case 'dnext': return dlgMove(1);
       case 'pwsave': return pwSave();
+      case 'nosave': return saveBookNo();
       case 'esave': return evSave(card);
       case 'edel': return delRow('marusora_events', card, 'evMsg', 2);
       case 'hfsave': return saveHonbuFest();
@@ -1486,6 +1507,7 @@ document.getElementById('lform').addEventListener('submit', async ev => {
 document.getElementById('lnum').addEventListener('input', ev => { if (/^\d{6}$/.test(ev.target.value)) document.getElementById('lform').requestSubmit(); });
 
 (async function init(){
+  showBookNo();
   const { data } = await sb.auth.getSession();
   if (data && data.session) showApp(); else showLogin();
 })();
