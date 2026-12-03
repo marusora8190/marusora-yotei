@@ -35,7 +35,7 @@ input,textarea,select{font:inherit;font-size:16px}
 .lbox input{width:100%;font-size:28px;letter-spacing:10px;text-align:center;padding:10px;border:2px solid var(--line);border-radius:10px}
 .lbox input:focus{outline:none;border-color:var(--ink)}
 .lbox button{margin-top:16px;width:100%;padding:12px;font-size:18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:bold}
-.hno{font-size:.62em;font-weight:normal;margin-left:.5em;letter-spacing:0}  /* 題名の横の番号（2026-12-04-1） */
+.hno{margin-left:.4em}  /* 題名の横の番号。字の種類・太さ・大きさは「青木手帳」と同じ（2026-12-04-2） */
 .lerr{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
 
 /* ---------- 上の帯・メニュー ---------- */
@@ -444,7 +444,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-1';
+const APP_VERSION = '2026-12-04-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
