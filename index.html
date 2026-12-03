@@ -232,10 +232,12 @@ table.at tr.fam td:last-child{border-right:1.5px solid var(--ink)}
 }
 
 /* ---------- み（みかぐらうた・縦書き。2026-12-03-7） ---------- */
-.mijump{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:2px 0 8px}
+.mijump{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 -10px 8px;padding:4px 10px 6px}
+/* 章を選ぶボタンの列は、下に動かしても上の帯のすぐ下に止まる（2026-12-03-9。利用者の希望） */
+.mijump{position:sticky;top:var(--hdrh,49px);z-index:6;background:var(--bg)}
 .mijump button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:3px 9px;font-size:13px;font-weight:bold}
 .mipaper{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;color:#2b3442;padding:14px 8px}
-.msec{border-top:1px solid #9aa3b0;padding:14px 0 10px;scroll-margin-top:calc(var(--hdrh,49px) + 8px)}
+.msec{border-top:1px solid #9aa3b0;padding:14px 0 10px;scroll-margin-top:calc(var(--hdrh,49px) + var(--mijh,40px) + 8px)}
 .msec:first-child{border-top:0;padding-top:2px}
 .msec.first .mv{margin-left:1.4em}
 .mflow{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;row-gap:16px}
@@ -439,7 +441,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-8';
+const APP_VERSION = '2026-12-03-9';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1374,7 +1376,7 @@ document.addEventListener('click', async ev => {
       case 'dusave': return saveDuty(a.dataset.d);
       case 'ducancel': return closeEditor();
       case 'dusync': return syncDutyFromToban(a);
-      case 'mijump': { const el = document.getElementById('mi' + a.dataset.i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+      case 'mijump': { const bar = a.closest('.mijump'); if (bar) document.documentElement.style.setProperty('--mijh', bar.offsetHeight + 'px'); const el = document.getElementById('mi' + a.dataset.i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
       case 'aprev': return setAgeBase((S.ageBase || loadAgeBase()) - 1);
       case 'anext': return setAgeBase((S.ageBase || loadAgeBase()) + 1);
       case 'dsave': return dlgSave(0);
