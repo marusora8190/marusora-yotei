@@ -441,18 +441,17 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-9';
+const APP_VERSION = '2026-12-03-10';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
 
 function safeLocal(){ try{ localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return localStorage; }catch(e){ return undefined; } }
 const LS = safeLocal();
-// ログインはアプリを開いている間だけ覚える（sessionStorage）。アプリを閉じて開き直すとログインナンバーを聞く（2026-12-02）
-function safeSession(){ try{ sessionStorage.setItem('_t','1'); sessionStorage.removeItem('_t'); return sessionStorage; }catch(e){ return undefined; } }
-const SS = safeSession();
-try { LS && LS.removeItem('marusora-yotei-auth'); } catch(e){}  // 前の版でずっと残していたログインを消す
-const sb = supabase.createClient(SB_URL, SB_KEY, { auth:{ storage: SS, storageKey:'marusora-yotei-auth', persistSession: !!SS, autoRefreshToken:true } });
+// ログインは端末に覚える（localStorage）。一度ログインナンバーを入れれば、閉じて開き直しても聞かない。ログアウトを押すまで残る（2026-12-03-10。利用者の希望。2026-12-02-16〜12-03-9 は開くたびに聞いていた）
+// 前の版で sessionStorage に入れていたログインがあれば、端末の方へ移す（今開いている人にもう一度聞かないため）
+try { const old = sessionStorage.getItem('marusora-yotei-auth'); if (old && LS && !LS.getItem('marusora-yotei-auth')) LS.setItem('marusora-yotei-auth', old); sessionStorage.removeItem('marusora-yotei-auth'); } catch(e){}
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth:{ storage: LS, storageKey:'marusora-yotei-auth', persistSession: !!LS, autoRefreshToken:true } });
 
 // ===== 日付の部品 =====
 const pad = n => String(n).padStart(2,'0');
@@ -1259,7 +1258,7 @@ function settingsHtml(){
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。</li>
-    <li><b>ログイン</b>：アプリを開くたびにログインナンバー（6けた）を入れます。開いている間は聞きません。使い終わったら、上の帯の「ログアウト」を押すと、すぐにログインナンバーの画面に戻ります。</li>
+    <li><b>ログイン</b>：はじめに一度ログインナンバー（6けた）を入れると、その端末が覚えておくので、閉じて開き直しても聞きません。上の帯の「ログアウト」を押すと忘れて、ログインナンバーの画面に戻ります。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
   </ul></div></details>
@@ -1396,7 +1395,7 @@ document.addEventListener('click', async ev => {
       case 'hcsave': return saveHonbuCho();
       case 'hfadd': { document.getElementById('festRows').insertAdjacentHTML('beforeend', festRowHtml(null)); const r = document.querySelectorAll('#festRows .frow'); r[r.length-1].querySelector('input').focus(); return; }
       case 'eadd': return addCard('evList', 'e');
-      case 'logout': if (confirm('ログアウトしますか？')){ await sb.auth.signOut(); return showLogin(); } return;
+      case 'logout': if (confirm('ログアウトしますか？')){ try { await sb.auth.signOut(); } catch(e){} try { LS && LS.removeItem('marusora-yotei-auth'); } catch(e){} return showLogin(); } return;  // 電波が無くても端末のログインは必ず消す
     }
     return;
   }
