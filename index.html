@@ -413,7 +413,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-03-5';
+const APP_VERSION = '2026-12-03-6';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1019,7 +1019,7 @@ function ageHtml(){
   return `
   <div class="navrow"><button data-act="aprev">◀</button><span class="agel">立教</span><input type="number" class="agein" id="ageIn" inputmode="numeric" min="75" max="363" value="${base - 1837}"><span class="agel">年現在</span><button data-act="anext">▶</button></div>
   <div class="paper">
-    <div class="ahead"><b>立教・西暦・年号・年齢　対照表　立教${base - 1837}年現在</b></div>
+    <div class="ahead"><b>立教・西暦・年号・年齢　対照表</b></div>
     <div class="agegrid" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(tbl).join('')}</div>
   </div>`;
 }
