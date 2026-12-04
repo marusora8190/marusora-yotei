@@ -29,18 +29,19 @@ input,textarea,select{font:inherit;font-size:16px}
 
 /* ---------- ログイン ---------- */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.lbox{background:var(--paper);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:28px 24px;width:100%;max-width:360px;text-align:center}
-.lbox h1{font-size:22px;color:var(--ink);margin:8px 0 18px}
+/* ログインの箱は紺の地に金の字（2026-12-04-7。利用者の希望。それまでは白の地に紺の字） */
+.lbox{--gold:#d4b04c;background:var(--ink);color:var(--gold);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:28px 24px;width:100%;max-width:360px;text-align:center}
+.lbox h1{font-size:22px;color:var(--gold);margin:8px 0 18px}
 .lbox p{color:var(--sub);font-size:14px;margin:0 0 18px}
 /* ログインのボタンは字に合わせたいちばん狭い幅にして、番号の枠もその幅にそろえる（2026-12-04-6。利用者の希望） */
 #lform{display:inline-grid;justify-items:stretch}
-.lbox input{width:0;min-width:100%;box-sizing:border-box;font-size:22px;letter-spacing:4px;text-indent:4px;text-align:center;padding:10px 6px;border:2px solid var(--line);border-radius:10px}
-.lbox input:focus{outline:none;border-color:var(--ink)}
-.lbox button{margin-top:16px;width:auto;padding:12px 26px;font-size:18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:bold;white-space:nowrap}
+.lbox input{width:0;min-width:100%;box-sizing:border-box;font-size:22px;letter-spacing:4px;text-indent:4px;text-align:center;padding:10px 6px;border:2px solid rgba(212,176,76,.6);border-radius:10px;background:var(--ink);color:var(--gold);caret-color:var(--gold)}
+.lbox input:focus{outline:none;border-color:var(--gold)}
+.lbox button{margin-top:16px;width:auto;padding:12px 26px;font-size:18px;border:2px solid var(--gold);border-radius:10px;background:var(--ink);color:var(--gold);font-weight:bold;white-space:nowrap}
 .hno{margin-left:.4em}  /* 題名の横の番号。字の種類・太さ・大きさは「青木手帳」と同じ（2026-12-04-2） */
 .lmark{display:block;width:56px;height:56px;margin:0 auto}  /* 梅鉢の印（2026-12-04-3） */
 header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px}
-.lyear{margin-top:20px;color:var(--ink);font-size:22px;font-weight:bold}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
+.lyear{margin-top:20px;color:var(--gold);font-size:22px;font-weight:bold}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
 /* ログインナンバーを間違えたときの小窓（2026-12-04-3） */
 #lpop{position:fixed;inset:0;z-index:100;background:rgba(20,28,45,.45);display:flex;align-items:center;justify-content:center;padding:24px}
 #lpop .pbox{background:var(--paper);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:22px 20px 18px;width:100%;max-width:320px;text-align:center}
@@ -457,7 +458,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-6';
+const APP_VERSION = '2026-12-04-7';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
