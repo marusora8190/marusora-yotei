@@ -38,7 +38,7 @@ input,textarea,select{font:inherit;font-size:16px}
 .hno{margin-left:.4em}  /* 題名の横の番号。字の種類・太さ・大きさは「青木手帳」と同じ（2026-12-04-2） */
 .lmark{display:block;width:56px;height:56px;margin:0 auto}  /* 梅鉢の印（2026-12-04-3） */
 header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px}
-.lyear{margin-top:20px;color:var(--ink);font-size:18px;font-weight:bold;letter-spacing:.2em;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif}  /* 立教の年（漢数字。1月1日に変わる） */
+.lyear{margin-top:20px;color:var(--ink);font-size:22px;font-weight:bold}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
 /* ログインナンバーを間違えたときの小窓（2026-12-04-3） */
 #lpop{position:fixed;inset:0;z-index:100;background:rgba(20,28,45,.45);display:flex;align-items:center;justify-content:center;padding:24px}
 #lpop .pbox{background:var(--paper);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:22px 20px 18px;width:100%;max-width:320px;text-align:center}
@@ -455,7 +455,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-4';
+const APP_VERSION = '2026-12-04-5';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
