@@ -293,7 +293,10 @@ table.at tr.fam td:last-child{border-right:1.5px solid var(--ink)}
 /* 章を選ぶボタンの列は、下に動かしても上の帯のすぐ下に止まる（2026-12-03-9。利用者の希望） */
 .mijump{position:sticky;top:var(--hdrh,49px);z-index:6;background:var(--bg)}
 .mijump button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:3px 9px;font-size:13px;font-weight:bold}
-.mijump button.mipj{background:var(--ink);color:#fff;border-color:var(--ink);min-width:2.4em}  /* 前・次の ◀ ▶（2026-12-04-22） */
+.mijump button.mipj{background:var(--ink);color:#fff;border-color:var(--ink);min-width:2.6em;font-size:15px;padding:5px 10px}  /* 前・次の ◀ ▶（2026-12-04-22） */
+.mijump{align-items:center;gap:8px}
+/* 下りを選ぶ欄（1つのセル。2026-12-04-23） */
+.misel{min-width:10.5em;font-size:16px;font-weight:bold;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center;text-align-last:center}
 .mipaper{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;color:#2b3442;padding:14px 8px}
 .msec{border-top:1px solid #9aa3b0;padding:14px 0 10px;scroll-margin-top:calc(var(--hdrh,49px) + var(--mijh,40px) + 8px)}
 .msec:first-child{border-top:0;padding-top:2px}
@@ -530,7 +533,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-22';
+const APP_VERSION = '2026-12-04-23';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1293,6 +1296,14 @@ function miScrollTo(i){
   const el = document.getElementById('mi' + i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
   miPcTarget = { i, t: Date.now() };
 }
+// 選ぶ欄で下りを選んだとき
+function miSelChange(sel){ const i = Number(sel.value); if (isPhone()) return setMi(i); miScrollTo(i); }
+// パソコン：下に動かしたら、選ぶ欄に今見ている下りを出す
+let miSyncReq = 0;
+window.addEventListener('scroll', () => {
+  if (S.view !== 'mi' || isPhone() || miSyncReq) return;
+  miSyncReq = requestAnimationFrame(() => { miSyncReq = 0; const sel = document.getElementById('miSel'); if (sel){ const c = String(miCurrentPc()); if (sel.value !== c) sel.value = c; } });
+}, { passive:true });
 // パソコン：今どの下りを見ているか（ボタンの列のすぐ下にかかっている下り。送っている途中は送り先）
 function miCurrentPc(){
   if (miPcTarget && Date.now() - miPcTarget.t < 1000) return miPcTarget.i;
@@ -1305,8 +1316,9 @@ function miHtml(){
   const kanNum = t => t.replace('下り目','');
   if (S.mi == null) S.mi = loadMi();
   const cur = S.mi;
-  // 「はじめ」のボタンはスマホだけに出す（パソコンは今までどおり無し）
-  const jump = MIKAGURA.map((s,i) => `<button type="button" data-act="mijump" data-i="${i}" class="${i === 0 ? 'mi0' : ''}${i === cur ? ' on' : ''}">${esc(i === 0 ? 'はじめ' : (s.t === 'よろづよ' ? 'よろづよ' : kanNum(s.t)))}</button>`).join('');
+  // 下りは1つの選ぶ欄（2026-12-04-23。利用者の希望。それまでは「よろづよ」「一」〜「十二」のボタンの列）。パソコンは今見ている下りが出る
+  const pcCur = isPhone() ? cur : 0;
+  const jump = `<select class="misel" id="miSel" onchange="miSelChange(this)" aria-label="下りを選ぶ">${MIKAGURA.map((s,i) => `<option value="${i}"${i === pcCur ? ' selected' : ''}>${esc(miName(i))}</option>`).join('')}</select>`;
   const verse = (v, hasNum) => {
     const [n, ...ls] = v;
     const cols = ls.map((l, k) => {
@@ -1399,7 +1411,7 @@ function settingsHtml(){
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭・勤」は本部祭典日・本部お勤め時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
-    <li><b>み</b>：みかぐらうたです。スマホは一下りずつ出します。上の「はじめ」「よろづよ」「一」〜「十二」のボタン、ボタンの列の両はしの ◀ ▶、紙の下の ◀ ▶ で下りを変えます（最後に見た下りをこの端末に覚えます）。パソコンは全部を続けて出し、ボタンでその下りへ送ります。◀ ▶ で前・次の下りへ送れます。</li>
+    <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
