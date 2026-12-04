@@ -274,6 +274,18 @@ table.at tr.fam td:last-child{border-right:1.5px solid var(--ink)}
 .ml{white-space:nowrap}
 .ml.ind{padding-top:2em}
 .ml .mn{display:inline-block;inline-size:3.2em}
+/* スマホは一下りずつ出す（2026-12-04-12。利用者の希望。パソコンは今までどおり全部を続けて出す） */
+.mijump button.mi0, .mipn{display:none}
+@media (max-width:899px){
+  .mijump button.mi0{display:inline-block}
+  .mijump button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .mipaper .msec{display:none;border-top:0;padding-top:2px}
+  .mipaper .msec.cur{display:block}
+  .mipaper .msec:last-child{min-height:0}
+  .mipn{display:flex;justify-content:space-between;gap:8px;margin:10px 0 4px}
+  .mipn button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:bold}
+  .mipn button:disabled{visibility:hidden}
+}
 @media (min-width:900px){
   .mipaper{padding:20px 18px}
   .mv{font-size:19px;line-height:1.8}
@@ -470,7 +482,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-11';
+const APP_VERSION = '2026-12-04-12';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1208,9 +1220,21 @@ const MIKAGURA = [
   ]},
 ];
 // 縦書き。歌ごとに縦の箱を作り、右から左へ並べて、入りきらないと下の段へ回す（手帳と同じ読み順）
+// スマホで出している下り（0＝はじめの「あしきをはらうて…」、1＝よろづよ、2〜13＝一〜十二下り目）。端末に覚える（localStorage marusora-yotei-mi。2026-12-04-12）
+const isPhone = () => window.matchMedia('(max-width:899px)').matches;
+function loadMi(){ let v = 0; try { v = Number(LS && LS.getItem('marusora-yotei-mi')) || 0; } catch(e){} return Math.min(MIKAGURA.length - 1, Math.max(0, v)); }
+function setMi(i){
+  S.mi = Math.min(MIKAGURA.length - 1, Math.max(0, i));
+  try { LS && LS.setItem('marusora-yotei-mi', String(S.mi)); } catch(e){}
+  render(); window.scrollTo(0, 0);
+}
+const miName = i => i === 0 ? 'はじめ' : MIKAGURA[i].t;
 function miHtml(){
   const kanNum = t => t.replace('下り目','');
-  const jump = MIKAGURA.map((s,i) => s.t ? `<button type="button" data-act="mijump" data-i="${i}">${esc(s.t === 'よろづよ' ? 'よろづよ' : kanNum(s.t))}</button>` : '').join('');
+  if (S.mi == null) S.mi = loadMi();
+  const cur = S.mi;
+  // 「はじめ」のボタンはスマホだけに出す（パソコンは今までどおり無し）
+  const jump = MIKAGURA.map((s,i) => `<button type="button" data-act="mijump" data-i="${i}" class="${i === 0 ? 'mi0' : ''}${i === cur ? ' on' : ''}">${esc(i === 0 ? 'はじめ' : (s.t === 'よろづよ' ? 'よろづよ' : kanNum(s.t)))}</button>`).join('');
   const verse = (v, hasNum) => {
     const [n, ...ls] = v;
     const cols = ls.map((l, k) => {
@@ -1224,9 +1248,11 @@ function miHtml(){
     const hasNum = s.v.some(v => v[0]);
     const title = s.t && s.t !== 'よろづよ' ? `<div class="mtl">${esc(s.t)}</div>` : '';
     const top = i === 0 ? '<div class="mtl big">みかぐらうた</div>' : '';
-    return `<section class="msec${i === 0 ? ' first' : ''}" id="mi${i}"><div class="mflow">${top}${title}${s.v.map(v => verse(v, hasNum)).join('')}</div></section>`;
+    return `<section class="msec${i === 0 ? ' first' : ''}${i === cur ? ' cur' : ''}" id="mi${i}"><div class="mflow">${top}${title}${s.v.map(v => verse(v, hasNum)).join('')}</div></section>`;
   }).join('');
-  return `<div class="mijump">${jump}</div><div class="paper mipaper">${secs}</div>`;
+  // スマホだけ：紙の下に前と次の下りのボタン
+  const pn = `<div class="mipn"><button type="button" data-act="miprev"${cur === 0 ? ' disabled' : ''}>◀ ${cur > 0 ? esc(miName(cur - 1)) : ''}</button><button type="button" data-act="minext"${cur === MIKAGURA.length - 1 ? ' disabled' : ''}>${cur < MIKAGURA.length - 1 ? esc(miName(cur + 1)) : ''} ▶</button></div>`;
+  return `<div class="mijump">${jump}</div><div class="paper mipaper">${secs}</div>${pn}`;
 }
 
 // ===== 歳（立教・西暦・年号・年齢 対照表。手帳の「立教190年現在」の表と同じ。2026-12-03） =====
@@ -1300,6 +1326,7 @@ function settingsHtml(){
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭・勤」は本部祭典日・本部お勤め時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
+    <li><b>み</b>：みかぐらうたです。スマホは一下りずつ出します。上の「はじめ」「よろづよ」「一」〜「十二」のボタンか、下の ◀ ▶ で下りを変えます（最後に見た下りをこの端末に覚えます）。パソコンは全部を続けて出し、ボタンでその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
@@ -1437,7 +1464,9 @@ document.addEventListener('click', async ev => {
       case 'dusave': return saveDuty(a.dataset.d);
       case 'ducancel': return closeEditor();
       case 'dusync': return syncDutyFromToban(a);
-      case 'mijump': { const bar = a.closest('.mijump'); if (bar) document.documentElement.style.setProperty('--mijh', bar.offsetHeight + 'px'); const el = document.getElementById('mi' + a.dataset.i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+      case 'miprev': return setMi(S.mi - 1);
+      case 'minext': return setMi(S.mi + 1);
+      case 'mijump': if (isPhone()) return setMi(Number(a.dataset.i)); { const bar = a.closest('.mijump'); if (bar) document.documentElement.style.setProperty('--mijh', bar.offsetHeight + 'px'); const el = document.getElementById('mi' + a.dataset.i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
       case 'aprev': return setAgeBase((S.ageBase || loadAgeBase()) - 1);
       case 'anext': return setAgeBase((S.ageBase || loadAgeBase()) + 1);
       case 'dsave': return dlgSave(0);
