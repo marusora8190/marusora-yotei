@@ -293,6 +293,7 @@ table.at tr.fam td:last-child{border-right:1.5px solid var(--ink)}
 /* 章を選ぶボタンの列は、下に動かしても上の帯のすぐ下に止まる（2026-12-03-9。利用者の希望） */
 .mijump{position:sticky;top:var(--hdrh,49px);z-index:6;background:var(--bg)}
 .mijump button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:3px 9px;font-size:13px;font-weight:bold}
+.mijump button.mipj{background:var(--ink);color:#fff;border-color:var(--ink);min-width:2.4em}  /* 前・次の ◀ ▶（2026-12-04-22） */
 .mipaper{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;color:#2b3442;padding:14px 8px}
 .msec{border-top:1px solid #9aa3b0;padding:14px 0 10px;scroll-margin-top:calc(var(--hdrh,49px) + var(--mijh,40px) + 8px)}
 .msec:first-child{border-top:0;padding-top:2px}
@@ -529,7 +530,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-21';
+const APP_VERSION = '2026-12-04-22';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1284,6 +1285,22 @@ function setMi(i){
   render(); window.scrollTo(0, 0);
 }
 const miName = i => i === 0 ? 'はじめ' : MIKAGURA[i].t;
+// パソコン：その下りの頭へ送る（全部を続けて出しているので、送るだけ）
+let miPcTarget = null;
+function miScrollTo(i){
+  i = Math.min(MIKAGURA.length - 1, Math.max(0, i));
+  const bar = document.querySelector('.mijump'); if (bar) document.documentElement.style.setProperty('--mijh', bar.offsetHeight + 'px');
+  const el = document.getElementById('mi' + i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  miPcTarget = { i, t: Date.now() };
+}
+// パソコン：今どの下りを見ているか（ボタンの列のすぐ下にかかっている下り。送っている途中は送り先）
+function miCurrentPc(){
+  if (miPcTarget && Date.now() - miPcTarget.t < 1000) return miPcTarget.i;
+  const bar = document.querySelector('.mijump'), lim = bar ? bar.getBoundingClientRect().bottom + 24 : 120;
+  let cur = 0;
+  for (let i = 0; i < MIKAGURA.length; i++){ const el = document.getElementById('mi' + i); if (el && el.getBoundingClientRect().top <= lim) cur = i; }
+  return cur;
+}
 function miHtml(){
   const kanNum = t => t.replace('下り目','');
   if (S.mi == null) S.mi = loadMi();
@@ -1307,7 +1324,8 @@ function miHtml(){
   }).join('');
   // スマホだけ：紙の下に前と次の下りのボタン
   const pn = `<div class="mipn"><button type="button" data-act="miprev"${cur === 0 ? ' disabled' : ''}>◀ ${cur > 0 ? esc(miName(cur - 1)) : ''}</button><button type="button" data-act="minext"${cur === MIKAGURA.length - 1 ? ' disabled' : ''}>${cur < MIKAGURA.length - 1 ? esc(miName(cur + 1)) : ''} ▶</button></div>`;
-  return `<div class="mijump">${jump}</div><div class="paper mipaper">${secs}</div>${pn}`;
+  // ボタンの列の両はしに ◀ ▶（前・次の下り。2026-12-04-22。利用者の希望）
+  return `<div class="mijump"><button type="button" class="mipj" data-act="mipj" data-d="-1" aria-label="前の下り">◀</button>${jump}<button type="button" class="mipj" data-act="mipj" data-d="1" aria-label="次の下り">▶</button></div><div class="paper mipaper">${secs}</div>${pn}`;
 }
 
 // ===== 歳（立教・西暦・年号・年齢 対照表。手帳の「立教190年現在」の表と同じ。2026-12-03） =====
@@ -1381,7 +1399,7 @@ function settingsHtml(){
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭・勤」は本部祭典日・本部お勤め時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
-    <li><b>み</b>：みかぐらうたです。スマホは一下りずつ出します。上の「はじめ」「よろづよ」「一」〜「十二」のボタンか、下の ◀ ▶ で下りを変えます（最後に見た下りをこの端末に覚えます）。パソコンは全部を続けて出し、ボタンでその下りへ送ります。</li>
+    <li><b>み</b>：みかぐらうたです。スマホは一下りずつ出します。上の「はじめ」「よろづよ」「一」〜「十二」のボタン、ボタンの列の両はしの ◀ ▶、紙の下の ◀ ▶ で下りを変えます（最後に見た下りをこの端末に覚えます）。パソコンは全部を続けて出し、ボタンでその下りへ送ります。◀ ▶ で前・次の下りへ送れます。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
@@ -1522,7 +1540,8 @@ document.addEventListener('click', async ev => {
       case 'dusync': return syncDutyFromToban(a);
       case 'miprev': return setMi(S.mi - 1);
       case 'minext': return setMi(S.mi + 1);
-      case 'mijump': if (isPhone()) return setMi(Number(a.dataset.i)); { const bar = a.closest('.mijump'); if (bar) document.documentElement.style.setProperty('--mijh', bar.offsetHeight + 'px'); const el = document.getElementById('mi' + a.dataset.i); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+      case 'mijump': if (isPhone()) return setMi(Number(a.dataset.i)); return miScrollTo(Number(a.dataset.i));
+      case 'mipj': { const d = Number(a.dataset.d); if (isPhone()) return setMi(S.mi + d); return miScrollTo(miCurrentPc() + d); }  // ボタンの列の ◀ ▶ で前・次の下りへ（2026-12-04-22）
       case 'aprev': return setAgeBase((S.ageBase || loadAgeBase()) - 1);
       case 'anext': return setAgeBase((S.ageBase || loadAgeBase()) + 1);
       case 'dsave': return dlgSave(0);
