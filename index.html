@@ -484,7 +484,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
     <!-- 表紙 -->
     <div class="lbox">
       <span class="umebachi lmark" id="lmark" role="button" tabindex="0" aria-label="表紙をめくる"></span>
-      <h1>青木手帳<span class="hno"></span></h1>
+      <!-- 「青木手帳 No.○○○○○」は表紙には出さず、めくった次のページにだけ出す（2026-12-04-15。利用者の希望） -->
       <div class="lyear" id="lyear"></div>
     </div>
   </div>
@@ -520,7 +520,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-14';
+const APP_VERSION = '2026-12-04-15';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
