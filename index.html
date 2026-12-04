@@ -30,13 +30,21 @@ input,textarea,select{font:inherit;font-size:16px}
 /* ---------- ログイン ---------- */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .lbox{background:var(--paper);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:28px 24px;width:100%;max-width:360px;text-align:center}
-.lbox h1{font-size:22px;color:var(--ink);margin:6px 0 4px}
+.lbox h1{font-size:22px;color:var(--ink);margin:8px 0 18px}
 .lbox p{color:var(--sub);font-size:14px;margin:0 0 18px}
 .lbox input{width:100%;font-size:28px;letter-spacing:10px;text-align:center;padding:10px;border:2px solid var(--line);border-radius:10px}
 .lbox input:focus{outline:none;border-color:var(--ink)}
 .lbox button{margin-top:16px;width:100%;padding:12px;font-size:18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:bold}
 .hno{margin-left:.4em}  /* 題名の横の番号。字の種類・太さ・大きさは「青木手帳」と同じ（2026-12-04-2） */
-.lerr{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+.lmark{display:block;width:56px;height:56px;margin:0 auto}  /* 梅鉢の印（2026-12-04-3） */
+header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px}
+.lyear{margin-top:20px;color:var(--ink);font-size:18px;font-weight:bold;letter-spacing:.2em;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif}  /* 立教の年（漢数字。1月1日に変わる） */
+/* ログインナンバーを間違えたときの小窓（2026-12-04-3） */
+#lpop{position:fixed;inset:0;z-index:100;background:rgba(20,28,45,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+#lpop .pbox{background:var(--paper);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:22px 20px 18px;width:100%;max-width:320px;text-align:center}
+#lpop .pt{color:var(--red);font-weight:bold;font-size:17px;margin-bottom:8px}
+#lpop .pm{color:var(--text);font-size:15px;line-height:1.6}
+#lpop button{margin-top:16px;width:100%;padding:11px;font-size:17px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:bold}
 
 /* ---------- 上の帯・メニュー ---------- */
 header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;
@@ -407,21 +415,24 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <!-- ログイン画面 -->
 <div id="login" class="hidden">
   <div class="lbox">
-    <div style="font-size:40px">📔</div>
+    <span class="umebachi lmark"></span>
     <h1>青木手帳<span class="hno"></span></h1>
-    <p>ログインナンバー（6けた）を入れてください</p>
     <form id="lform" autocomplete="off">
       <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-label="ログインナンバー">
       <button type="submit" id="lbtn">ログイン</button>
     </form>
-    <div class="lerr" id="lerr"></div>
+    <div class="lyear" id="lyear"></div>
   </div>
+</div>
+<!-- ログインナンバーを間違えたときの小窓 -->
+<div id="lpop" class="hidden" role="alertdialog" aria-modal="true">
+  <div class="pbox"><div class="pt" id="lpopT"></div><div class="pm">ログインナンバー（6けた）を<br>入れてください</div><button type="button" id="lpopOk">OK</button></div>
 </div>
 
 <!-- アプリ本体 -->
 <div id="app" class="hidden">
   <header class="top">
-    <span class="ttl">📔 青木手帳<span class="hno"></span></span>
+    <span class="ttl"><span class="umebachi hmark"></span>青木手帳<span class="hno"></span></span>
     <span class="sp"></span>
     <nav class="tabs" id="tabs">
       <button data-v="month">月</button>
@@ -444,7 +455,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-2';
+const APP_VERSION = '2026-12-04-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -472,6 +483,20 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 function mondayOf(s){ const d = parse(s); const w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return fmt(d); }
 // 立教の年（立教元年＝1838年。手帳と同じく、西暦と同じ1月1日に年が変わる。2025年＝立教188年、2026年＝立教189年）
 function rikkyoLabel(y){ return `立教${y-1837}年`; }
+// 漢数字（1〜9999。「一百」「一十」とは書かない）と、ログイン画面の「立教百八十九年」（今日の年から出すので1月1日に自動で変わる。2026-12-04-3）
+function kanjiNum(n){ const D = '〇一二三四五六七八九'; let r = ''; [[1000,'千'],[100,'百'],[10,'十']].forEach(([u,c]) => { const d = Math.floor(n / u) % 10; if (d) r += (d > 1 ? D[d] : '') + c; }); if (n % 10) r += D[n % 10]; return r || D[0]; }
+function setLoginYear(){ const el = document.getElementById('lyear'); if (el) el.textContent = '立教' + kanjiNum(new Date().getFullYear() - 1837) + '年'; }
+// 梅鉢の印（手帳の表紙と同じ形。紺の丸に金の線。SVG）
+const UMEBACHI_SVG = (() => {
+  const G = '#d4b04c', N = '#25365a'; let p = '', st = '';
+  for (let i = 0; i < 5; i++){
+    const a = (-90 + 72*i) * Math.PI/180, b = (-90 + 72*i + 36) * Math.PI/180;
+    p += `<circle cx="${(50 + 22.5*Math.cos(a)).toFixed(2)}" cy="${(50 + 22.5*Math.sin(a)).toFixed(2)}" r="12.6"/>`;
+    st += `<line x1="${(50 + 5*Math.cos(b)).toFixed(2)}" y1="${(50 + 5*Math.sin(b)).toFixed(2)}" x2="${(50 + 9.5*Math.cos(b)).toFixed(2)}" y2="${(50 + 9.5*Math.sin(b)).toFixed(2)}"/><circle cx="${(50 + 11*Math.cos(b)).toFixed(2)}" cy="${(50 + 11*Math.sin(b)).toFixed(2)}" r="1.9" fill="${G}" stroke="none"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-label="梅鉢" role="img"><circle cx="50" cy="50" r="48.5" fill="${N}"/><g fill="none" stroke="${G}"><circle cx="50" cy="50" r="44" stroke-width="3"/><g stroke-width="3">${p}</g><circle cx="50" cy="50" r="4.2" stroke-width="2"/><g stroke-width="1.6">${st}</g></g></svg>`;
+})();
+document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG);
 
 // ===== 状態 =====
 const S = {
@@ -1459,6 +1484,7 @@ document.addEventListener('touchend', async ev => {
 }, { passive: true });
 // アプリに戻ったときに読み直す（書いている途中は読み直さない）
 document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden) setLoginYear();  // ログイン画面を開いたまま年が変わっても直す
   if (document.visibilityState === 'hidden'){ flushAll(); return; }
   if (!loggedIn || dlgDay || timers.size || (document.activeElement && document.activeElement.matches('textarea,input,[contenteditable]'))) return;
   try { S.loadedYears.clear(); S.memos.clear(); S.dutyYears.clear(); S.dutyNames = null; await loadMasters(); await render(); } catch(e){ handleErr(e, '読み込み'); }
@@ -1477,8 +1503,20 @@ async function showLogin(){
   document.getElementById('app').classList.add('hidden');
   document.getElementById('login').classList.remove('hidden');
   document.getElementById('lnum').value = '';
+  setLoginYear();
   setTimeout(() => document.getElementById('lnum').focus(), 50);
 }
+// ログインナンバーを間違えたときは小窓で知らせる（2026-12-04-3。それまでは「ログインナンバー（6けた）を入れてください」をいつも出していた）
+function showLoginPop(title){
+  document.getElementById('lpopT').textContent = title;
+  document.getElementById('lpop').classList.remove('hidden');
+  setTimeout(() => document.getElementById('lpopOk').focus(), 30);
+}
+function closeLoginPop(){
+  document.getElementById('lpop').classList.add('hidden');
+  const i = document.getElementById('lnum'); i.value = ''; setTimeout(() => i.focus(), 30);
+}
+document.getElementById('lpopOk').addEventListener('click', closeLoginPop);
 // 上の帯の高さを測って、表の見出しを止める位置にする
 function setHdrH(){ const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hdrh', h.offsetHeight + 'px'); }
 window.addEventListener('resize', setHdrH);
@@ -1496,12 +1534,12 @@ async function showApp(){
 }
 document.getElementById('lform').addEventListener('submit', async ev => {
   ev.preventDefault();
-  const n = document.getElementById('lnum').value.trim(), er = document.getElementById('lerr');
-  if (!/^\d{6}$/.test(n)){ er.textContent = '数字6けたを入れてください'; return; }
-  er.textContent = ''; document.getElementById('lbtn').disabled = true;
+  const n = document.getElementById('lnum').value.trim();
+  if (!/^\d{6}$/.test(n)){ showLoginPop('数字6けたではありません'); return; }
+  document.getElementById('lbtn').disabled = true;
   const { error } = await sb.auth.signInWithPassword({ email: LOGIN_EMAIL, password: n });
   document.getElementById('lbtn').disabled = false;
-  if (error){ er.textContent = /invalid/i.test(error.message) ? 'ログインナンバーが違います' : 'ログインできませんでした（' + error.message + '）'; return; }
+  if (error){ showLoginPop(/invalid/i.test(error.message) ? 'ログインナンバーが違います' : 'ログインできませんでした（' + error.message + '）'); return; }
   showApp();
 });
 document.getElementById('lnum').addEventListener('input', ev => { if (/^\d{6}$/.test(ev.target.value)) document.getElementById('lform').requestSubmit(); });
