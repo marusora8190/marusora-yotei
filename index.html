@@ -79,7 +79,8 @@ input,textarea,select{font:inherit;font-size:16px}
 /* 画面の「✔」ボタンは無し（2026-12-04-18。利用者の希望）。キーボードの「✔」（決定・完了）でログインする */
 #login{overflow:hidden}
 /* 背の左上に刺さった金色の頭の鉛筆（手帳の写真と同じ。2026-12-04-16。利用者の希望）。表紙をめくっても背と一緒に残る */
-.lpencil{position:absolute;left:-1px;top:-15px;width:22px;height:24px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.lpencil{position:absolute;left:0;top:-15px;width:46px;height:16px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+/* 鉛筆の頭は手帳の写真に近い形：平たい丸い頭＋短い軸、軸の穴に緑のひもが通る（2026-12-04-19。利用者の希望） */
 .lpencil svg{display:block;width:100%;height:100%}
 header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px}
 .lyear{margin:0 0 14%;color:var(--gold);font-size:24px;font-weight:bold;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .12s;user-select:none;-webkit-user-select:none}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
@@ -480,7 +481,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <!-- ログイン画面 -->
 <div id="login" class="hidden">
   <div class="lbook" id="lbook">
-    <span class="lpencil"><svg viewBox="0 0 22 24" aria-hidden="true"><defs><linearGradient id="pgH" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8a6a1c"/><stop offset=".35" stop-color="#f7e08a"/><stop offset=".55" stop-color="#e0b84a"/><stop offset="1" stop-color="#7a5a14"/></linearGradient><radialGradient id="pgD" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#e9c75c"/><stop offset=".8" stop-color="#a07a22"/><stop offset="1" stop-color="#6e5212"/></radialGradient></defs><rect x="4" y="17" width="14" height="7" fill="#1a1a1b"/><rect x="3.5" y="10" width="15" height="8" rx="1" fill="url(#pgH)"/><path d="M3.5 12.4h15M3.5 14.6h15" stroke="#7a5a14" stroke-width=".7" opacity=".7"/><path d="M4.5 10.5 C4.5 4.5 7.5 1.2 11 1.2 S17.5 4.5 17.5 10.5 Z" fill="url(#pgD)"/></svg></span>
+    <span class="lpencil"><svg viewBox="0 0 46 16" aria-hidden="true"><defs><linearGradient id="pgS" x1="0" x2="1"><stop offset="0" stop-color="#6e4f0a"/><stop offset=".25" stop-color="#e8bf3a"/><stop offset=".4" stop-color="#fff4b8"/><stop offset=".55" stop-color="#f2cf4e"/><stop offset=".85" stop-color="#b88a16"/><stop offset="1" stop-color="#6e4f0a"/></linearGradient><linearGradient id="pgC" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff7c4"/><stop offset=".45" stop-color="#f0c63c"/><stop offset="1" stop-color="#9a700e"/></linearGradient><linearGradient id="pgC2" x1="0" x2="1"><stop offset="0" stop-color="#8a640c" stop-opacity=".9"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#7a5808" stop-opacity=".9"/></linearGradient></defs><path d="M14 11.2 C19 11.6 24 14.6 46 15.4" fill="none" stroke="#1d5a45" stroke-width="1.7" stroke-linecap="round"/><rect x="5" y="6" width="10" height="10" fill="url(#pgS)"/><ellipse cx="8" cy="11" rx="1.7" ry="1.9" fill="#2a1d05"/><path d="M6.6 11.2 L9.2 11" stroke="#1d5a45" stroke-width="1.5" stroke-linecap="round"/><path d="M0.6 6.6 C0.6 2.6 4.6 0.6 10 0.6 S19.4 2.6 19.4 6.6 C19.4 7.6 15 8.2 10 8.2 S0.6 7.6 0.6 6.6 Z" fill="url(#pgC)"/><path d="M0.6 6.6 C0.6 2.6 4.6 0.6 10 0.6 S19.4 2.6 19.4 6.6 C19.4 7.6 15 8.2 10 8.2 S0.6 7.6 0.6 6.6 Z" fill="url(#pgC2)"/><ellipse cx="7" cy="3" rx="3.2" ry="1.1" fill="#fffbe0" opacity=".85"/></svg></span>
     <!-- 次のページ（表紙をめくると出る） -->
     <div class="lpage">
       <h1 id="ltitle" role="button" tabindex="0" aria-label="開く">青木手帳<span class="hno"></span></h1>
@@ -528,7 +529,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-18';
+const APP_VERSION = '2026-12-04-19';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
