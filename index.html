@@ -77,6 +77,9 @@ input,textarea,select{font:inherit;font-size:16px}
 .lpage input{display:block;width:100%;box-sizing:border-box;font-size:24px;letter-spacing:6px;text-indent:6px;text-align:center;padding:6px 0;border:0;border-bottom:2px solid #c9bfa6;border-radius:0;background:transparent;color:#2b2b2b;caret-color:#2b2b2b}
 .lpage input:focus{outline:none;border-bottom-color:#2b2b2b}
 #login{overflow:hidden}
+/* 背の左上に刺さった金色の頭の鉛筆（手帳の写真と同じ。2026-12-04-16。利用者の希望）。表紙をめくっても背と一緒に残る */
+.lpencil{position:absolute;left:-1px;top:-15px;width:22px;height:24px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.lpencil svg{display:block;width:100%;height:100%}
 header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px}
 .lyear{margin:0 0 14%;color:var(--gold);font-size:24px;font-weight:bold;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .12s;user-select:none;-webkit-user-select:none}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
 /* ログインナンバーを間違えたときの小窓（2026-12-04-3） */
@@ -473,6 +476,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <!-- ログイン画面 -->
 <div id="login" class="hidden">
   <div class="lbook" id="lbook">
+    <span class="lpencil"><svg viewBox="0 0 22 24" aria-hidden="true"><defs><linearGradient id="pgH" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8a6a1c"/><stop offset=".35" stop-color="#f7e08a"/><stop offset=".55" stop-color="#e0b84a"/><stop offset="1" stop-color="#7a5a14"/></linearGradient><radialGradient id="pgD" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#e9c75c"/><stop offset=".8" stop-color="#a07a22"/><stop offset="1" stop-color="#6e5212"/></radialGradient></defs><rect x="4" y="17" width="14" height="7" fill="#1a1a1b"/><rect x="3.5" y="10" width="15" height="8" rx="1" fill="url(#pgH)"/><path d="M3.5 12.4h15M3.5 14.6h15" stroke="#7a5a14" stroke-width=".7" opacity=".7"/><path d="M4.5 10.5 C4.5 4.5 7.5 1.2 11 1.2 S17.5 4.5 17.5 10.5 Z" fill="url(#pgD)"/></svg></span>
     <!-- 次のページ（表紙をめくると出る） -->
     <div class="lpage">
       <h1 id="ltitle" role="button" tabindex="0" aria-label="開く">青木手帳<span class="hno"></span></h1>
@@ -520,7 +524,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-15';
+const APP_VERSION = '2026-12-04-16';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
