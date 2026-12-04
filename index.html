@@ -285,6 +285,12 @@ table.at tr.fam td:last-child{border-right:1.5px solid var(--ink)}
   .mipn{display:flex;justify-content:space-between;gap:8px;margin:10px 0 4px}
   .mipn button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:bold}
   .mipn button:disabled{visibility:hidden}
+  /* iPhone（Safari）で、縦書きの箱が下の段へ折り返すときに下の方の字が切れるのを直す（2026-12-04-13）。
+     スマホは flex をやめ、縦書きの箱を右から左へ並ぶ inline-block にする（段の高さはいちばん長い箱に合わせて決まる） */
+  .mflow{display:block;direction:rtl;text-align:right;line-height:0;padding-bottom:4px}
+  .mflow > *{display:inline-block;vertical-align:top;direction:ltr;text-align:left;margin-bottom:16px}
+  .mflow .mv{line-height:1.75}
+  .mflow .mtl{line-height:normal}
 }
 @media (min-width:900px){
   .mipaper{padding:20px 18px}
@@ -482,7 +488,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-12';
+const APP_VERSION = '2026-12-04-13';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
