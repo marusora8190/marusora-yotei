@@ -29,30 +29,31 @@ input,textarea,select{font:inherit;font-size:16px}
 
 /* ---------- ログイン ---------- */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-/* ログインの箱は手帳の表紙の形（2026-12-04-8。利用者の希望）。紺の地に金の字（2026-12-04-7〜）。
+/* ログインの箱は手帳の表紙の形（2026-12-04-8。利用者の希望）。黒の地に金の字（2026-12-04-9〜。2026-12-04-7〜8 は紺）。
+   スマホでは画面の幅いっぱい近くまで大きく（幅は最大340px。2026-12-04-9）。
    縦長（横:縦＝2:3）、左に背、右の角は丸く、下にしおりのひも。梅鉢は上、立教の年は下（表紙と同じ並び） */
-.lbox{--gold:#d4b04c;position:relative;box-sizing:border-box;width:min(290px, calc(100vw - 64px));aspect-ratio:2/3;
+.lbox{--gold:#d4b04c;position:relative;box-sizing:border-box;width:min(340px, calc(100vw - 40px));aspect-ratio:2/3;
   display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--gold);padding:0 14px 0 34px;
-  background:radial-gradient(ellipse at 35% 18%, rgba(255,255,255,.07), transparent 55%),linear-gradient(160deg,#2b3d66 0%,#25365a 45%,#1d2b4a 100%);
+  background:radial-gradient(ellipse at 35% 18%, rgba(255,255,255,.07), transparent 55%),linear-gradient(160deg,#2c2c2e 0%,#1c1c1e 45%,#111112 100%);
   border-radius:3px 16px 16px 3px;box-shadow:0 14px 28px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2),inset -1px 0 0 rgba(255,255,255,.06)}
 /* 背（左の帯と、表紙との境のみぞ） */
 .lbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;border-radius:3px 0 0 3px;
-  background:linear-gradient(90deg,#16213a 0%,#22335a 55%,#1a2744 100%);box-shadow:1px 0 0 rgba(0,0,0,.45),2px 0 0 rgba(255,255,255,.06)}
+  background:linear-gradient(90deg,#0b0b0c 0%,#1d1d1f 55%,#121213 100%);box-shadow:1px 0 0 rgba(0,0,0,.45),2px 0 0 rgba(255,255,255,.06)}
 /* しおりのひも（緑2本。表紙の写真と同じ） */
 .lbox::after{content:"";position:absolute;left:30px;top:100%;width:11px;height:26px;border-radius:0 0 2px 2px;
   background:linear-gradient(90deg,#1d5a45 0 4px,transparent 4px 7px,#2a6c55 7px 11px)}
-.lbox h1{font-size:22px;color:var(--gold);margin:16px 0 0;white-space:nowrap}
+.lbox h1{font-size:24px;color:var(--gold);margin:16px 0 0;white-space:nowrap}
 .lbox p{color:var(--sub);font-size:14px;margin:0 0 18px}
 /* ログインのボタンは字に合わせたいちばん狭い幅にして、番号の枠もその幅にそろえる（2026-12-04-6。利用者の希望） */
 #lform{display:inline-grid;justify-items:stretch}
-.lbox input{width:0;min-width:100%;box-sizing:border-box;font-size:22px;letter-spacing:4px;text-indent:4px;text-align:center;padding:10px 6px;border:2px solid rgba(212,176,76,.6);border-radius:10px;background:var(--ink);color:var(--gold);caret-color:var(--gold)}
+.lbox input{width:0;min-width:100%;box-sizing:border-box;font-size:22px;letter-spacing:4px;text-indent:4px;text-align:center;padding:10px 6px;border:2px solid rgba(212,176,76,.6);border-radius:10px;background:transparent;color:var(--gold);caret-color:var(--gold)}
 .lbox input:focus{outline:none;border-color:var(--gold)}
-.lbox button{margin-top:16px;width:auto;padding:12px 26px;font-size:18px;border:2px solid var(--gold);border-radius:10px;background:var(--ink);color:var(--gold);font-weight:bold;white-space:nowrap}
+.lbox button{margin-top:16px;width:auto;padding:12px 26px;font-size:18px;border:2px solid var(--gold);border-radius:10px;background:transparent;color:var(--gold);font-weight:bold;white-space:nowrap}
 .hno{margin-left:.4em}  /* 題名の横の番号。字の種類・太さ・大きさは「青木手帳」と同じ（2026-12-04-2） */
-.lmark{display:block;width:72px;height:72px;margin:20% auto 0;flex:none}  /* 梅鉢の印（2026-12-04-3。表紙のように上の方に。2026-12-04-8） */
+.lmark{display:block;width:86px;height:86px;margin:20% auto 0;flex:none}  /* 梅鉢の印（2026-12-04-3。表紙のように上の方に。2026-12-04-8） */
 #lform{margin:auto 0}  /* 番号とボタンは、題名と立教の年の間の真ん中 */
 header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px}
-.lyear{margin:0 0 14%;color:var(--gold);font-size:22px;font-weight:bold}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
+.lyear{margin:0 0 14%;color:var(--gold);font-size:24px;font-weight:bold}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
 /* ログインナンバーを間違えたときの小窓（2026-12-04-3） */
 #lpop{position:fixed;inset:0;z-index:100;background:rgba(20,28,45,.45);display:flex;align-items:center;justify-content:center;padding:24px}
 #lpop .pbox{background:var(--paper);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:22px 20px 18px;width:100%;max-width:320px;text-align:center}
@@ -469,7 +470,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-8';
+const APP_VERSION = '2026-12-04-9';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -500,15 +501,15 @@ function rikkyoLabel(y){ return `立教${y-1837}年`; }
 // 漢数字（1〜9999。「一百」「一十」とは書かない）と、ログイン画面の「立教百八十九年」（今日の年から出すので1月1日に自動で変わる。2026-12-04-3）
 function kanjiNum(n){ const D = '〇一二三四五六七八九'; let r = ''; [[1000,'千'],[100,'百'],[10,'十']].forEach(([u,c]) => { const d = Math.floor(n / u) % 10; if (d) r += (d > 1 ? D[d] : '') + c; }); if (n % 10) r += D[n % 10]; return r || D[0]; }
 function setLoginYear(){ const el = document.getElementById('lyear'); if (el) el.textContent = '立教' + kanjiNum(new Date().getFullYear() - 1837) + '年'; }
-// 梅鉢の印（手帳の表紙と同じ形。外まわりの太い輪・梅の花びら・真ん中のしべは金、すき間は紺。SVG。2026-12-04-4）
+// 梅鉢の印（手帳の表紙と同じ形。外まわりの太い輪・梅の花びら・真ん中のしべは金、すき間は塗らずに下の地の色〔ログインは黒・上の帯は紺〕。SVG。2026-12-04-4・9）
 const UMEBACHI_SVG = (() => {
-  const G = '#d4b04c', N = '#25365a'; let p = '', st = '';
+  const G = '#d4b04c'; let p = '', st = '';
   for (let i = 0; i < 5; i++){
     const a = (-90 + 72*i) * Math.PI/180, b = (-90 + 72*i + 36) * Math.PI/180;
     p += `<circle cx="${(50 + 24*Math.cos(a)).toFixed(2)}" cy="${(50 + 24*Math.sin(a)).toFixed(2)}" r="13.4"/>`;
     st += `<line x1="${(50 + 4.5*Math.cos(b)).toFixed(2)}" y1="${(50 + 4.5*Math.sin(b)).toFixed(2)}" x2="${(50 + 8*Math.cos(b)).toFixed(2)}" y2="${(50 + 8*Math.sin(b)).toFixed(2)}"/><circle cx="${(50 + 9.3*Math.cos(b)).toFixed(2)}" cy="${(50 + 9.3*Math.sin(b)).toFixed(2)}" r="2.5" fill="${G}" stroke="none"/>`;
   }
-  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-label="梅鉢" role="img"><circle cx="50" cy="50" r="49" fill="${G}"/><circle cx="50" cy="50" r="41.5" fill="${N}"/><g fill="${G}">${p}</g><g stroke="${G}" stroke-width="1.6" fill="none"><circle cx="50" cy="50" r="4.3" stroke-width="1.8"/>${st}</g></svg>`;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-label="梅鉢" role="img"><circle cx="50" cy="50" r="45.25" fill="none" stroke="${G}" stroke-width="7.5"/><g fill="${G}">${p}</g><g stroke="${G}" stroke-width="1.6" fill="none"><circle cx="50" cy="50" r="4.3" stroke-width="1.8"/>${st}</g></svg>`;
 })();
 document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG);
 
