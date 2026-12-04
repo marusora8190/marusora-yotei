@@ -455,7 +455,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-3';
+const APP_VERSION = '2026-12-04-4';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -486,15 +486,15 @@ function rikkyoLabel(y){ return `立教${y-1837}年`; }
 // 漢数字（1〜9999。「一百」「一十」とは書かない）と、ログイン画面の「立教百八十九年」（今日の年から出すので1月1日に自動で変わる。2026-12-04-3）
 function kanjiNum(n){ const D = '〇一二三四五六七八九'; let r = ''; [[1000,'千'],[100,'百'],[10,'十']].forEach(([u,c]) => { const d = Math.floor(n / u) % 10; if (d) r += (d > 1 ? D[d] : '') + c; }); if (n % 10) r += D[n % 10]; return r || D[0]; }
 function setLoginYear(){ const el = document.getElementById('lyear'); if (el) el.textContent = '立教' + kanjiNum(new Date().getFullYear() - 1837) + '年'; }
-// 梅鉢の印（手帳の表紙と同じ形。紺の丸に金の線。SVG）
+// 梅鉢の印（手帳の表紙と同じ形。外まわりの太い輪・梅の花びら・真ん中のしべは金、すき間は紺。SVG。2026-12-04-4）
 const UMEBACHI_SVG = (() => {
   const G = '#d4b04c', N = '#25365a'; let p = '', st = '';
   for (let i = 0; i < 5; i++){
     const a = (-90 + 72*i) * Math.PI/180, b = (-90 + 72*i + 36) * Math.PI/180;
-    p += `<circle cx="${(50 + 22.5*Math.cos(a)).toFixed(2)}" cy="${(50 + 22.5*Math.sin(a)).toFixed(2)}" r="12.6"/>`;
-    st += `<line x1="${(50 + 5*Math.cos(b)).toFixed(2)}" y1="${(50 + 5*Math.sin(b)).toFixed(2)}" x2="${(50 + 9.5*Math.cos(b)).toFixed(2)}" y2="${(50 + 9.5*Math.sin(b)).toFixed(2)}"/><circle cx="${(50 + 11*Math.cos(b)).toFixed(2)}" cy="${(50 + 11*Math.sin(b)).toFixed(2)}" r="1.9" fill="${G}" stroke="none"/>`;
+    p += `<circle cx="${(50 + 24*Math.cos(a)).toFixed(2)}" cy="${(50 + 24*Math.sin(a)).toFixed(2)}" r="13.4"/>`;
+    st += `<line x1="${(50 + 4.5*Math.cos(b)).toFixed(2)}" y1="${(50 + 4.5*Math.sin(b)).toFixed(2)}" x2="${(50 + 8*Math.cos(b)).toFixed(2)}" y2="${(50 + 8*Math.sin(b)).toFixed(2)}"/><circle cx="${(50 + 9.3*Math.cos(b)).toFixed(2)}" cy="${(50 + 9.3*Math.sin(b)).toFixed(2)}" r="2.5" fill="${G}" stroke="none"/>`;
   }
-  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-label="梅鉢" role="img"><circle cx="50" cy="50" r="48.5" fill="${N}"/><g fill="none" stroke="${G}"><circle cx="50" cy="50" r="44" stroke-width="3"/><g stroke-width="3">${p}</g><circle cx="50" cy="50" r="4.2" stroke-width="2"/><g stroke-width="1.6">${st}</g></g></svg>`;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-label="梅鉢" role="img"><circle cx="50" cy="50" r="49" fill="${G}"/><circle cx="50" cy="50" r="41.5" fill="${N}"/><g fill="${G}">${p}</g><g stroke="${G}" stroke-width="1.6" fill="none"><circle cx="50" cy="50" r="4.3" stroke-width="1.8"/>${st}</g></svg>`;
 })();
 document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG);
 
