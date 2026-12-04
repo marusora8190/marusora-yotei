@@ -76,14 +76,7 @@ input,textarea,select{font:inherit;font-size:16px}
 .lpage #lform .lnl{font-size:13px;color:#6b6b6b;margin-bottom:4px}
 .lpage input{display:block;width:100%;box-sizing:border-box;font-size:24px;letter-spacing:6px;text-indent:6px;text-align:center;padding:6px 0;border:0;border-bottom:2px solid #c9bfa6;border-radius:0;background:transparent;color:#2b2b2b;caret-color:#2b2b2b}
 .lpage input:focus{outline:none;border-bottom-color:#2b2b2b}
-/* 6けた入れたら右の「✔」でもログイン（2026-12-04-17。利用者の希望）。欄が真ん中に来るよう、左に同じ幅の空き */
-.lpage .lnrow{display:flex;align-items:flex-end;gap:8px}
-.lpage .lnrow::before{content:"";width:40px;flex:none}
-.lpage .lnrow input{flex:1;min-width:0}
-.lpage .lok{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#2b2b2b;color:#fbf7ec;font-size:20px;font-weight:bold;line-height:40px;padding:0;cursor:pointer;
-  opacity:.25;transition:opacity .15s,transform .12s;-webkit-tap-highlight-color:transparent}
-.lpage .lok.ready{opacity:1}
-.lpage .lok:active{transform:scale(.92)}
+/* 画面の「✔」ボタンは無し（2026-12-04-18。利用者の希望）。キーボードの「✔」（決定・完了）でログインする */
 #login{overflow:hidden}
 /* 背の左上に刺さった金色の頭の鉛筆（手帳の写真と同じ。2026-12-04-16。利用者の希望）。表紙をめくっても背と一緒に残る */
 .lpencil{position:absolute;left:-1px;top:-15px;width:22px;height:24px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
@@ -120,6 +113,9 @@ nav.tabs button.on{color:#fff;font-weight:bold}
   nav.tabs button.on{background:rgba(255,255,255,.16)}
 }
 main{max-width:1180px;margin:0 auto;padding:10px}
+/* スマホは下のメニューの帯の高さの分だけ下に空きを取る。上の main{padding:10px} に上書きされて空きが10pxしかなく、
+   長い画面（「み」のよろづよ・三〜十二下り目など）の下の方が帯の裏に隠れて見えなかったのを直す（2026-12-04-18） */
+@media (max-width:899px){ main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px)} }
 /* パソコンの「年」「暦」「当番」は画面いっぱいまで横に広げる（2026-12-02） */
 @media (min-width:900px){ body[data-view=year] main, body[data-view=duty] main, body[data-view=cal] main, body[data-view=month] main, body[data-view=week] main{max-width:none;padding:10px 20px} }
 
@@ -490,10 +486,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
       <h1 id="ltitle" role="button" tabindex="0" aria-label="開く">青木手帳<span class="hno"></span></h1>
       <form id="lform" autocomplete="off">
         <div class="lnl">ログインナンバー（6けた）</div>
-        <div class="lnrow">
-          <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" enterkeyhint="go" aria-label="ログインナンバー">
-          <button type="submit" class="lok" id="lok" aria-label="ログイン">✔</button>
-        </div>
+        <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" enterkeyhint="done" aria-label="ログインナンバー">
       </form>
     </div>
     <!-- 表紙 -->
@@ -535,7 +528,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-17';
+const APP_VERSION = '2026-12-04-18';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1392,7 +1385,7 @@ function settingsHtml(){
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。</li>
-    <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、右の「✔」（または題名）を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。上の帯の「ログアウト」を押すと忘れて、ログインナンバーの画面に戻ります。</li>
+    <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、キーボードの「✔」（決定）か題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。上の帯の「ログアウト」を押すと忘れて、ログインナンバーの画面に戻ります。</li>
     <li>「青木手帳」の横の番号（No.○○○○○）は、下の「🔢 題名の横の番号」で書き換えられます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
@@ -1603,7 +1596,7 @@ async function showLogin(hasSession){
   document.getElementById('login').classList.remove('hidden');
   const bk = document.getElementById('lbook');
   bk.classList.remove('open'); bk.classList.toggle('needpw', !hasSession);
-  document.getElementById('lnum').value = ''; setLok();
+  document.getElementById('lnum').value = '';
   setLoginYear();
 }
 // ログインナンバーを間違えたときは小窓で知らせる（2026-12-04-3。それまでは「ログインナンバー（6けた）を入れてください」をいつも出していた）
@@ -1614,7 +1607,7 @@ function showLoginPop(title){
 }
 function closeLoginPop(){
   document.getElementById('lpop').classList.add('hidden');
-  const i = document.getElementById('lnum'); i.value = ''; setLok(); setTimeout(() => i.focus(), 30);
+  const i = document.getElementById('lnum'); i.value = ''; setTimeout(() => i.focus(), 30);
 }
 document.getElementById('lpopOk').addEventListener('click', closeLoginPop);
 // 上の帯の高さを測って、表の見出しを止める位置にする
@@ -1662,9 +1655,9 @@ document.getElementById('ltitle').addEventListener('click', async () => {
   showLoginPop('ログインが切れました');
 });
 ['lmark','ltitle'].forEach(id => document.getElementById(id).addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); ev.currentTarget.click(); } }));
-function setLok(){ document.getElementById('lok').classList.toggle('ready', /^\d{6}$/.test(document.getElementById('lnum').value)); }  // 6けたそろうと「✔」を濃く
-document.getElementById('lnum').addEventListener('input', ev => { const v = ev.target.value.replace(/\D/g, '').slice(0, 6); if (v !== ev.target.value) ev.target.value = v; setLok(); });
-document.getElementById('lok').addEventListener('pointerdown', ev => ev.preventDefault());  // 押したときにキーボードを先に閉じない
+document.getElementById('lnum').addEventListener('input', ev => { const v = ev.target.value.replace(/\D/g, '').slice(0, 6); if (v !== ev.target.value) ev.target.value = v; });
+// キーボードの「✔」（決定・完了・Enter）でログイン（2026-12-04-18）
+document.getElementById('lnum').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.keyCode === 13){ ev.preventDefault(); document.getElementById('lform').requestSubmit(); } });
 
 (async function init(){
   showBookNo();
