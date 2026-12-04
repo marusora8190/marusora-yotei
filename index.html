@@ -32,7 +32,7 @@ input,textarea,select{font:inherit;font-size:16px}
 /* ログインの箱は手帳の表紙の形（2026-12-04-8。利用者の希望）。黒の地に金の字（2026-12-04-9〜。2026-12-04-7〜8 は紺）。
    スマホでは画面の幅いっぱい近くまで大きく（2026-12-04-9）。もう少し大きく縦長に：幅は最大360px、横:縦＝5:8、画面の高さにも収まるように（2026-12-04-11）。
    縦長（横:縦＝2:3）、左に背、右の角は丸く、下にしおりのひも。梅鉢は上、立教の年は下（表紙と同じ並び） */
-.lbox{--gold:#d4b04c;position:relative;box-sizing:border-box;width:min(360px, calc(100vw - 32px), calc((100vh - 90px) * 0.625));aspect-ratio:5/8;
+.lbox{--gold:#d4b04c;position:relative;box-sizing:border-box;width:100%;height:100%;
   display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--gold);padding:0 14px 0 34px;
   background:radial-gradient(ellipse at 35% 18%, rgba(255,255,255,.07), transparent 55%),linear-gradient(160deg,#2c2c2e 0%,#1c1c1e 45%,#111112 100%);
   border-radius:3px 16px 16px 3px;box-shadow:0 14px 28px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2),inset -1px 0 0 rgba(255,255,255,.06)}
@@ -40,7 +40,7 @@ input,textarea,select{font:inherit;font-size:16px}
 .lbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;border-radius:3px 0 0 3px;
   background:linear-gradient(90deg,#0b0b0c 0%,#1d1d1f 55%,#121213 100%);box-shadow:1px 0 0 rgba(0,0,0,.45),2px 0 0 rgba(255,255,255,.06)}
 /* しおりのひも（緑2本。表紙の写真と同じ） */
-.lbox::after{content:"";position:absolute;left:30px;top:100%;width:11px;height:26px;border-radius:0 0 2px 2px;
+.lbook::after{content:"";position:absolute;left:30px;top:100%;width:11px;height:26px;border-radius:0 0 2px 2px;
   background:linear-gradient(90deg,#1d5a45 0 4px,transparent 4px 7px,#2a6c55 7px 11px)}
 .lbox h1{font-size:24px;color:var(--gold);margin:16px 0 0;white-space:nowrap}
 .lbox p{color:var(--sub);font-size:14px;margin:0 0 18px}
@@ -52,7 +52,31 @@ input,textarea,select{font:inherit;font-size:16px}
 .hno{margin-left:.4em}  /* 題名の横の番号。字の種類・太さ・大きさは「青木手帳」と同じ（2026-12-04-2） */
 .lmark{display:block;width:86px;height:86px;margin:20% auto 0;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .12s}
 .lmark:active,.lyear:active{transform:scale(.95);opacity:.8}  /* 梅鉢の印（2026-12-04-3。表紙のように上の方に。2026-12-04-8） */
-#lform{margin:auto 0}  /* 入れた番号（●）は、題名と立教の年の間の真ん中 */
+/* ===== 表紙をめくる（2026-12-04-14。利用者の希望） =====
+   開くたびにまず表紙。梅鉢を押すと表紙が左へめくれ、次のページ（クリーム色の紙）に「青木手帳 No.○○○○○」が出る。
+   その題名を押すと「月」の今日へ。ログインナンバーは、この端末でまだログインしていないときだけ次のページで聞く */
+.lbook{--gold:#d4b04c;position:relative;width:min(360px, calc(100vw - 32px), calc((100vh - 90px) * 0.625));aspect-ratio:5/8;perspective:1800px}
+.lbook .lbox{position:absolute;inset:0;z-index:2;transform-origin:left center;transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transition:transform 1s cubic-bezier(.35,.1,.25,1),opacity .25s .8s}
+.lbook.open .lbox{transform:rotateY(-178deg);opacity:0;pointer-events:none}
+.lbox .lyear{margin-top:auto;cursor:default}
+.lbox .lyear:active{transform:none;opacity:1}
+/* 次のページ */
+.lpage{position:absolute;inset:0;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 14px 0 34px;
+  background:linear-gradient(90deg,rgba(0,0,0,.16) 20px,rgba(0,0,0,.05) 34px,transparent 60px),#fbf7ec;color:#2b2b2b;border-radius:3px 16px 16px 3px;
+  box-shadow:0 14px 28px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2),inset -3px 0 0 #efe8d6}
+.lpage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;border-radius:3px 0 0 3px;background:linear-gradient(90deg,#0b0b0c 0%,#1d1d1f 55%,#121213 100%)}  /* 背は表紙をめくっても残る */
+.lpage h1{font-size:24px;font-weight:bold;color:#2b2b2b;margin:0;white-space:nowrap;cursor:pointer;padding:14px 8px;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .12s;
+  opacity:0;transition:opacity .5s .55s,transform .12s}
+.lbook.open .lpage h1{opacity:1}
+.lpage h1:active{transform:scale(.95)}
+/* ログインしていない端末だけ：題名の下にログインナンバーの欄（下線だけ） */
+.lpage #lform{margin:22px 0 0;width:70%;display:none}
+.lbook.needpw .lpage #lform{display:block}
+.lpage #lform .lnl{font-size:13px;color:#6b6b6b;margin-bottom:4px}
+.lpage input{display:block;width:100%;box-sizing:border-box;font-size:24px;letter-spacing:6px;text-indent:6px;text-align:center;padding:6px 0;border:0;border-bottom:2px solid #c9bfa6;border-radius:0;background:transparent;color:#2b2b2b;caret-color:#2b2b2b}
+.lpage input:focus{outline:none;border-bottom-color:#2b2b2b}
+#login{overflow:hidden}
 header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px}
 .lyear{margin:0 0 14%;color:var(--gold);font-size:24px;font-weight:bold;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .12s;user-select:none;-webkit-user-select:none}  /* 立教の年（漢数字。1月1日に変わる）。字の種類・太さ・大きさ・字の間は「青木手帳」と同じ（2026-12-04-5） */
 /* ログインナンバーを間違えたときの小窓（2026-12-04-3） */
@@ -448,13 +472,21 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 
 <!-- ログイン画面 -->
 <div id="login" class="hidden">
-  <div class="lbox">
-    <span class="umebachi lmark" id="lmark" role="button" tabindex="0" aria-label="ログインナンバーを入れる"></span>
-    <h1>青木手帳<span class="hno"></span></h1>
-    <form id="lform" autocomplete="off">
-      <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" enterkeyhint="go" aria-label="ログインナンバー">
-    </form>
-    <div class="lyear" id="lyear" role="button" tabindex="0" aria-label="ログイン"></div>
+  <div class="lbook" id="lbook">
+    <!-- 次のページ（表紙をめくると出る） -->
+    <div class="lpage">
+      <h1 id="ltitle" role="button" tabindex="0" aria-label="開く">青木手帳<span class="hno"></span></h1>
+      <form id="lform" autocomplete="off">
+        <div class="lnl">ログインナンバー（6けた）</div>
+        <input id="lnum" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" enterkeyhint="go" aria-label="ログインナンバー">
+      </form>
+    </div>
+    <!-- 表紙 -->
+    <div class="lbox">
+      <span class="umebachi lmark" id="lmark" role="button" tabindex="0" aria-label="表紙をめくる"></span>
+      <h1>青木手帳<span class="hno"></span></h1>
+      <div class="lyear" id="lyear"></div>
+    </div>
   </div>
 </div>
 <!-- ログインナンバーを間違えたときの小窓 -->
@@ -488,7 +520,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-13';
+const APP_VERSION = '2026-12-04-14';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -623,8 +655,9 @@ function setView(v){
   S.view = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   try { LS && LS.setItem('marusora-yotei-view', v); } catch(e){}
-  render();
+  const p = render();
   window.scrollTo(0, 0);
+  return p;
 }
 async function render(){
   document.body.dataset.view = S.view; /* 画面ごとの幅の切り替え用（2026-12-02） */
@@ -1344,7 +1377,7 @@ function settingsHtml(){
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。</li>
-    <li><b>ログイン</b>：表紙の梅鉢の印を押してログインナンバー（6けた）を入れ、下の「立教○○年」を押すとログインします。一度ログインすると、その端末が覚えておくので、閉じて開き直しても聞きません。上の帯の「ログアウト」を押すと忘れて、ログインナンバーの画面に戻ります。</li>
+    <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れてから題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。上の帯の「ログアウト」を押すと忘れて、ログインナンバーの画面に戻ります。</li>
     <li>「青木手帳」の横の番号（No.○○○○○）は、下の「🔢 題名の横の番号」で書き換えられます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
@@ -1547,11 +1580,14 @@ document.getElementById('updBtn').addEventListener('click', async () => {
 });
 
 // ===== ログイン =====
-async function showLogin(){
+// 表紙を出す（hasSession＝この端末でログインしたままか。false のときだけ次のページでログインナンバーを聞く）
+async function showLogin(hasSession){
   loggedIn = false;
   closeEditor();
   document.getElementById('app').classList.add('hidden');
   document.getElementById('login').classList.remove('hidden');
+  const bk = document.getElementById('lbook');
+  bk.classList.remove('open'); bk.classList.toggle('needpw', !hasSession);
   document.getElementById('lnum').value = '';
   setLoginYear();
 }
@@ -1569,17 +1605,21 @@ document.getElementById('lpopOk').addEventListener('click', closeLoginPop);
 // 上の帯の高さを測って、表の見出しを止める位置にする
 function setHdrH(){ const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hdrh', h.offsetHeight + 'px'); }
 window.addEventListener('resize', setHdrH);
-async function showApp(){
+// toToday＝表紙から開いたとき。「月」の今日を出す（2026-12-04-14）
+async function showApp(toToday){
   loggedIn = true;
+  try { sessionStorage.setItem('marusora-yotei-opened', '1'); } catch(e){}  // Update で読み直したときは表紙を出さない
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   setHdrH();
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
   if (!['month','week','year','cal','honbu','duty','age','mi','settings'].includes(v)) v = 'month';
+  if (toToday) v = 'month';
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
-  setView(v);
+  await setView(v);
+  if (toToday){ const r = document.querySelector('.mrow.today'); if (r) r.scrollIntoView({ block:'center' }); }
 }
 let loginBusy = false;
 document.getElementById('lform').addEventListener('submit', async ev => {
@@ -1592,20 +1632,30 @@ document.getElementById('lform').addEventListener('submit', async ev => {
   const { error } = await sb.auth.signInWithPassword({ email: LOGIN_EMAIL, password: n });
   loginBusy = false;
   if (error){ showLoginPop(/invalid/i.test(error.message) ? 'ログインナンバーが違います' : 'ログインできませんでした（' + error.message + '）'); return; }
-  showApp();
+  showApp(true);
 });
-// 梅鉢の印を押すと番号を入れる（キーボードが出る）。「立教百八十九年」を押すとログイン（2026-12-04-10。それまでは6けた打つと自動でログイン）
-function focusLoginNum(){ const i = document.getElementById('lnum'); i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch(e){} }
-document.getElementById('lmark').addEventListener('click', focusLoginNum);
-document.getElementById('lyear').addEventListener('pointerdown', ev => ev.preventDefault());  // 押したときにキーボードを先に閉じない
-document.getElementById('lyear').addEventListener('click', () => document.getElementById('lform').requestSubmit());
-['lmark','lyear'].forEach(id => document.getElementById(id).addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); ev.currentTarget.click(); } }));
+// 梅鉢の印を押すと表紙がめくれる。次のページの「青木手帳 No.○○○○○」を押すと開く（2026-12-04-14。利用者の希望）。
+// この端末でログインしたままなら番号は聞かずに「月」の今日へ。ログインしていないときだけ、次のページの欄に番号を入れてから題名を押す
+document.getElementById('lmark').addEventListener('click', () => document.getElementById('lbook').classList.add('open'));
+document.getElementById('ltitle').addEventListener('pointerdown', ev => ev.preventDefault());  // 押したときにキーボードを先に閉じない
+document.getElementById('ltitle').addEventListener('click', async () => {
+  if (!document.getElementById('lbook').classList.contains('open') || loginBusy) return;
+  if (document.getElementById('lbook').classList.contains('needpw')) return document.getElementById('lform').requestSubmit();
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) return showApp(true);
+  document.getElementById('lbook').classList.add('needpw');  // ログインが切れていたら番号を聞く
+  showLoginPop('ログインが切れました');
+});
+['lmark','ltitle'].forEach(id => document.getElementById(id).addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); ev.currentTarget.click(); } }));
 document.getElementById('lnum').addEventListener('input', ev => { const v = ev.target.value.replace(/\D/g, '').slice(0, 6); if (v !== ev.target.value) ev.target.value = v; });
 
 (async function init(){
   showBookNo();
   const { data } = await sb.auth.getSession();
-  if (data && data.session) showApp(); else showLogin();
+  const has = !!(data && data.session);
+  let opened = false; try { opened = sessionStorage.getItem('marusora-yotei-opened') === '1'; } catch(e){}
+  // アプリを開いたときはいつも表紙から。Update で読み直したとき（同じ画面のまま）は表紙を出さずに前の画面へ
+  if (has && opened) showApp(); else showLogin(has);
 })();
 </script>
 </body>
