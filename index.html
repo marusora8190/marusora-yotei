@@ -529,7 +529,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-20';
+const APP_VERSION = '2026-12-04-21';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -666,7 +666,14 @@ function setView(v){
   try { LS && LS.setItem('marusora-yotei-view', v); } catch(e){}
   const p = render();
   window.scrollTo(0, 0);
+  if (v === 'cal') p.then(scrollCalToday);  // 「暦」は今日の月が画面の真ん中に来るように（2026-12-04-21）
   return p;
+}
+// 「暦」で今日の日がある月を画面の真ん中へ（今年の分を出しているときだけ。2026-12-04-21。利用者の希望）
+function scrollCalToday(){
+  if (S.view !== 'cal') return;
+  const td = document.querySelector('table.cm td.today');
+  if (td) (td.closest('div') || td).scrollIntoView({ block:'center' });
 }
 async function render(){
   document.body.dataset.view = S.view; /* 画面ごとの幅の切り替え用（2026-12-02） */
@@ -1493,6 +1500,7 @@ async function goToday(){
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
   await render();
+  scrollCalToday();  // 「暦」の「今年から」でも今日の月へ
 }
 
 // ===== 操作の受け付け =====
