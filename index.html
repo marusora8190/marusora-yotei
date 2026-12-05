@@ -622,7 +622,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-39';
+const APP_VERSION = '2026-12-05-40';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1122,7 +1122,7 @@ function festHtml(){
     </div>
   </div></div>`;
 }
-// 出発時刻＝1日〜15日の朝づとめの○分前（自動。2026-12-05-37。何分前かは設定で変える＝S.depBefore。-39）
+// 出発時刻＝朝づとめの○分前（自動。2026-12-05-37。何分前かは設定で変える＝S.depBefore。-39）。今日が1日〜15日なら前半、16日以降なら後半の朝づとめから出す（-40）
 function depTime(am){
   const t = String(am || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').trim();
   const r = t.match(/^(\d{1,2}):(\d{2})$/); if (!r) return '';
@@ -1131,7 +1131,7 @@ function depTime(am){
 }
 // 朝づとめ（1日〜15日）を書き直したら、出発時刻もその場で変える
 document.addEventListener('input', e => {
-  const i = e.target; if (!i.matches || !i.matches('#choBody input[data-field="am_first"]')) return;
+  const i = e.target; if (!i.matches || !i.matches('#choBody input[data-field="am_' + (new Date().getDate() >= 16 ? 'second' : 'first') + '"]')) return;
   const d = i.closest('tr').querySelector('td.dep .dv'); if (d) d.textContent = depTime(i.value);
 });
 function choHtml(){
@@ -1140,7 +1140,7 @@ function choHtml(){
   for (let m = 1; m <= 12; m++){
     const c = S.chotome[m] || {};
     const inp = k => `<td${m === nm && k.endsWith(nk) ? ' class="now"' : ''}><input type="text" inputmode="decimal" data-month="${m}" data-field="${k}" value="${esc(k.startsWith('pm') ? pm24(c[k]) : (c[k]||''))}"></td>`;
-    rows += `<tr${m === nm ? ' class="now"' : ''}><td class="m">${m}月${m === nm ? '<span class="nowtag">今日</span>' : ''}</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}<td class="dep${m === nm && nk === 'first' ? ' now' : ''}"><span class="dv">${esc(depTime(c.am_first))}</span></td></tr>`;
+    rows += `<tr${m === nm ? ' class="now"' : ''}><td class="m">${m}月${m === nm ? '<span class="nowtag">今日</span>' : ''}</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}<td class="dep${m === nm ? ' now' : ''}"><span class="dv">${esc(depTime(c['am_' + nk]))}</span></td></tr>`;
   }
   return `<div class="hb one">
   <div class="stitle">月別 朝づとめ・夕づとめ時間</div>
@@ -1530,7 +1530,7 @@ function settingsHtml(){
     <div class="msg" id="evMsg"></div></div></details>
 
   <details><summary>🚶 出発時刻</summary><div class="sb">
-    <p>「勤」の表の「出発 時刻」は、その月の朝づとめ（1日〜15日）の何分前にするかで、自動で出します。変えて「保存する」を押してください。ほかのスマホやパソコンでも同じになります。</p>
+    <p>「勤」の表の「出発 時刻」は、その月の朝づとめの何分前にするかで、自動で出します（今日が1日〜15日なら1日〜15日の朝づとめ、16日以降なら16日〜末日の朝づとめから）。変えて「保存する」を押してください。ほかのスマホやパソコンでも同じになります。</p>
     <div class="card">
       <div class="row2"><span>朝づとめの</span>
         <select id="depH" style="width:4em">${[0,1,2,3].map(h => `<option value="${h}"${Math.floor(S.depBefore/60)===h?' selected':''}>${h}</option>`).join('')}</select><span>時間</span>
