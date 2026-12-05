@@ -239,8 +239,6 @@ table.yt td.r .w{color:var(--red)}
 table.yt td .p{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50%);text-align:center;font-size:10px;line-height:1.25;color:var(--mine);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 table.yt td.na{cursor:default}
 table.yt td.shinden{background:#e6eef7}
-.yhead .dusync{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:bold;white-space:nowrap}
-.yhead .dusync:disabled{opacity:.5}
 table.yt td.today{background:var(--today)}
 @media (max-width:899px){ table.yt .mcol.hide{display:none} }
 /* 日付の列はいちばん細く（2026-12-02）。そのぶん月の列が広くなる */
@@ -434,8 +432,6 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 
 /* ---------- 本部祭典日・本部お勤め時間（①と同じ形。2026-12-02） ---------- */
 .hb .stitle{font-size:18px;font-weight:bold;color:var(--ink);margin:4px 2px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.hb .dusync{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:bold;white-space:nowrap}
-.hb .dusync:disabled{opacity:.5}  /* 「①から写し直す」（2026-12-05-2） */
 .hb .info{background:#eef3fb;border:1px solid #cfdcf0;color:#2c3e5c;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.6;margin-bottom:12px}
 .hb .cards{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .hb .hcard{flex:1 1 0;min-width:280px;background:var(--paper);border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:16px 14px}
@@ -538,7 +534,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-2';
+const APP_VERSION = '2026-12-05-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -870,7 +866,7 @@ function dutyHtml(){
   <div class="navrow"><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
   <div class="half"><button data-act="h0" class="${S.half===0?'on':''}">1月〜6月</button><button data-act="h1" class="${S.half===1?'on':''}">7月〜12月</button></div>
   <div class="paper">
-    <div class="yhead"><b>${y}　年間当番表</b><button type="button" class="dusync" data-act="dusync">①から写し直す</button><span class="lb">①神殿奉仕当番表の当番表から写した名前です。「①から写し直す」を押すと、①の当番表と名簿のとおりに全部上書きします（⑧で直した名前は①の名前に戻ります）。マスを押すと直せます。${MY_DUTY_NAME}さんの日は色を付けています${has ? '' : '。<br>この年の名前はまだありません'}</span></div>
+    <div class="yhead"><b>${y}　年間当番表</b><span class="lb">①神殿奉仕当番表の当番表から写した名前です。「①から写し直す」を押すと、①の当番表と名簿のとおりに全部上書きします（⑧で直した名前は①の名前に戻ります）。マスを押すと直せます。${MY_DUTY_NAME}さんの日は色を付けています${has ? '' : '。<br>この年の名前はまだありません'}</span></div>
     <div class="ywrap"><table class="yt duty"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
 }
@@ -892,56 +888,9 @@ function openDutyEditor(day){
   document.body.appendChild(ov);
   ov.addEventListener('click', ev => { if (ev.target === ov) closeEditor(); });
 }
-// 「①から写し直す」：①の読み出し口（marusora-roster。⑧のアカウントか確かめてから渡す）から当番表と名簿をもらい、①のとおりに全部上書きする
+// ①の読み出し口（marusora-roster。⑧のアカウントか確かめてから、当番表・名簿〔?what なし〕と本部祭典日・お勤め時間〔?what=honbu〕を渡す。読むだけ）
 const ROSTER_URL = 'https://thwlerletbndqqtrodub.supabase.co/functions/v1/marusora-roster';
-async function syncDutyFromToban(btn){
-  if (!confirm('①神殿奉仕当番表の当番表と名簿を取ってきて、⑧の年間当番表を①のとおりに全部上書きします。\n⑧で直した名前は①の名前に戻ります。よろしいですか？')) return;
-  btn.disabled = true; btn.textContent = '写しています…';
-  try {
-    const { data: ses } = await sb.auth.getSession();
-    const token = ses && ses.session && ses.session.access_token;
-    if (!token) throw new Error('ログインが切れています');
-    const res = await fetch(ROSTER_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-    if (!res.ok) throw new Error('①から受け取れませんでした（' + res.status + '）');
-    const got = await res.json();
-    const roster = (got.roster || []).filter(r => r && r[0] && r[1]);
-    const names = (got.members || []).filter(Boolean);
-    if (!roster.length) throw new Error('①の当番表が空でした');
-    // 1) ①の名前で上書き（500件ずつ）
-    const now = new Date().toISOString();
-    for (let i = 0; i < roster.length; i += 500){
-      const { error } = await sb.from('marusora_duty').upsert(roster.slice(i, i + 500).map(r => ({ day: r[0], name: r[1], updated_at: now })));
-      if (error) throw error;
-    }
-    // 2) ①に無い日（⑧で足した日など）を消す
-    const want = new Set(roster.map(r => r[0])), extra = [];
-    for (let i = 0; ; i += 1000){
-      const { data, error } = await sb.from('marusora_duty').select('day').order('day').range(i, i + 999);
-      if (error) throw error;
-      (data || []).forEach(r => { if (!want.has(r.day)) extra.push(r.day); });
-      if (!data || data.length < 1000) break;
-    }
-    for (let i = 0; i < extra.length; i += 200){
-      const { error } = await sb.from('marusora_duty').delete().in('day', extra.slice(i, i + 200));
-      if (error) throw error;
-    }
-    // 3) 名前の選び先を①の名簿（当番をしている人）に合わせる
-    if (names.length){
-      const { error: e1 } = await sb.from('marusora_duty_names').upsert(names.map((n, i) => ({ sort_order: i + 1, name: n })));
-      if (e1) throw e1;
-      const { error: e2 } = await sb.from('marusora_duty_names').delete().gt('sort_order', names.length);
-      if (e2) throw e2;
-    }
-    S.duty.clear(); S.dutyYears.clear(); S.dutyNames = null;
-    await render();
-    alert(`①から写し直しました。\n当番表：${roster.length}日分（${roster[0][0]}〜${roster[roster.length-1][0]}）\n名前の一覧：${names.length}名`);
-  } catch (e){
-    console.warn(e);
-    if (isAuthErr(e)) return handleErr(e, '写し直し');
-    alert('写し直せませんでした：' + (e.message || e) + '\n電波を確かめて、もう一度押してください。⑧の当番表は、途中まで①の名前になっていることがあります。');
-    btn.disabled = false; btn.textContent = '①から写し直す';
-  }
-}
+// （「①から写し直す」ボタンと syncDutyFromToban は 2026-12-05-3 で外した。開くたびに autoSyncFromToban が自動で写す）
 async function saveDuty(day){
   const name = document.getElementById('dDuty').value.trim();
   const r = name
@@ -1072,7 +1021,7 @@ function honbuHtml(){
     rows += `<tr><td class="m">${m}月</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}</tr>`;
   }
   return `<div class="hb">
-  <div class="stitle">本部祭典日・本部お勤め時間<button type="button" class="dusync" data-act="hsync">①から写し直す</button></div>
+  <div class="stitle">本部祭典日・本部お勤め時間</div>
   <div class="cards">
     <div class="hcard">
       <div class="ctitle">📌 本部祭典日</div>
@@ -1113,47 +1062,7 @@ async function saveHonbuFest(){
   await loadMasters(); await render();
   msg('hfMsg', '保存しました ✓', true);
 }
-// 「①から写し直す」（祭・勤。2026-12-05-2。利用者の希望）：①の読み出し口（marusora-roster の ?what=honbu）から
-// ①admin.html の「本部祭典日・本部お勤め時間」をもらい、⑧の marusora_festivals・marusora_chotome_times を①のとおりに全部入れ替える
-async function syncHonbuFromToban(btn){
-  if (!confirm('①神殿奉仕当番表（管理者）の「本部祭典日・本部お勤め時間」を取ってきて、⑧の祭典日とお勤め時間を①のとおりに全部入れ替えます。\n⑧で直したところは①のとおりに戻ります。よろしいですか？')) return;
-  btn.disabled = true; btn.textContent = '写しています…';
-  try {
-    const { data: ses } = await sb.auth.getSession();
-    const token = ses && ses.session && ses.session.access_token;
-    if (!token) throw new Error('ログインが切れています');
-    const res = await fetch(ROSTER_URL + '?what=honbu', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-    if (!res.ok) throw new Error('①から受け取れませんでした（' + res.status + '）');
-    const got = await res.json();
-    // 祭典日：①の「1月26日」「毎月26日」を⑧の形（月・日）に直す。読めない日付は飛ばして知らせる
-    const fest = [], bad = [];
-    (got.festivals || []).forEach(f => {
-      const name = String(f.name || '').trim(); if (!name) return;
-      const pd = parseFestDate(f.date);
-      if (!pd || pd.day < 1 || pd.day > 31 || (pd.month && (pd.month < 1 || pd.month > 12))) { bad.push(`${name}（${f.date}）`); return; }
-      fest.push({ name, month: pd.month, day: pd.day, time: String(f.time || '').trim(), sort_order: fest.length + 1 });
-    });
-    const cho = (got.chotome || []).filter(r => r.month >= 1 && r.month <= 12)
-      .map(r => ({ month: r.month, am_first: z2h(r.am_first), pm_first: z2h(r.pm_first), am_second: z2h(r.am_second), pm_second: z2h(r.pm_second) }));
-    if (!fest.length && !cho.length) throw new Error('①の祭典日もお勤め時間も空でした');
-    if (fest.length){
-      const { error: e1 } = await sb.from('marusora_festivals').delete().not('id', 'is', null);
-      if (e1) throw e1;
-      const { error: e2 } = await sb.from('marusora_festivals').insert(fest);
-      if (e2) throw e2;
-    }
-    if (cho.length){
-      const { error } = await sb.from('marusora_chotome_times').upsert(cho);
-      if (error) throw error;
-    }
-    await loadMasters(); await render();
-    alert(`①から写し直しました。\n本部祭典日：${fest.length}件${got.festivalsFrom === 'defaults' ? '（①は表に保存されていないので、①の管理者画面に出ている初期値）' : ''}\nお勤め時間：${cho.length}か月分` + (bad.length ? `\n日付が読めず写さなかったもの：${bad.join('、')}` : ''));
-  } catch (e) {
-    alert('写し直せませんでした：' + (e && e.message ? e.message : e));
-  } finally {
-    btn.disabled = false; btn.textContent = '①から写し直す';
-  }
-}
+// （祭・勤の「①から写し直す」ボタンと syncHonbuFromToban は 2026-12-05-3 で外した。開くたびに autoSyncFromToban が自動で写す）
 async function saveHonbuCho(){
   const by = {};
   document.querySelectorAll('#choBody input[data-month]').forEach(i => {
@@ -1469,12 +1378,12 @@ function settingsHtml(){
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>書く画面</b>：月の予定表・週の予定・カレンダーから開くと「📅 予定」が上、その下に「📆 年間計画表に出すメモ」が出ます。年間計画表から開くと「📆 年間計画表のメモ」が上、その下に「📅 月の予定表に出すメモ」が出ます。「上と同じ文を入れる」で上の欄の文を写せます。</li>
     <li><b>週の予定</b>には、予定と年間計画表のメモの両方が出ます（同じ文が予定に書いてあるときは1回だけ）。</li>
-    <li><b>当番</b>（年間当番表）：①神殿奉仕当番表の当番表から写した名前を、年間計画表と同じ表で出します。マスを押すと、27名の名前の一覧から選んで直せます。①の当番表や名簿が変わったときは、「当番」の画面の「①から写し直す」を押してください（①のとおりに全部上書きします。⑧で直した名前は①の名前に戻ります）。</li>
+    <li><b>当番</b>（年間当番表）：①神殿奉仕当番表の当番表から写した名前を、年間計画表と同じ表で出します。マスを押すと、27名の名前の一覧から選んで直せます。①の当番表や名簿は、⑧を開くたびに自動で取ってきて①のとおりに直します（⑧で直した名前も、次に開いたときに①の名前に戻ります。名前を直すときは①で直してください）。</li>
     <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表のメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
-    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。「祭・勤」の「①から写し直す」を押すと、①神殿奉仕当番表（管理者）の本部祭典日・本部お勤め時間をそのまま写します（祭典名を空にして保存するとその行を消せます。日付は「1月26日」「毎月26日」の形）。</li>
+    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。⑧を開くたびに、①神殿奉仕当番表（管理者）の本部祭典日・本部お勤め時間と当番表を自動で取ってきて、違うところを①のとおりに直します（変わったときは画面の下に小さく知らせます。開いている途中で①を直したときは、赤い「Update」を押すと取ってきます）。</li>
     <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、キーボードの「✔」（決定）か題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。ふだんはログアウトしなくてかまいません。上の帯の「閉じる」を押すと、手帳を閉じて表紙に戻ります（ログインはそのままなので、梅鉢→題名ですぐ開けます）。ログアウトは設定の「🚪 ログアウト」だけで、押すとその端末のログインを忘れ、次は番号が要ります（ほかのスマホやパソコンはそのまま）。</li>
     <li>「青木手帳」の横の番号（No.○○○○○）は、下の「🔢 題名の横の番号」で書き換えられます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
@@ -1601,8 +1510,6 @@ document.addEventListener('click', async ev => {
       case 'h1': S.half = 1; return render();
       case 'dusave': return saveDuty(a.dataset.d);
       case 'ducancel': return closeEditor();
-      case 'dusync': return syncDutyFromToban(a);
-      case 'hsync': return syncHonbuFromToban(a);
       case 'miprev': return setMi(S.mi - 1);
       case 'minext': return setMi(S.mi + 1);
       case 'mijump': if (isPhone()) return setMi(Number(a.dataset.i)); return miScrollTo(Number(a.dataset.i));
@@ -1723,6 +1630,87 @@ async function showApp(toToday){
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
   await setView(v);
   if (toToday){ const r = document.querySelector('.mrow.today'); if (r) r.scrollIntoView({ block:'center' }); }
+  autoSyncFromToban();  // 開いたら①から「当番」「祭・勤」を自動で取ってくる（後ろで静かに。2026-12-05-3）
+}
+// ===== 開いたときに①から自動で写す（2026-12-05-3。利用者の希望） =====
+// ①の読み出し口（marusora-roster）から当番表・名簿と本部祭典日・お勤め時間をもらい、⑧と違うところだけ①のとおりに直す。
+// 画面を開くたびに1回。後ろで静かに動き、電波が無いなど失敗しても何も出さない（次に開いたときにまた取る）。変わったところがあれば小さく知らせる
+let autoSyncDone = false;
+async function autoSyncFromToban(){
+  if (autoSyncDone) return; autoSyncDone = true;
+  try {
+    const { data: ses } = await sb.auth.getSession();
+    const token = ses && ses.session && ses.session.access_token;
+    if (!token) return;
+    const get = what => fetch(ROSTER_URL + (what ? '?what=' + what : ''), { method: 'POST', headers: { Authorization: 'Bearer ' + token } })
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+    const [rg, hg] = await Promise.all([get(''), get('honbu')]);
+    const done = [];
+    if (rg) { const n = await autoSyncDuty(rg); if (n) done.push(n); }
+    if (hg) { const n = await autoSyncHonbu(hg); if (n) done.push(n); }
+    if (!done.length) return;
+    S.duty.clear(); S.dutyYears.clear(); S.dutyNames = null;
+    await loadMasters();
+    // 書いている途中は画面を描き直さない（書き終えて画面を変えたときに新しい中身が出る）
+    if (loggedIn && !dlgDay && !timers.size && !(document.activeElement && document.activeElement.matches('textarea,input,select,[contenteditable]'))) await render();
+    toast('①から更新しました（' + done.join('・') + '）');
+  } catch (e) { console.warn('[①から自動で写す]', e); }
+}
+// 当番：⑧の当番表を全部読んで①と比べ、違う日・新しい日だけ上書き、①に無い日は消す。名前の一覧も①の名簿と違えば入れ替える
+async function autoSyncDuty(got){
+  const roster = (got.roster || []).filter(r => r && r[0] && r[1]);
+  const names = (got.members || []).filter(Boolean);
+  if (!roster.length) return '';
+  const mine = new Map();
+  for (let i = 0; ; i += 1000){
+    const { data, error } = await sb.from('marusora_duty').select('day,name').order('day').range(i, i + 999);
+    if (error) throw error;
+    (data || []).forEach(r => mine.set(r.day, r.name));
+    if (!data || data.length < 1000) break;
+  }
+  const now = new Date().toISOString();
+  const ups = roster.filter(r => mine.get(r[0]) !== r[1]).map(r => ({ day: r[0], name: r[1], updated_at: now }));
+  const want = new Set(roster.map(r => r[0]));
+  const extra = [...mine.keys()].filter(d => !want.has(d));
+  for (let i = 0; i < ups.length; i += 500){ const { error } = await sb.from('marusora_duty').upsert(ups.slice(i, i + 500)); if (error) throw error; }
+  for (let i = 0; i < extra.length; i += 200){ const { error } = await sb.from('marusora_duty').delete().in('day', extra.slice(i, i + 200)); if (error) throw error; }
+  let namesChanged = false;
+  if (names.length){
+    const { data, error } = await sb.from('marusora_duty_names').select('sort_order,name').order('sort_order');
+    if (error) throw error;
+    if ((data || []).map(r => r.name).join('\n') !== names.join('\n')){
+      const { error: e1 } = await sb.from('marusora_duty_names').upsert(names.map((n, i) => ({ sort_order: i + 1, name: n })));
+      if (e1) throw e1;
+      const { error: e2 } = await sb.from('marusora_duty_names').delete().gt('sort_order', names.length);
+      if (e2) throw e2;
+      namesChanged = true;
+    }
+  }
+  const n = ups.length + extra.length;
+  return n ? `当番 ${n}日分` : (namesChanged ? '当番の名前の一覧' : '');
+}
+// 祭・勤：祭典日は並び・中身が違えば全部入れ替え、お勤め時間は違う月だけ上書き
+async function autoSyncHonbu(got){
+  const out = [];
+  const fest = [];
+  (got.festivals || []).forEach(f => {
+    const name = String(f.name || '').trim(); if (!name) return;
+    const pd = parseFestDate(f.date);
+    if (!pd || pd.day < 1 || pd.day > 31 || (pd.month && (pd.month < 1 || pd.month > 12))) return;  // 読めない日付は写さない
+    fest.push({ name, month: pd.month, day: pd.day, time: String(f.time || '').trim(), sort_order: fest.length + 1 });
+  });
+  const key = a => a.map(f => [f.name, f.month || '', f.day, f.time || ''].join('|')).join('\n');
+  if (fest.length && key(fest) !== key(S.festivals || [])){
+    const { error: e1 } = await sb.from('marusora_festivals').delete().not('id', 'is', null); if (e1) throw e1;
+    const { error: e2 } = await sb.from('marusora_festivals').insert(fest); if (e2) throw e2;
+    out.push('祭典日');
+  }
+  const F = ['am_first','pm_first','am_second','pm_second'];
+  const cho = (got.chotome || []).filter(r => r.month >= 1 && r.month <= 12)
+    .map(r => ({ month: r.month, am_first: z2h(r.am_first), pm_first: z2h(r.pm_first), am_second: z2h(r.am_second), pm_second: z2h(r.pm_second) }))
+    .filter(r => { const c = S.chotome[r.month] || {}; return F.some(k => (c[k] || '') !== r[k]); });
+  if (cho.length){ const { error } = await sb.from('marusora_chotome_times').upsert(cho); if (error) throw error; out.push('お勤め時間'); }
+  return out.join('・');
 }
 let loginBusy = false;
 document.getElementById('lform').addEventListener('submit', async ev => {
