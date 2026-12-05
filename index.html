@@ -354,7 +354,7 @@ table.cm td.r{color:var(--red)}
 table.cm td.e{cursor:default}
 table.cm td.today span{background:var(--ink);color:#fff;border-radius:50%;display:inline-block;width:1.6em;height:1.6em;line-height:1.6em}
 table.cm td.today.r span{background:var(--red)}
-table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#c58a00}
+table.cm td.has{background:#fbeccb}  /* 予定がある日は点でなく薄い色で塗る（2026-12-05-8。利用者の希望。それまでは下に点） */
 /* 「暦」は薄い色の縦・横の罫線で日にちを区切る（曜日の行の下も。2026-12-05-7。利用者の希望） */
 table.cm td{border:1px solid #e3e6eb}
 table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;background:#f6f7f9}
@@ -377,7 +377,6 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
   .cm-title{font-size:22px;margin-bottom:4px}
   table.cm th{font-size:14px;padding:3px 0}
   table.cm td{font-size:19px;padding:5px 0}
-  table.cm td.has::after{width:5px;height:5px;margin-left:-2.5px}
   .cnote{font-size:14px}
 }
 
@@ -548,7 +547,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-7';
+const APP_VERSION = '2026-12-05-8';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -941,7 +940,6 @@ function calHtml(){
   return `
   <div class="navrow"><button data-act="cprev">◀</button><span class="cur">${S.cy}年1月〜${S.cy+2}年6月</span><button data-act="cnext">▶</button><button data-act="ctoday">今年から</button></div>
   <div class="paper">
-    <div class="cnote">日にちを押すとその日の予定を書けます。月の数字を押すと「月の予定表」を開きます。点（・）は予定がある日です。</div>
     ${out}
   </div>`;
 }
@@ -1395,7 +1393,7 @@ function settingsHtml(){
     <li><b>当番</b>（年間当番表）：①神殿奉仕当番表の当番表から写した名前を、年間計画表と同じ表で出します。マスを押すと、27名の名前の一覧から選んで直せます。①の当番表や名簿は、⑧を開くたびに自動で取ってきて①のとおりに直します（⑧で直した名前も、次に開いたときに①の名前に戻ります。名前を直すときは①で直してください）。</li>
     <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表のメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
     <li>書いた文字は、青の太字で出します。</li>
-    <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
+    <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。薄い色で塗った日は、予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。⑧を開くたびに、①神殿奉仕当番表（管理者）の本部祭典日・本部お勤め時間と当番表を自動で取ってきて、違うところを①のとおりに直します（変わったときは画面の下に小さく知らせます。開いている途中で①を直したときは、赤い「Update」を押すと取ってきます）。</li>
     <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、キーボードの「✔」（決定）か題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。ふだんはログアウトしなくてかまいません。上の帯の「閉じる」を押すと、手帳を閉じて表紙に戻ります（ログインはそのままなので、梅鉢→題名ですぐ開けます）。ログアウトは設定の「🚪 ログアウト」だけで、押すとその端末のログインを忘れ、次は番号が要ります（ほかのスマホやパソコンはそのまま）。</li>
