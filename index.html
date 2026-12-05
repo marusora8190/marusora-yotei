@@ -496,6 +496,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb .info{background:#eef3fb;border:1px solid #cfdcf0;color:#2c3e5c;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.6;margin-bottom:12px}
 .hb .cards{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .hb .hcard{flex:1 1 0;min-width:280px;background:var(--paper);border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:16px 14px}
+.hb.one{max-width:640px;margin:0 auto}  /* 「祭」「勤」は1つずつなので、パソコンで横に広がりすぎないように（2026-12-05-21） */
 .hb .ctitle{font-size:16px;color:var(--text);margin-bottom:12px}
 .hb .frow{display:flex;gap:6px;margin-bottom:8px}
 .hb .frow input{border:1px solid #d9dde3;border-radius:8px;padding:7px 8px;font-size:15px;min-width:0;background:#fff;color:var(--text)}
@@ -582,7 +583,8 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
       <button data-v="week">週</button>
       <button data-v="year">年</button>
       <button data-v="cal">暦</button>
-      <button data-v="honbu">祭・勤</button>
+      <button data-v="honbu">祭</button>
+      <button data-v="cho">勤</button>
       <button data-v="duty">当番</button>
       <button data-v="age">歳</button>
       <button data-v="mi">み</button>
@@ -598,7 +600,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-20';
+const APP_VERSION = '2026-12-05-21';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -764,7 +766,8 @@ async function render(){
     }
     else if (S.view === 'year'){ await loadYear(S.yy); main.innerHTML = yearHtml(); }
     else if (S.view === 'duty'){ await Promise.all([loadYear(S.yy), loadDuty(S.yy), loadDutyNames()]); main.innerHTML = dutyHtml(); }
-    else if (S.view === 'honbu'){ main.innerHTML = honbuHtml(); }
+    else if (S.view === 'honbu'){ main.innerHTML = festHtml(); }
+    else if (S.view === 'cho'){ main.innerHTML = choHtml(); }  // 「祭・勤」を「祭」と「勤」に分けた（2026-12-05-21）
     else if (S.view === 'age'){ main.innerHTML = ageHtml(); }
     else if (S.view === 'mi'){ main.innerHTML = miHtml(); }
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
@@ -1075,25 +1078,30 @@ function festRowHtml(f){
     <input class="fd" type="text" value="${esc(f ? festDate(f) : '')}" placeholder="例 1月26日・毎月26日">
     <input class="ft" type="text" value="${esc(f ? f.time : '')}" placeholder="例 午前9時"></div>`;
 }
-function honbuHtml(){
+// 「祭」＝本部祭典日、「勤」＝月別 朝づとめ・夕づとめ時間（2026-12-05-21。利用者の希望。それまでは「祭・勤」の1つの画面に2つ並べていた。題名の📌も外した）
+function festHtml(){
+  return `<div class="hb one">
+  <div class="stitle">本部祭典日</div>
+  <div class="cards">
+    <div class="hcard">
+      <div id="festRows">${S.festivals.map(festRowHtml).join('')}</div>
+      <button type="button" class="addf" data-act="hfadd">＋ 行を足す</button><br>
+      <button type="button" class="save" data-act="hfsave">保存する</button>
+      <div class="msg" id="hfMsg"></div>
+    </div>
+  </div></div>`;
+}
+function choHtml(){
   let rows = '';
   for (let m = 1; m <= 12; m++){
     const c = S.chotome[m] || {};
     const inp = k => `<td><input type="text" inputmode="decimal" data-month="${m}" data-field="${k}" value="${esc(c[k]||'')}"></td>`;
     rows += `<tr><td class="m">${m}月</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}</tr>`;
   }
-  return `<div class="hb">
-  <div class="stitle">本部祭典日・本部お勤め時間</div>
+  return `<div class="hb one">
+  <div class="stitle">月別 朝づとめ・夕づとめ時間</div>
   <div class="cards">
     <div class="hcard">
-      <div class="ctitle">📌 本部祭典日</div>
-      <div id="festRows">${S.festivals.map(festRowHtml).join('')}</div>
-      <button type="button" class="addf" data-act="hfadd">＋ 行を足す</button><br>
-      <button type="button" class="save" data-act="hfsave">保存する</button>
-      <div class="msg" id="hfMsg"></div>
-    </div>
-    <div class="hcard">
-      <div class="ctitle">📌 月別 朝づとめ・夕づとめ時間</div>
       <div style="overflow-x:auto"><table class="ct">
         <thead><tr><th>月</th><th>朝づとめ<small>1日〜15日</small></th><th>夕づとめ<small>1日〜15日</small></th><th>朝づとめ<small>16日〜月末日</small></th><th>夕づとめ<small>16日〜月末日</small></th></tr></thead>
         <tbody id="choBody">${rows}</tbody></table></div>
@@ -1433,7 +1441,7 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
-    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭・勤」は本部祭典日・本部お勤め時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
@@ -1445,7 +1453,7 @@ function settingsHtml(){
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。薄い色で塗った日は、予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
-    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。⑧を開くたびに、①神殿奉仕当番表（管理者）の本部祭典日・本部お勤め時間と当番表を自動で取ってきて、違うところを①のとおりに直します（変わったときは画面の下に小さく知らせます。開いている途中で①を直したときは、赤い「Update」を押すと取ってきます）。</li>
+    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日</b>はメニューの「祭」で、<b>朝づとめ・夕づとめの時刻</b>は「勤」で、行事は下の「🎌 行事」で決めます。⑧を開くたびに、①神殿奉仕当番表（管理者）の本部祭典日・本部お勤め時間と当番表を自動で取ってきて、違うところを①のとおりに直します（変わったときは画面の下に小さく知らせます。開いている途中で①を直したときは、赤い「Update」を押すと取ってきます）。</li>
     <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、キーボードの「✔」（決定）か題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。ふだんはログアウトしなくてかまいません。上の帯の「閉じる」を押すと、手帳を閉じて表紙に戻ります（ログインはそのままなので、梅鉢→題名ですぐ開けます）。ログアウトは設定の「🚪 ログアウト」だけで、押すとその端末のログインを忘れ、次は番号が要ります（ほかのスマホやパソコンはそのまま）。</li>
     <li>「青木手帳」の横の番号（No.○○○○○）は、下の「🔢 題名の横の番号」で書き換えられます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
@@ -1629,7 +1637,7 @@ document.addEventListener('keydown', ev => {
 // 左右に指でなでて前・次へ（書く欄の上では動かさない）
 let tx = null, ty = null;
 document.addEventListener('touchstart', ev => {
-  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'age' || S.view === 'mi'){ tx = null; return; }
+  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'cho' || S.view === 'age' || S.view === 'mi'){ tx = null; return; }
   tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
 }, { passive: true });
 document.addEventListener('touchend', async ev => {
@@ -1686,7 +1694,7 @@ async function showApp(toToday){
   setHdrH();
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
-  if (!['month','week','year','cal','honbu','duty','age','mi','settings'].includes(v)) v = 'month';
+  if (!['month','week','year','cal','honbu','cho','duty','age','mi','settings'].includes(v)) v = 'month';
   if (toToday) v = 'month';
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
