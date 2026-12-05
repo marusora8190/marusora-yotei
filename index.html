@@ -529,12 +529,14 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 @media (max-width:899px){ .hb table.ct input, .hb table.ct td.dep .dv{width:3.9em;font-size:14px} .hb table.ct th{font-size:12px} }
 /* スマホ：出発の列が入るように、すき間と枠を少し細く（2026-12-05-37） */
 @media (max-width:899px){
-  .hb table.ct input, .hb table.ct td.dep .dv{width:3.45em}
+  .hb table.ct input, .hb table.ct td.dep .dv{width:3.15em;padding-left:1px;padding-right:1px}
+  .hb table.ct input[data-field^="pm"]{width:4.2em}  /* 夕づとめは「17:00」と5けたなので広く（2026-12-05-38） */
   .hb table.ct th:nth-child(4), .hb table.ct td:nth-child(4), .hb table.ct th.dep, .hb table.ct td.dep{padding-left:6px}
   .hb table.ct th:nth-child(3), .hb table.ct td:nth-child(3){padding-right:6px}
   .hb table.ct td, .hb table.ct th{padding-left:2px;padding-right:2px}
   .hb table.ct th small{font-size:10px;letter-spacing:-.5px}
 }
+@media (max-width:380px){ .hb table.ct input, .hb table.ct td.dep .dv{font-size:13px} .hb table.ct td.m{font-size:12px} }
 
 /* ---------- 設定 ---------- */
 .set details{background:var(--paper);border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);margin-bottom:10px}
@@ -620,7 +622,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-37';
+const APP_VERSION = '2026-12-05-38';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
