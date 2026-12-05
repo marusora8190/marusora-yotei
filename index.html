@@ -526,7 +526,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
       <button data-v="mi">み</button>
       <button data-v="settings">設定</button>
     </nav>
-    <button class="outbtn" data-act="logout" title="ログアウトする">ログアウト</button>
+    <button class="outbtn" data-act="closebook" title="手帳を閉じて表紙に戻る（ログインはそのまま）">閉じる</button>
     <button class="updbtn" id="updBtn" title="最新版を読み込み直す">Update</button>
   </header>
   <main id="main"><div class="loading">読み込み中…</div></main>
@@ -536,7 +536,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-04-25';
+const APP_VERSION = '2026-12-05-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1433,7 +1433,7 @@ function settingsHtml(){
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
     <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。</li>
-    <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、キーボードの「✔」（決定）か題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。ふだんはログアウトしなくてかまいません。上の帯の「ログアウト」を押すと、その端末だけログインを忘れて表紙に戻ります（ほかのスマホやパソコンはそのまま）。表紙を見たいだけなら、ログアウトせずにアプリを閉じて開き直してください。</li>
+    <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、キーボードの「✔」（決定）か題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。ふだんはログアウトしなくてかまいません。上の帯の「閉じる」を押すと、手帳を閉じて表紙に戻ります（ログインはそのままなので、梅鉢→題名ですぐ開けます）。ログアウトは設定の「🚪 ログアウト」だけで、押すとその端末のログインを忘れ、次は番号が要ります（ほかのスマホやパソコンはそのまま）。</li>
     <li>「青木手帳」の横の番号（No.○○○○○）は、下の「🔢 題名の横の番号」で書き換えられます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
     <li>スマホのホーム画面に置くと、アプリのように開けます（iPhone は共有ボタン →「ホーム画面に追加」）。</li>
@@ -1464,7 +1464,7 @@ function settingsHtml(){
     </div></div></details>
 
   <details><summary>🚪 ログアウト</summary><div class="sb">
-    <p>ログアウトします（上の帯の「ログアウト」と同じです）。次に開くときはログインナンバーが要ります。</p>
+    <p>この端末のログインを忘れます。次に開くときはログインナンバーが要ります。ふだんはログアウトしなくてかまいません（手帳を閉じるだけなら、上の帯の「閉じる」を押してください）。</p>
     <button class="btn del" data-act="logout">ログアウトする</button></div></details>
   <div class="ver">青木手帳　版 ${APP_VERSION}</div>
   </div>`;
@@ -1584,6 +1584,8 @@ document.addEventListener('click', async ev => {
       case 'hcsave': return saveHonbuCho();
       case 'hfadd': { document.getElementById('festRows').insertAdjacentHTML('beforeend', festRowHtml(null)); const r = document.querySelectorAll('#festRows .frow'); r[r.length-1].querySelector('input').focus(); return; }
       case 'eadd': return addCard('evList', 'e');
+      // 上の帯の「閉じる」：手帳を閉じて表紙に戻るだけ。ログインは残すので、梅鉢→題名ですぐ開ける（2026-12-04-26。利用者の希望。それまでは「ログアウト」だったので、押すたびに番号を聞かれた）
+      case 'closebook': await flushAll(); return showLogin(true);
       case 'logout': if (confirm('ログアウトしますか？')){ try { await sb.auth.signOut({ scope:'local' }); } catch(e){}  /* この端末だけ（2026-12-04-20。それまでは全部の端末のログインを切っていたので、パソコンでログアウトするとスマホも番号を聞かれた） */ try { LS && LS.removeItem('marusora-yotei-auth'); } catch(e){} return showLogin(); } return;  // 電波が無くても端末のログインは必ず消す
     }
     return;
