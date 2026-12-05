@@ -622,7 +622,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-38';
+const APP_VERSION = '2026-12-05-39';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -669,7 +669,7 @@ document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [],
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70,
 };
 let loggedIn = false;
 
@@ -691,6 +691,9 @@ async function loadMasters(){
     sb.from('marusora_events').select('*').order('month', {nullsFirst:true}).order('day_from').order('id'),
   ]);
   for (const r of [c,f,ev]) if (r.error) throw r.error;
+  // 出発時刻は朝づとめの何分前か（設定の「🚶 出発時刻」で変える。どの端末でも同じ。2026-12-05-39）
+  try { const st = await sb.from('marusora_settings').select('key,value').eq('key', 'dep_before_min');
+    const v = Number(st.data && st.data[0] && st.data[0].value); if (Number.isFinite(v) && v >= 0 && v < 24 * 60) S.depBefore = v; } catch(e){}
   S.chotome = {}; (c.data||[]).forEach(r => S.chotome[r.month] = r);
   S.festivals = f.data || []; S.events = ev.data || [];
 }
@@ -1119,11 +1122,11 @@ function festHtml(){
     </div>
   </div></div>`;
 }
-// 出発時刻＝1日〜15日の朝づとめの1時間10分前（自動。2026-12-05-37。利用者の希望）
+// 出発時刻＝1日〜15日の朝づとめの○分前（自動。2026-12-05-37。何分前かは設定で変える＝S.depBefore。-39）
 function depTime(am){
   const t = String(am || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').trim();
   const r = t.match(/^(\d{1,2}):(\d{2})$/); if (!r) return '';
-  let x = Number(r[1]) * 60 + Number(r[2]) - 70; if (x < 0) x += 24 * 60;
+  let x = Number(r[1]) * 60 + Number(r[2]) - S.depBefore; if (x < 0) x += 24 * 60;
   return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 }
 // 朝づとめ（1日〜15日）を書き直したら、出発時刻もその場で変える
@@ -1421,6 +1424,13 @@ const AGE_BASE_DEFAULT = 2027;
 const BOOK_NO_DEFAULT = 'No.01245';
 function loadBookNo(){ try { const x = LS && LS.getItem('marusora-yotei-no'); if (x !== null && x !== undefined) return x; } catch(e){} return BOOK_NO_DEFAULT; }
 function showBookNo(){ const v = loadBookNo(); document.querySelectorAll('.hno').forEach(el => { el.textContent = v; el.style.display = v ? '' : 'none'; }); }
+async function saveDepBefore(){
+  const v = Number(document.getElementById('depH').value) * 60 + Number(document.getElementById('depM').value);
+  const { error } = await sb.from('marusora_settings').upsert({ key: 'dep_before_min', value: String(v), updated_at: new Date().toISOString() });
+  if (error) return msg('depMsg', '保存できませんでした（電波を確かめてください）', false);
+  S.depBefore = v;
+  msg('depMsg', `保存しました ✓（朝づとめの${Math.floor(v/60) ? Math.floor(v/60) + '時間' : ''}${v%60 ? v%60 + '分' : (Math.floor(v/60) ? '' : '0分')}前）`, true);
+}
 function saveBookNo(){
   const v = document.getElementById('bookNo').value.trim().slice(0, 30);
   try { LS && LS.setItem('marusora-yotei-no', v); } catch(e){ return msg('noMsg', '覚えられませんでした', false); }
@@ -1484,7 +1494,7 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
-    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
@@ -1518,6 +1528,16 @@ function settingsHtml(){
     <div id="evList">${evs || '<p>まだありません</p>'}</div>
     <button class="btn" data-act="eadd">＋ 行事を足す</button>
     <div class="msg" id="evMsg"></div></div></details>
+
+  <details><summary>🚶 出発時刻</summary><div class="sb">
+    <p>「勤」の表の「出発 時刻」は、その月の朝づとめ（1日〜15日）の何分前にするかで、自動で出します。変えて「保存する」を押してください。ほかのスマホやパソコンでも同じになります。</p>
+    <div class="card">
+      <div class="row2"><span>朝づとめの</span>
+        <select id="depH" style="width:4em">${[0,1,2,3].map(h => `<option value="${h}"${Math.floor(S.depBefore/60)===h?' selected':''}>${h}</option>`).join('')}</select><span>時間</span>
+        <select id="depM" style="width:4.6em">${Array.from({length:12},(_,i)=>i*5).map(mm => `<option value="${mm}"${S.depBefore%60===mm?' selected':''}>${mm}</option>`).join('')}</select><span>分前</span></div>
+      <div><button class="btn pri" data-act="depsave">保存する</button></div>
+      <div class="msg" id="depMsg"></div>
+    </div></div></details>
 
   <details><summary>🔢 題名の横の番号</summary><div class="sb">
     <p>「青木手帳」の横に出す番号です（ログインの画面と上の帯）。書き換えて「保存する」を押してください。空にして保存すると出しません。この端末に覚えます（ほかのスマホやパソコンでは、そちらでも書き換えてください）。</p>
@@ -1641,6 +1661,7 @@ document.addEventListener('click', async ev => {
       case 'dnext': return dlgMove(1);
       case 'pwsave': return pwSave();
       case 'nosave': return saveBookNo();
+      case 'depsave': return saveDepBefore();
       case 'esave': return evSave(card);
       case 'edel': return delRow('marusora_events', card, 'evMsg', 2);
       case 'hfsave': return saveHonbuFest();
