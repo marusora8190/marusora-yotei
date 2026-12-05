@@ -534,7 +534,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-3';
+const APP_VERSION = '2026-12-05-4';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -866,7 +866,7 @@ function dutyHtml(){
   <div class="navrow"><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
   <div class="half"><button data-act="h0" class="${S.half===0?'on':''}">1月〜6月</button><button data-act="h1" class="${S.half===1?'on':''}">7月〜12月</button></div>
   <div class="paper">
-    <div class="yhead"><b>${y}　年間当番表</b><span class="lb">①神殿奉仕当番表の当番表から写した名前です。「①から写し直す」を押すと、①の当番表と名簿のとおりに全部上書きします（⑧で直した名前は①の名前に戻ります）。マスを押すと直せます。${MY_DUTY_NAME}さんの日は色を付けています${has ? '' : '。<br>この年の名前はまだありません'}</span></div>
+    <div class="yhead"><b>${y}　年間当番表</b>${has ? '' : '<span class="lb">この年の名前はまだありません</span>'}</div>
     <div class="ywrap"><table class="yt duty"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
 }
