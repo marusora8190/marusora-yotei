@@ -60,6 +60,9 @@ input,textarea,select{font:inherit;font-size:16px}
   transition:transform 1s cubic-bezier(.35,.1,.25,1),opacity .25s .8s}
 .lbook.open .lbox{transform:rotateY(-178deg);opacity:0;pointer-events:none}
 .lbox .lyear{margin-top:auto;cursor:default}
+/* 表紙の梅鉢を少し下げ、立教の年を少し上げる（手帳の写真の位置に近く。2026-12-05-22。利用者の希望。それまでは梅鉢の上20%・年の下14%） */
+.lbox .lmark{margin-top:32%}
+.lbox .lyear{margin-bottom:24%}
 .lbox .lyear:active{transform:none;opacity:1}
 /* 次のページ */
 .lpage{position:absolute;inset:0;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 14px 0 34px;
@@ -600,7 +603,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-21';
+const APP_VERSION = '2026-12-05-22';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
