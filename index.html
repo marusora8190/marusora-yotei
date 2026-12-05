@@ -517,6 +517,12 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb table.ct tr.now td.m{color:var(--red)}
 .hb table.ct .nowtag{display:block;font-size:9px;line-height:1;font-weight:bold;color:#fff;background:var(--red);border-radius:6px;padding:2px 4px;margin:2px auto 0;width:max-content}
 .hb table.ct td.now input{border:2px solid var(--red);font-weight:bold;color:var(--red);background:#fbeccb}  /* 赤い枠の中は「暦」の予定がある日と同じ色（2026-12-05-31） */
+/* 出発時刻の下の「前半」「後半」（2026-12-05-41） */
+.hb table.ct tfoot td{border-top:0;padding-top:6px}
+.hb table.ct td.dhk{display:table-cell;white-space:nowrap}
+.hb table.ct td.dhk button{display:block;width:4.6em;margin:0 auto 4px;border:1px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font-size:13px;padding:4px 0}
+.hb table.ct td.dhk button.on{background:var(--ink);color:#fff;font-weight:bold}
+@media (max-width:899px){ .hb table.ct td.dhk button{width:3.6em;font-size:12px} }
 /* 出発時刻の列（自動で出すので書けない。灰色の枠） */
 .hb table.ct th.dep, .hb table.ct td.dep{border-left:1px solid #d3d8e0;padding-left:14px}
 .hb table.ct td.dep .dv{display:inline-block;box-sizing:border-box;font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #e3e6eb;border-radius:8px;padding:6px 4px;font-size:15px;line-height:1.3;text-align:center;background:#f3f4f6;color:var(--text);min-height:2.2em}
@@ -622,7 +628,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-40';
+const APP_VERSION = '2026-12-05-41';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -669,7 +675,7 @@ document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70,
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null,
 };
 let loggedIn = false;
 
@@ -763,6 +769,7 @@ const lbHtml = (labels) => labels.map(l => `<span class="lb${l.r?' r':''}">（${
 
 // ===== 画面の切り替え =====
 function setView(v){
+  if (v === 'cho' && S.view !== 'cho') S.depHalf = null;  // 「勤」を開き直したら出発時刻は今日の方に戻す
   S.view = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   try { LS && LS.setItem('marusora-yotei-view', v); } catch(e){}
@@ -1131,16 +1138,27 @@ function depTime(am){
 }
 // 朝づとめ（1日〜15日）を書き直したら、出発時刻もその場で変える
 document.addEventListener('input', e => {
-  const i = e.target; if (!i.matches || !i.matches('#choBody input[data-field="am_' + (new Date().getDate() >= 16 ? 'second' : 'first') + '"]')) return;
+  const i = e.target; if (!i.matches || !i.matches('#choBody input[data-field="am_' + depHalfNow() + '"]')) return;
   const d = i.closest('tr').querySelector('td.dep .dv'); if (d) d.textContent = depTime(i.value);
 });
+function depHalfNow(){ return S.depHalf || (new Date().getDate() >= 16 ? 'second' : 'first'); }
+// 「前半」「後半」を押したら、12か月の出発時刻をその朝づとめから出し直す（書きかけの時刻はそのまま使う）
+function setDepHalf(h){
+  S.depHalf = h;
+  document.querySelectorAll('#choBody tr').forEach(tr => {
+    const i = tr.querySelector('input[data-field="am_' + h + '"]'), d = tr.querySelector('td.dep .dv');
+    if (i && d) d.textContent = depTime(i.value);
+  });
+  document.querySelectorAll('[data-act="dephalf"]').forEach(b => b.classList.toggle('on', b.dataset.h === h));
+}
 function choHtml(){
   let rows = '';
   const now = new Date(), nm = now.getMonth() + 1, nk = now.getDate() >= 16 ? 'second' : 'first';  // 今日に当たる月と前半・後半
+  const dh = S.depHalf || nk;  // 出発時刻をどちらの朝づとめから出すか（はじめは今日の方。下の「前半」「後半」で切り替え。2026-12-05-41）
   for (let m = 1; m <= 12; m++){
     const c = S.chotome[m] || {};
     const inp = k => `<td${m === nm && k.endsWith(nk) ? ' class="now"' : ''}><input type="text" inputmode="decimal" data-month="${m}" data-field="${k}" value="${esc(k.startsWith('pm') ? pm24(c[k]) : (c[k]||''))}"></td>`;
-    rows += `<tr${m === nm ? ' class="now"' : ''}><td class="m">${m}月${m === nm ? '<span class="nowtag">今日</span>' : ''}</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}<td class="dep${m === nm ? ' now' : ''}"><span class="dv">${esc(depTime(c['am_' + nk]))}</span></td></tr>`;
+    rows += `<tr${m === nm ? ' class="now"' : ''}><td class="m">${m}月${m === nm ? '<span class="nowtag">今日</span>' : ''}</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}<td class="dep${m === nm ? ' now' : ''}"><span class="dv">${esc(depTime(c['am_' + dh]))}</span></td></tr>`;
   }
   return `<div class="hb one">
   <div class="stitle">月別 朝づとめ・夕づとめ時間</div>
@@ -1148,7 +1166,8 @@ function choHtml(){
     <div class="hcard">
       <div style="overflow-x:auto"><table class="ct">
         <thead><tr><th>月</th><th>朝づとめ<small>1日〜15日</small></th><th>夕づとめ<small>1日〜15日</small></th><th>朝づとめ<small>16日〜末日</small></th><th>夕づとめ<small>16日〜末日</small></th><th class="dep">出発<small>時刻</small></th></tr></thead>
-        <tbody id="choBody">${rows}</tbody></table></div>
+        <tbody id="choBody">${rows}</tbody>
+        <tfoot><tr><td colspan="5"></td><td class="dep dhk"><button type="button" data-act="dephalf" data-h="first" class="${dh==='first'?'on':''}">前半</button><button type="button" data-act="dephalf" data-h="second" class="${dh==='second'?'on':''}">後半</button></td></tr></tfoot></table></div>
       <button type="button" class="save" data-act="hcsave">保存する</button>
       <div class="msg" id="hcMsg"></div>
     </div>
@@ -1666,6 +1685,7 @@ document.addEventListener('click', async ev => {
       case 'edel': return delRow('marusora_events', card, 'evMsg', 2);
       case 'hfsave': return saveHonbuFest();
       case 'hcsave': return saveHonbuCho();
+      case 'dephalf': return setDepHalf(a.dataset.h);
       case 'hfadd': { document.getElementById('festRows').insertAdjacentHTML('beforeend', festRowHtml(null)); const r = document.querySelectorAll('#festRows .frow'); r[r.length-1].querySelector('input').focus(); return; }
       case 'eadd': return addCard('evList', 'e');
       // 上の帯の「閉じる」：手帳を閉じて表紙に戻るだけ。ログインは残すので、梅鉢→題名ですぐ開ける（2026-12-04-26。利用者の希望。それまでは「ログアウト」だったので、押すたびに番号を聞かれた）
