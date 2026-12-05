@@ -384,8 +384,7 @@ table.cm th.r{color:var(--red)}
 table.cm td{text-align:center;font-size:14px;color:var(--ink);padding:2px 0;cursor:pointer;position:relative;line-height:1.3}
 table.cm td.r{color:var(--red)}
 table.cm td.e{cursor:default}
-table.cm td.today span{background:var(--ink);color:#fff;border-radius:50%;display:inline-block;width:1.6em;height:1.6em;line-height:1.6em}
-table.cm td.today.r span{background:var(--red)}
+table.cm td.today{box-shadow:inset 0 0 0 2px var(--red);color:var(--red);font-weight:bold}  /* 今日は丸でなく、日付の枠を赤い罫線で囲む（2026-12-05-32。勤と同じ見せ方） */
 table.cm td.has{background:#fbeccb}  /* 予定がある日は点でなく薄い色で塗る（2026-12-05-8。利用者の希望。それまでは下に点） */
 /* 「暦」は薄い色の縦・横の罫線で日にちを区切る（曜日の行の下も。2026-12-05-7。利用者の希望） */
 table.cm td{border:1px solid #e3e6eb}
@@ -607,7 +606,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-31';
+const APP_VERSION = '2026-12-05-32';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
