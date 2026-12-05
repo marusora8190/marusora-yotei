@@ -433,7 +433,9 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 .dlg .btns button.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
 
 /* ---------- 本部祭典日・本部お勤め時間（①と同じ形。2026-12-02） ---------- */
-.hb .stitle{font-size:18px;font-weight:bold;color:var(--ink);margin:4px 2px 8px}
+.hb .stitle{font-size:18px;font-weight:bold;color:var(--ink);margin:4px 2px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hb .dusync{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:bold;white-space:nowrap}
+.hb .dusync:disabled{opacity:.5}  /* 「①から写し直す」（2026-12-05-2） */
 .hb .info{background:#eef3fb;border:1px solid #cfdcf0;color:#2c3e5c;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.6;margin-bottom:12px}
 .hb .cards{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .hb .hcard{flex:1 1 0;min-width:280px;background:var(--paper);border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:16px 14px}
@@ -536,7 +538,7 @@ table.cm td.has::after{content:"";position:absolute;left:50%;bottom:0;width:4px;
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-1';
+const APP_VERSION = '2026-12-05-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1070,8 +1072,7 @@ function honbuHtml(){
     rows += `<tr><td class="m">${m}月</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}</tr>`;
   }
   return `<div class="hb">
-  <div class="stitle">本部祭典日・本部お勤め時間</div>
-  <div class="info">左（スマホは上）は本部の年間祭典日、右（スマホは下）は「月の予定表」の上に出る「朝づとめ・夕づとめ」の時刻です（前半1日〜15日・後半16日〜月末日ごとに月別設定）。祭典名・日付・時間はすべて変更できます。変更後は、それぞれの「保存する」ボタンを押してください。<br>日付は「1月26日」のように、毎月のものは「毎月26日」と書きます。祭典名を空にして保存すると、その行を消します。①神殿奉仕当番表とは別に、この手帳の中に持っています（①を直しても、ここは変わりません）。</div>
+  <div class="stitle">本部祭典日・本部お勤め時間<button type="button" class="dusync" data-act="hsync">①から写し直す</button></div>
   <div class="cards">
     <div class="hcard">
       <div class="ctitle">📌 本部祭典日</div>
@@ -1111,6 +1112,47 @@ async function saveHonbuFest(){
   for (const id of dels){ const { error } = await sb.from('marusora_festivals').delete().eq('id', id); if (error) return msg('hfMsg', '消せませんでした：' + error.message, false); }
   await loadMasters(); await render();
   msg('hfMsg', '保存しました ✓', true);
+}
+// 「①から写し直す」（祭・勤。2026-12-05-2。利用者の希望）：①の読み出し口（marusora-roster の ?what=honbu）から
+// ①admin.html の「本部祭典日・本部お勤め時間」をもらい、⑧の marusora_festivals・marusora_chotome_times を①のとおりに全部入れ替える
+async function syncHonbuFromToban(btn){
+  if (!confirm('①神殿奉仕当番表（管理者）の「本部祭典日・本部お勤め時間」を取ってきて、⑧の祭典日とお勤め時間を①のとおりに全部入れ替えます。\n⑧で直したところは①のとおりに戻ります。よろしいですか？')) return;
+  btn.disabled = true; btn.textContent = '写しています…';
+  try {
+    const { data: ses } = await sb.auth.getSession();
+    const token = ses && ses.session && ses.session.access_token;
+    if (!token) throw new Error('ログインが切れています');
+    const res = await fetch(ROSTER_URL + '?what=honbu', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+    if (!res.ok) throw new Error('①から受け取れませんでした（' + res.status + '）');
+    const got = await res.json();
+    // 祭典日：①の「1月26日」「毎月26日」を⑧の形（月・日）に直す。読めない日付は飛ばして知らせる
+    const fest = [], bad = [];
+    (got.festivals || []).forEach(f => {
+      const name = String(f.name || '').trim(); if (!name) return;
+      const pd = parseFestDate(f.date);
+      if (!pd || pd.day < 1 || pd.day > 31 || (pd.month && (pd.month < 1 || pd.month > 12))) { bad.push(`${name}（${f.date}）`); return; }
+      fest.push({ name, month: pd.month, day: pd.day, time: String(f.time || '').trim(), sort_order: fest.length + 1 });
+    });
+    const cho = (got.chotome || []).filter(r => r.month >= 1 && r.month <= 12)
+      .map(r => ({ month: r.month, am_first: z2h(r.am_first), pm_first: z2h(r.pm_first), am_second: z2h(r.am_second), pm_second: z2h(r.pm_second) }));
+    if (!fest.length && !cho.length) throw new Error('①の祭典日もお勤め時間も空でした');
+    if (fest.length){
+      const { error: e1 } = await sb.from('marusora_festivals').delete().not('id', 'is', null);
+      if (e1) throw e1;
+      const { error: e2 } = await sb.from('marusora_festivals').insert(fest);
+      if (e2) throw e2;
+    }
+    if (cho.length){
+      const { error } = await sb.from('marusora_chotome_times').upsert(cho);
+      if (error) throw error;
+    }
+    await loadMasters(); await render();
+    alert(`①から写し直しました。\n本部祭典日：${fest.length}件${got.festivalsFrom === 'defaults' ? '（①は表に保存されていないので、①の管理者画面に出ている初期値）' : ''}\nお勤め時間：${cho.length}か月分` + (bad.length ? `\n日付が読めず写さなかったもの：${bad.join('、')}` : ''));
+  } catch (e) {
+    alert('写し直せませんでした：' + (e && e.message ? e.message : e));
+  } finally {
+    btn.disabled = false; btn.textContent = '①から写し直す';
+  }
 }
 async function saveHonbuCho(){
   const by = {};
@@ -1432,7 +1474,7 @@ function settingsHtml(){
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。点（・）は予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
-    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。</li>
+    <li>日曜・祝日は赤字です。祝日は⑦営繕部予定表と同じ祝日の表を使っています。<b>本部祭典日と朝づとめ・夕づとめの時刻</b>はメニューの「祭・勤」で、行事は下の「🎌 行事」で決めます。「祭・勤」の「①から写し直す」を押すと、①神殿奉仕当番表（管理者）の本部祭典日・本部お勤め時間をそのまま写します（祭典名を空にして保存するとその行を消せます。日付は「1月26日」「毎月26日」の形）。</li>
     <li><b>開き方</b>：アプリを開くと、まず手帳の表紙が出ます。梅鉢の印を押すと表紙がめくれ、次のページの「青木手帳 No.○○○○○」を押すと「月」の今日が出ます（赤い「Update」で読み直したときは表紙を出さずに前の画面へ）。<b>ログイン</b>：この端末でまだログインしていないときだけ、次のページでログインナンバー（6けた）を入れて、キーボードの「✔」（決定）か題名を押します。一度ログインすると、その端末が覚えておくので、もう聞きません。ふだんはログアウトしなくてかまいません。上の帯の「閉じる」を押すと、手帳を閉じて表紙に戻ります（ログインはそのままなので、梅鉢→題名ですぐ開けます）。ログアウトは設定の「🚪 ログアウト」だけで、押すとその端末のログインを忘れ、次は番号が要ります（ほかのスマホやパソコンはそのまま）。</li>
     <li>「青木手帳」の横の番号（No.○○○○○）は、下の「🔢 題名の横の番号」で書き換えられます。</li>
     <li>画面が古いときは、上の赤い「Update」を押してください。</li>
@@ -1560,6 +1602,7 @@ document.addEventListener('click', async ev => {
       case 'dusave': return saveDuty(a.dataset.d);
       case 'ducancel': return closeEditor();
       case 'dusync': return syncDutyFromToban(a);
+      case 'hsync': return syncHonbuFromToban(a);
       case 'miprev': return setMi(S.mi - 1);
       case 'minext': return setMi(S.mi + 1);
       case 'mijump': if (isPhone()) return setMi(Number(a.dataset.i)); return miScrollTo(Number(a.dataset.i));
