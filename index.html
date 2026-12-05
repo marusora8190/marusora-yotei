@@ -512,7 +512,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 /* 前半（1日〜15日）と後半（16日〜月末日）の間に薄い縦の罫線（夕づとめと朝づとめの間。2026-12-05-20。利用者の希望） */
 .hb table.ct th:nth-child(4), .hb table.ct td:nth-child(4){border-left:1px solid #d3d8e0;padding-left:14px}
 .hb table.ct th:nth-child(3), .hb table.ct td:nth-child(3){padding-right:14px}
-.hb table.ct tr.now td.m, .hb table.ct tr.now td.now{background:var(--today)}  /* 今日に当たる月と、前半か後半の今の方だけ薄黄色（2026-12-05-29） */
+/* 今日に当たる月と時刻：薄黄色の塗りつぶしは無し（2026-12-05-30。利用者の希望）。赤い字・赤い太枠・「今日」の印で示す */
 .hb table.ct tr.now td.m{color:var(--red)}
 .hb table.ct .nowtag{display:block;font-size:9px;line-height:1;font-weight:bold;color:#fff;background:var(--red);border-radius:6px;padding:2px 4px;margin:2px auto 0;width:max-content}
 .hb table.ct td.now input{border:2px solid var(--red);font-weight:bold;color:var(--red)}
@@ -607,7 +607,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-29';
+const APP_VERSION = '2026-12-05-30';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
