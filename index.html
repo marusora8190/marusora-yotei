@@ -608,7 +608,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-34';
+const APP_VERSION = '2026-12-05-35';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -807,7 +807,7 @@ function monthHtml(){
     <div class="mhead"><span class="ry">${rikkyoLabel(y)}</span><span class="mt">${m}月予定表</span><span class="wf"><b>${WAFU[m-1]}</b><span>${EN[m-1]}</span></span></div>
     <div class="mcols">
       <div><div class="ot"><b>本部おつとめ時間（1日〜15日）</b>${chotomeText(m,false)}</div>${c1}</div>
-      <div><div class="ot"><b>本部おつとめ時間（16日〜）</b>${chotomeText(m,true)}</div>${c2}</div>
+      <div><div class="ot"><b>本部おつとめ時間（16日〜末日）</b>${chotomeText(m,true)}</div>${c2}</div>
     </div>
   </div>`;
 }
