@@ -230,6 +230,24 @@ textarea.memo-t:focus{outline:none}
 .half button{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:5px 16px;color:var(--ink)}
 .half button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (min-width:900px){.half{display:none}}
+/* 「年」のスマホは上期（1月〜6月）・下期（7月〜12月）を上の行の右に1行で並べる。パソコンは出さない（2026-12-05-16。利用者の希望。それまでは下の行に「1月〜6月」「7月〜12月」） */
+.navrow .hk{display:inline-flex;gap:4px;margin-left:2px}
+.navrow .hk button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (min-width:900px){ .navrow .hk{display:none} }
+@media (max-width:899px){
+  .navrow:has(.hk){gap:4px;flex-wrap:nowrap}
+  .navrow:has(.hk) button{padding:5px 8px;font-size:14px}
+  .navrow:has(.hk) .ntitle{font-size:15px;margin-right:2px}
+  .navrow:has(.hk) .cur{min-width:0;font-size:15px;padding:0 2px}
+  .navrow:has(.hk) > *, .navrow:has(.hk) button{white-space:nowrap;flex:none}
+}
+@media (max-width:380px){  /* 狭いスマホでも1行に収める */
+  .navrow:has(.hk){gap:3px}
+  .navrow:has(.hk) button{padding:4px 6px;font-size:13px}
+  .navrow:has(.hk) .ntitle{font-size:13px;margin-right:0}
+  .navrow:has(.hk) .cur{font-size:13px;padding:0}
+  .navrow .hk{gap:3px;margin-left:0}
+}
 .ywrap{overflow:visible}
 table.yt{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
 table.yt th,table.yt td{border:1px solid #c9ced6;font-size:11px;padding:1px 2px;height:40px;vertical-align:top}
@@ -564,7 +582,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-15';
+const APP_VERSION = '2026-12-05-16';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -859,8 +877,7 @@ function yearHtml(){
     body += tr + '</tr>';
   }
   return `
-  <div class="navrow"><span class="ntitle">年間計画</span><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
-  <div class="half"><button data-act="h0" class="${S.half===0?'on':''}">1月〜6月</button><button data-act="h1" class="${S.half===1?'on':''}">7月〜12月</button></div>
+  <div class="navrow"><span class="ntitle">年間計画</span><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button><span class="hk"><button data-act="h0" class="${S.half===0?'on':''}">上期</button><button data-act="h1" class="${S.half===1?'on':''}">下期</button></span></div>
   <div class="paper">
     <div class="ywrap"><table class="yt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
