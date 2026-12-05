@@ -512,7 +512,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 /* 前半（1日〜15日）と後半（16日〜月末日）の間に薄い縦の罫線（夕づとめと朝づとめの間。2026-12-05-20。利用者の希望） */
 .hb table.ct th:nth-child(4), .hb table.ct td:nth-child(4){border-left:1px solid #d3d8e0;padding-left:14px}
 .hb table.ct th:nth-child(3), .hb table.ct td:nth-child(3){padding-right:14px}
-.hb table.ct input{width:4.6em;border:1px solid #d9dde3;border-radius:8px;padding:6px 4px;font-size:15px;text-align:center;background:#fff;color:var(--text)}
+.hb table.ct input{font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #d9dde3;border-radius:8px;padding:6px 4px;font-size:15px;text-align:center;background:#fff;color:var(--text)}
 .hb .save{margin-top:12px;background:#2f3b24;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-size:15px;font-weight:bold}
 .hb .addf{margin:4px 0 0;border:1px dashed #b9c0cc;background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink);font-size:13px}
 .hb .msg{min-height:20px;font-size:13px;margin-top:8px}
@@ -603,7 +603,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-25';
+const APP_VERSION = '2026-12-05-26';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -724,9 +724,15 @@ function labelsFor(day){
   return out;
 }
 const isRed = day => parse(day).getDay() === 0 || S.holidays.has(day);
+// 夕づとめは⑧の画面では24時間の書き方で出す（5:00 → 17:00。①やデータベースの中身はそのまま。2026-12-05-26）
+function pm24(v){
+  const t = String(v || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').trim();
+  const r = t.match(/^(\d{1,2}):(\d{2})$/); if (!r) return t;
+  const h = Number(r[1]); return (h >= 1 && h < 12 ? h + 12 : h) + ':' + r[2];
+}
 function chotomeText(m, second){
   const c = S.chotome[m]; if (!c) return '';
-  return second ? `朝${c.am_second}　夕${c.pm_second}` : `朝${c.am_first}　夕${c.pm_first}`;
+  return second ? `朝${c.am_second}　夕${pm24(c.pm_second)}` : `朝${c.am_first}　夕${pm24(c.pm_first)}`;
 }
 // 予定の文字は全部青（2026-11-30-14〜。色を選ぶボタンはやめた）。
 // 前の版で付けた色の印 {{赤|…}} などは、画面では外して文字だけ出す（データベースの中身は、書き直して保存したときに印の無い文になる）
@@ -1098,7 +1104,7 @@ function choHtml(){
   let rows = '';
   for (let m = 1; m <= 12; m++){
     const c = S.chotome[m] || {};
-    const inp = k => `<td><input type="text" inputmode="decimal" data-month="${m}" data-field="${k}" value="${esc(c[k]||'')}"></td>`;
+    const inp = k => `<td><input type="text" inputmode="decimal" data-month="${m}" data-field="${k}" value="${esc(k.startsWith('pm') ? pm24(c[k]) : (c[k]||''))}"></td>`;
     rows += `<tr><td class="m">${m}月</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}</tr>`;
   }
   return `<div class="hb one">
@@ -1139,7 +1145,9 @@ async function saveHonbuFest(){
 async function saveHonbuCho(){
   const by = {};
   document.querySelectorAll('#choBody input[data-month]').forEach(i => {
-    const m = Number(i.dataset.month); (by[m] = by[m] || { month: m })[i.dataset.field] = z2h(i.value);
+    const m = Number(i.dataset.month); const f = i.dataset.field, v = z2h(i.value), old = (S.chotome[m] || {})[f] || '';
+    // 夕づとめは見た目が同じなら元の書き方のまま保存（①から写した中身と食い違わないように）
+    (by[m] = by[m] || { month: m })[f] = f.startsWith('pm') ? (pm24(old) === pm24(v) ? old : pm24(v)) : v;
   });
   const rows = Object.values(by);
   const { error } = await sb.from('marusora_chotome_times').upsert(rows);
