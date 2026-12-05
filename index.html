@@ -102,7 +102,7 @@ header.top .sp{flex:1}
 .outbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:bold;white-space:nowrap}
 .updbtn{background:#d6293b;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:bold}
 nav.tabs{display:flex}
-nav.tabs button{flex:1 1 auto;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 0;font-size:min(11px, 2.9vw);white-space:nowrap;letter-spacing:-.4px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav.tabs button{flex:1 1 auto;min-width:0;border:0;background:none;color:#cfd6e3;padding:6px 0;font-size:min(12px, 3.2vw);white-space:nowrap;letter-spacing:-.4px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav.tabs button.on{color:#fff;font-weight:bold}
 @media (max-width:899px){
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 8px rgba(0,0,0,.15)}
@@ -113,7 +113,7 @@ nav.tabs button.on{color:#fff;font-weight:bold}
   header.top .sp{display:none}
   header.top .ttl{min-width:160px}
   nav.tabs{flex:1;justify-content:center;gap:12px}
-  nav.tabs button{flex:none;flex-direction:row;gap:6px;font-size:15px;padding:6px 14px;border-radius:6px}
+  nav.tabs button{flex:none;flex-direction:row;gap:6px;font-size:16px;padding:6px 14px;border-radius:6px}
   nav.tabs button.on{background:rgba(255,255,255,.16)}
 }
 main{max-width:1180px;margin:0 auto;padding:10px}
@@ -593,7 +593,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
       <button data-v="cal">暦</button>
       <button data-v="honbu">祭</button>
       <button data-v="cho">勤</button>
-      <button data-v="duty">当番</button>
+      <button data-v="duty">当</button>
       <button data-v="age">歳</button>
       <button data-v="mi">み</button>
       <button data-v="settings">設定</button>
@@ -608,7 +608,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-35';
+const APP_VERSION = '2026-12-05-36';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1458,7 +1458,7 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
-    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間、「当番」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
