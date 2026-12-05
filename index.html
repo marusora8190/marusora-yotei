@@ -124,7 +124,7 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .navrow{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 10px}
 .navrow button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:15px;font-weight:bold}
 .navrow .cur{min-width:120px;text-align:center;font-weight:bold;color:var(--ink);font-size:16px}
-/* 「年」の画面：紙の中の題名の行（○○○○　年間当番表・マスを押すと書けます）を外し、「年間当番表」を上の ◀ の左へ（2026-12-05-11。利用者の希望） */
+/* 「年」の画面：紙の中の題名の行（○○○○　年間当番表・マスを押すと書けます）を外し、題名を上の ◀ の左へ（2026-12-05-11。利用者の希望。字は「年間計画」＝2026-12-05-13〜） */
 .navrow .ntitle{font-size:18px;font-weight:bold;color:var(--ink);white-space:nowrap;margin-right:8px}
 @media (min-width:900px){ .navrow .ntitle{font-size:22px} }
 @media (max-width:420px){ .navrow .ntitle{font-size:16px;margin-right:2px} .navrow .ntitle ~ .cur{min-width:84px} }
@@ -558,7 +558,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-12';
+const APP_VERSION = '2026-12-05-13';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -853,7 +853,7 @@ function yearHtml(){
     body += tr + '</tr>';
   }
   return `
-  <div class="navrow"><span class="ntitle">年間当番表</span><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
+  <div class="navrow"><span class="ntitle">年間計画</span><button data-act="yprev">◀</button><span class="cur">${y}年</span><button data-act="ynext">▶</button><button data-act="ytoday">今年</button></div>
   <div class="half"><button data-act="h0" class="${S.half===0?'on':''}">1月〜6月</button><button data-act="h1" class="${S.half===1?'on':''}">7月〜12月</button></div>
   <div class="paper">
     <div class="ywrap"><table class="yt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
