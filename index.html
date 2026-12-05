@@ -517,12 +517,24 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb table.ct tr.now td.m{color:var(--red)}
 .hb table.ct .nowtag{display:block;font-size:9px;line-height:1;font-weight:bold;color:#fff;background:var(--red);border-radius:6px;padding:2px 4px;margin:2px auto 0;width:max-content}
 .hb table.ct td.now input{border:2px solid var(--red);font-weight:bold;color:var(--red);background:#fbeccb}  /* 赤い枠の中は「暦」の予定がある日と同じ色（2026-12-05-31） */
+/* 出発時刻の列（自動で出すので書けない。灰色の枠） */
+.hb table.ct th.dep, .hb table.ct td.dep{border-left:1px solid #d3d8e0;padding-left:14px}
+.hb table.ct td.dep .dv{display:inline-block;box-sizing:border-box;font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #e3e6eb;border-radius:8px;padding:6px 4px;font-size:15px;line-height:1.3;text-align:center;background:#f3f4f6;color:var(--text);min-height:2.2em}
+.hb table.ct td.dep.now .dv{border:2px solid var(--red);font-weight:bold;color:var(--red);background:#fbeccb}
 .hb table.ct input{font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #d9dde3;border-radius:8px;padding:6px 4px;font-size:15px;text-align:center;background:#fff;color:var(--text)}
 .hb .save{margin-top:12px;background:#2f3b24;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-size:15px;font-weight:bold}
 .hb .addf{margin:4px 0 0;border:1px dashed #b9c0cc;background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink);font-size:13px}
 .hb .msg{min-height:20px;font-size:13px;margin-top:8px}
 .hb .msg.ok{color:var(--ok)} .hb .msg.ng{color:var(--red)}
-@media (max-width:899px){ .hb table.ct input{width:3.9em;font-size:14px} .hb table.ct th{font-size:12px} }
+@media (max-width:899px){ .hb table.ct input, .hb table.ct td.dep .dv{width:3.9em;font-size:14px} .hb table.ct th{font-size:12px} }
+/* スマホ：出発の列が入るように、すき間と枠を少し細く（2026-12-05-37） */
+@media (max-width:899px){
+  .hb table.ct input, .hb table.ct td.dep .dv{width:3.45em}
+  .hb table.ct th:nth-child(4), .hb table.ct td:nth-child(4), .hb table.ct th.dep, .hb table.ct td.dep{padding-left:6px}
+  .hb table.ct th:nth-child(3), .hb table.ct td:nth-child(3){padding-right:6px}
+  .hb table.ct td, .hb table.ct th{padding-left:2px;padding-right:2px}
+  .hb table.ct th small{font-size:10px;letter-spacing:-.5px}
+}
 
 /* ---------- 設定 ---------- */
 .set details{background:var(--paper);border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);margin-bottom:10px}
@@ -608,7 +620,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-36';
+const APP_VERSION = '2026-12-05-37';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1105,20 +1117,32 @@ function festHtml(){
     </div>
   </div></div>`;
 }
+// 出発時刻＝1日〜15日の朝づとめの1時間10分前（自動。2026-12-05-37。利用者の希望）
+function depTime(am){
+  const t = String(am || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/：/g, ':').trim();
+  const r = t.match(/^(\d{1,2}):(\d{2})$/); if (!r) return '';
+  let x = Number(r[1]) * 60 + Number(r[2]) - 70; if (x < 0) x += 24 * 60;
+  return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+}
+// 朝づとめ（1日〜15日）を書き直したら、出発時刻もその場で変える
+document.addEventListener('input', e => {
+  const i = e.target; if (!i.matches || !i.matches('#choBody input[data-field="am_first"]')) return;
+  const d = i.closest('tr').querySelector('td.dep .dv'); if (d) d.textContent = depTime(i.value);
+});
 function choHtml(){
   let rows = '';
   const now = new Date(), nm = now.getMonth() + 1, nk = now.getDate() >= 16 ? 'second' : 'first';  // 今日に当たる月と前半・後半
   for (let m = 1; m <= 12; m++){
     const c = S.chotome[m] || {};
     const inp = k => `<td${m === nm && k.endsWith(nk) ? ' class="now"' : ''}><input type="text" inputmode="decimal" data-month="${m}" data-field="${k}" value="${esc(k.startsWith('pm') ? pm24(c[k]) : (c[k]||''))}"></td>`;
-    rows += `<tr${m === nm ? ' class="now"' : ''}><td class="m">${m}月${m === nm ? '<span class="nowtag">今日</span>' : ''}</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}</tr>`;
+    rows += `<tr${m === nm ? ' class="now"' : ''}><td class="m">${m}月${m === nm ? '<span class="nowtag">今日</span>' : ''}</td>${inp('am_first')}${inp('pm_first')}${inp('am_second')}${inp('pm_second')}<td class="dep${m === nm && nk === 'first' ? ' now' : ''}"><span class="dv">${esc(depTime(c.am_first))}</span></td></tr>`;
   }
   return `<div class="hb one">
   <div class="stitle">月別 朝づとめ・夕づとめ時間</div>
   <div class="cards">
     <div class="hcard">
       <div style="overflow-x:auto"><table class="ct">
-        <thead><tr><th>月</th><th>朝づとめ<small>1日〜15日</small></th><th>夕づとめ<small>1日〜15日</small></th><th>朝づとめ<small>16日〜末日</small></th><th>夕づとめ<small>16日〜末日</small></th></tr></thead>
+        <thead><tr><th>月</th><th>朝づとめ<small>1日〜15日</small></th><th>夕づとめ<small>1日〜15日</small></th><th>朝づとめ<small>16日〜末日</small></th><th>夕づとめ<small>16日〜末日</small></th><th class="dep">出発<small>時刻</small></th></tr></thead>
         <tbody id="choBody">${rows}</tbody></table></div>
       <button type="button" class="save" data-act="hcsave">保存する</button>
       <div class="msg" id="hcMsg"></div>
