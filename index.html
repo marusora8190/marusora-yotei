@@ -525,10 +525,11 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 @media (max-width:899px){ .hb table.ct td.dhk button{width:3.6em;font-size:12px} }
 /* 出発時刻の列（自動で出すので書けない。灰色の枠） */
 .hb table.ct th.dep, .hb table.ct td.dep{border-left:1px solid #d3d8e0;padding-left:14px}
-.hb table.ct td.dep .dv{display:inline-block;box-sizing:border-box;font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #e3e6eb;border-radius:8px;padding:6px 4px;font-size:15px;line-height:1.3;text-align:center;background:#f3f4f6;color:var(--text);min-height:2.2em}
+.hb table.ct td.dep .dv{display:inline-block;box-sizing:border-box;font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #e3e6eb;border-radius:8px;padding:3px 4px;font-size:15px;line-height:1.3;text-align:center;background:#f3f4f6;color:var(--text)}
 .hb table.ct td.dep.now .dv{border:2px solid var(--red);font-weight:bold;color:var(--red);background:#fbeccb}
-.hb table.ct input{font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #d9dde3;border-radius:8px;padding:6px 4px;font-size:15px;text-align:center;background:#fff;color:var(--text)}
+.hb table.ct input{font-variant-numeric:tabular-nums;width:4.6em;border:1px solid #d9dde3;border-radius:8px;padding:3px 4px;line-height:1.3;font-size:15px;text-align:center;background:#fff;color:var(--text)}
 .hb .save{margin-top:12px;background:#2f3b24;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-size:15px;font-weight:bold}
+.hb .save[data-act="hcsave"]{padding:6px 18px}  /* 勤の「保存する」は少し低く（時刻の枠も上下3pxに。2026-12-05-43） */
 .hb .addf{margin:4px 0 0;border:1px dashed #b9c0cc;background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink);font-size:13px}
 .hb .msg{min-height:20px;font-size:13px;margin-top:8px}
 .hb .msg.ok{color:var(--ok)} .hb .msg.ng{color:var(--red)}
@@ -628,7 +629,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-42';
+const APP_VERSION = '2026-12-05-43';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
