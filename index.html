@@ -507,7 +507,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb table.ct{border-collapse:collapse}
 .hb table.ct th{font-weight:normal;color:var(--text);font-size:13px;padding:3px 3px;text-align:center;white-space:nowrap;line-height:1.3}
 .hb table.ct th small{display:block;font-size:11px;color:var(--sub)}
-.hb table.ct td{padding:3px 3px;border-top:1px solid #e6e8ec}
+.hb table.ct td{padding:3px 3px;border-top:1px solid #e6e8ec;text-align:center}
 .hb table.ct td.m{font-weight:bold;font-size:14px;text-align:center;white-space:nowrap}
 /* 前半（1日〜15日）と後半（16日〜月末日）の間に薄い縦の罫線（夕づとめと朝づとめの間。2026-12-05-20。利用者の希望） */
 .hb table.ct th:nth-child(4), .hb table.ct td:nth-child(4){border-left:1px solid #d3d8e0;padding-left:14px}
@@ -603,7 +603,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-24';
+const APP_VERSION = '2026-12-05-25';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1106,7 +1106,7 @@ function choHtml(){
   <div class="cards">
     <div class="hcard">
       <div style="overflow-x:auto"><table class="ct">
-        <thead><tr><th>月</th><th>朝づとめ<small>1日〜15日</small></th><th>夕づとめ<small>1日〜15日</small></th><th>朝づとめ<small>16日〜月末日</small></th><th>夕づとめ<small>16日〜月末日</small></th></tr></thead>
+        <thead><tr><th>月</th><th>朝づとめ<small>1日〜15日</small></th><th>夕づとめ<small>1日〜15日</small></th><th>朝づとめ<small>16日〜末日</small></th><th>夕づとめ<small>16日〜末日</small></th></tr></thead>
         <tbody id="choBody">${rows}</tbody></table></div>
       <button type="button" class="save" data-act="hcsave">保存する</button>
       <div class="msg" id="hcMsg"></div>
