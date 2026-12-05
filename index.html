@@ -628,7 +628,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-41';
+const APP_VERSION = '2026-12-05-42';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1773,6 +1773,9 @@ window.addEventListener('resize', setHdrH);
 async function showApp(toToday){
   loggedIn = true;
   try { sessionStorage.setItem('marusora-yotei-opened', '1'); } catch(e){}  // Update で読み直したときは表紙を出さない
+  // 前に閉じたときの画面が一瞬見えないように、先に「読み込み中…」にしてメニューの印も消す（2026-12-05-42）
+  document.getElementById('main').innerHTML = '<div class="loading">読み込み中…</div>';
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('on'));
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   setHdrH();
