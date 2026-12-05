@@ -266,11 +266,9 @@ table.yt td.r .w{color:var(--red)}
 table.yt td .p{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50%);text-align:center;font-size:10px;line-height:1.25;color:var(--mine);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 table.yt td.na{cursor:default}
 table.yt td.shinden{background:#e6eef7}
-table.yt td.today{background:var(--today)}
-/* 「当番」の今日は黄色でなく、マスの枠を赤い罫線で囲む（2026-12-05-33。暦・勤と同じ見せ方） */
-table.yt.duty td.today{background:none;box-shadow:inset 0 0 0 2px var(--red)}
-table.yt.duty td.today.shinden{background:#e6eef7}
-table.yt.duty td.today .w{color:var(--red);font-weight:bold}
+/* 「年」「当番」の今日は黄色でなく、マスの枠を赤い罫線で囲む（当番 2026-12-05-33、年 -34。暦・勤と同じ見せ方） */
+table.yt td.today{box-shadow:inset 0 0 0 2px var(--red)}
+table.yt td.today .w{color:var(--red);font-weight:bold}
 @media (max-width:899px){ table.yt .mcol.hide{display:none} }
 /* 日付の列はいちばん細く（2026-12-02）。そのぶん月の列が広くなる */
 table.yt thead th:first-child{width:28px}
@@ -610,7 +608,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-33';
+const APP_VERSION = '2026-12-05-34';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
