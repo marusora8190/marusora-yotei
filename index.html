@@ -389,6 +389,12 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
   table.yt td .p.n5{font-size:11px;letter-spacing:-.4px}
   table.yt td .p.n7{font-size:10px;letter-spacing:-.4px}
 }
+/* パソコンの「年」（2026-12-05-12）：行の高さを当番と同じ27pxに。メモは曜日の右の残りの幅の真ん中に1行（長いときは…で切る） */
+@media (min-width:900px){
+  table.yt:not(.duty) td, table.yt:not(.duty) tbody th{height:27px;padding-top:0;padding-bottom:0}
+  table.yt:not(.duty) td .w{font-size:12px;line-height:1.1}
+  table.yt:not(.duty) td .p{left:20px;right:2px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(15px, .98vw)}
+}
 /* パソコンの「当番」：行の高さを27pxに（2026-12-05-6。利用者の希望。それまでは58px）。
    曜日は左上のまま、名前は曜日とぶつからないよう曜日の右の残りの幅の真ん中に1行で出す */
 @media (min-width:900px){
@@ -442,10 +448,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .wplan small{font-weight:normal;color:var(--sub);margin-right:4px}
 .dlg select.dsel{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 8px;font-size:17px;background:#fff;color:var(--text)}
 .dlg input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--mine);font-weight:700}
-/* 年間計画表のメモは2行まで（2026-12-05-9。利用者の希望。それまでは1行の欄） */
-.dlg textarea#dPlan{min-height:0;height:auto;resize:none;overflow:hidden}
-table.yt td .p{white-space:pre-line}
-.wplan{white-space:pre-line}
+/* 年間計画表のメモは1行（2026-12-05-9 で2行にしたが、2026-12-05-12 で利用者の希望で1行に戻した） */
 .dlg input::placeholder,.dlg textarea::placeholder{font-weight:normal;color:#9aa1ab}
 .dlg .btns{display:flex;gap:8px;margin-top:14px}
 .dlg .btns button{flex:1;padding:11px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:16px}
@@ -555,7 +558,7 @@ table.yt td .p{white-space:pre-line}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-11';
+const APP_VERSION = '2026-12-05-12';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -971,7 +974,7 @@ function openEditor(day, focus){
     <textarea id="dBody">${esc(plainText(e.body))}</textarea>`;
   const planHtml = `
     <label for="dPlan">${fromYear ? '📆 年間計画表のメモ' : '📆 年間計画表に出すメモ'}<span class="lsub">（年間計画表と週の予定に出ます。空なら出ません）</span>${fromYear ? '' : '<button type="button" class="cpy" data-act="dcopy" data-to="plan">上と同じ文を入れる</button>'}</label>
-    <textarea id="dPlan" rows="2" placeholder="例）出張・旅行など（2行まで）">${esc(e.plan)}</textarea>`;
+    <input type="text" id="dPlan" value="${esc(String(e.plan || '').replace(/\n/g, ' '))}" placeholder="例）出張・旅行など（短く）">`;
   const ov = document.createElement('div');
   ov.className = 'ov'; ov.id = 'ov';
   ov.innerHTML = `<div class="dlg" role="dialog">
@@ -982,19 +985,16 @@ function openEditor(day, focus){
   </div>`;
   document.body.appendChild(ov);
   ov.addEventListener('click', ev => { if (ev.target === ov) dlgCancel(); });
-  const pl = document.getElementById('dPlan');
-  pl.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.ctrlKey && !ev.metaKey && pl.value.split('\n').length >= 2) ev.preventDefault(); });  // 3行目は作らない
-  pl.addEventListener('input', () => { const ls = pl.value.split('\n'); if (ls.length > 2) pl.value = ls[0] + '\n' + ls.slice(1).join(' '); });  // 貼り付けなどで3行以上になったら、2行目から後を2行目にまとめる
   const f = document.getElementById(focus === 'plan' ? 'dPlan' : 'dBody');
   if (window.matchMedia('(min-width:700px)').matches) f.focus();
 }
 function dlgDirty(){
   if (!dlgDay) return false;
   const e = S.entries.get(dlgDay) || { body:'', plan:'', color:'' };
-  return document.getElementById('dBody').value !== plainText(e.body) || document.getElementById('dPlan').value !== e.plan;
+  return document.getElementById('dBody').value !== plainText(e.body) || document.getElementById('dPlan').value !== String(e.plan || '').replace(/\n/g, ' ');
 }
-// 年間計画表のメモは2行まで（空の行は詰める。各行の前後の空白は取る。2026-12-05-9）
-function planText(v){ return String(v || '').replace(/\r/g, '').split('\n').map(t => t.trim()).filter(Boolean).slice(0, 2).join('\n'); }
+// 年間計画表のメモは1行（改行は空白にする。2026-12-05-12。2026-12-05-9〜11 は2行まで）
+function planText(v){ return String(v || '').replace(/\r/g, '').split('\n').map(t => t.trim()).filter(Boolean).join(' '); }
 function closeEditor(){ const ov = document.getElementById('ov'); if (ov) ov.remove(); dlgDay = null; }
 function dlgCancel(){ if (dlgDirty() && !confirm('書いた内容を保存せずに閉じますか？')) return; closeEditor(); }
 async function dlgSave(move){
@@ -1403,7 +1403,7 @@ function settingsHtml(){
     <li><b>書く画面</b>：月の予定表・週の予定・カレンダーから開くと「📅 予定」が上、その下に「📆 年間計画表に出すメモ」が出ます。年間計画表から開くと「📆 年間計画表のメモ」が上、その下に「📅 月の予定表に出すメモ」が出ます。「上と同じ文を入れる」で上の欄の文を写せます。</li>
     <li><b>週の予定</b>には、予定と年間計画表のメモの両方が出ます（同じ文が予定に書いてあるときは1回だけ）。</li>
     <li><b>当番</b>（年間当番表）：①神殿奉仕当番表の当番表から写した名前を、年間計画表と同じ表で出します。マスを押すと、27名の名前の一覧から選んで直せます。①の当番表や名簿は、⑧を開くたびに自動で取ってきて①のとおりに直します（⑧で直した名前も、次に開いたときに①の名前に戻ります。名前を直すときは①で直してください）。</li>
-    <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表のメモ」を書けます（2行まで。改行するとマスの中も2行で出ます）。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
+    <li><b>年間計画表</b>：マスを押すと、その日の「年間計画表のメモ」を書けます。スマホは「1月〜6月」「7月〜12月」で切り替えます。</li>
     <li>書いた文字は、青の太字で出します。</li>
     <li><b>カレンダー</b>：手帳と同じ2年半（今年の1月〜再来年の6月）のカレンダーです。日にちを押すとその日の予定を書けます。月の数字を押すと、その月の「月の予定表」を開きます。薄い色で塗った日は、予定がある日です。</li>
     <li>「月の予定表」と「週の予定」の予定は同じものです。どちらで書いても両方に出ます。</li>
@@ -1543,7 +1543,7 @@ document.addEventListener('click', async ev => {
       case 'dsave': return dlgSave(0);
       case 'dcopy': {
         const ed = document.getElementById('dBody'), pl = document.getElementById('dPlan');
-        if (a.dataset.to === 'plan'){ pl.value = planText(ed.value); }  // 予定の初めの2行（2026-12-05-9）
+        if (a.dataset.to === 'plan'){ pl.value = planText(ed.value); }  // 予定を1行にして入れる
         else { ed.value = pl.value; }
         return;
       }
