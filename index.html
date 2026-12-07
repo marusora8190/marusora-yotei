@@ -665,7 +665,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-8';
+const APP_VERSION = '2026-12-07-9';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1289,7 +1289,8 @@ function rotHtml(last){
   const days = []; for (let d = 26; d <= last; d++) days.push(d); for (let d = 1; d <= 25; d++) days.push(d);
   const td = rotToday(), nd = td.col === last ? td.d : 0;  // この列に今日があればその日
   // 見出しの「○日」は選ぶ欄（31日・30日・29日・28日。はじめは今日の列。2026-12-07-7。利用者の希望）
-  const sel = `<select id="rotSel" aria-label="前の月の末日">${[31,30,29,28].map(n => `<option value="${n}"${n === last ? ' selected' : ''}>${n}日</option>`).join('')}</select>`;
+  // いちばん上は「自動（○日）」＝今日に当たる日（2026-12-07-9。利用者の希望）。S.rotCol が空なら自動
+  const sel = `<select id="rotSel" aria-label="前の月の末日"><option value="auto"${S.rotCol == null ? ' selected' : ''}>自動（${rotToday().col}日）</option>${[31,30,29,28].map(n => `<option value="${n}"${S.rotCol === n ? ' selected' : ''}>${n}日</option>`).join('')}</select>`;
   return `<table class="rt${nd ? ' hasnow' : ''}"><thead><tr><th colspan="2">${sel}</th></tr></thead><tbody>${days.map((d, i) =>
     `<tr${d === nd ? ' class="now"' : ''}><td class="rd">${d}日</td><td class="rk">${ROT[i % 7]}</td></tr>`).join('')}</tbody></table>`;
 }
@@ -1320,8 +1321,8 @@ document.addEventListener('change', e => {
 // 26日〜25日の表の見出しで列（前の月の末日）を選んだら、その表に差し替える
 document.addEventListener('change', e => {
   if (e.target.id !== 'rotSel') return;
-  S.rotCol = Number(e.target.value);
-  const b = document.getElementById('rotBox'); if (b) b.innerHTML = rotHtml(S.rotCol);
+  S.rotCol = e.target.value === 'auto' ? null : Number(e.target.value);
+  const b = document.getElementById('rotBox'); if (b) b.innerHTML = rotHtml(S.rotCol || rotToday().col);
 });
 // 係数を書いている間も、表の油量をその場で出し直す（保存は「保存する」で）
 document.addEventListener('input', e => {
@@ -1642,7 +1643,7 @@ function settingsHtml(){
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）、「他」は使用油量の表と26日〜25日の表です。</li>
-    <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。下は26日〜翌月25日の表です。見出しの「○日」は前の月の末日で、31日・30日・29日・28日から選べます（開いたときは今日に当たる日。1日〜25日は前の月の末日、26日〜月末は今月の末日）。今日に当たるところを赤い枠で囲みます。</li>
+    <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。下は26日〜翌月25日の表です。見出しの「○日」は前の月の末日で、「自動（○日）」か31日・30日・29日・28日から選べます（「自動」は今日に当たる日で、日が変わると自動で変わります。1日〜25日は前の月の末日、26日〜月末は今月の末日。開いたときは「自動」）。今日に当たるところを赤い枠で囲みます。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
