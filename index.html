@@ -577,11 +577,13 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 /* 「他」のおさがり時刻（2026-12-07-13）：PDFと同じく左に1〜6月・右に7〜12月。罫線はくっきり。今日の行は赤い太枠 */
 .hb.oth .hcard.osa{margin-top:12px}
 .hb .osah{text-align:center;font-size:18px;margin:0 0 10px;color:var(--text);letter-spacing:.1em}
-.hb .osacols{display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.hb .osacols{display:flex;gap:12px;justify-content:center;align-items:flex-start}
+/* 横はカードいっぱいに広げ、行は低く（2026-12-07-15。利用者の希望） */
+.hb .osacols table.osat{flex:1 1 0;width:100%}
 .hb table.osat{border-collapse:collapse;font-size:15px;border:2px solid #4a4f58}
-.hb table.osat td{border:1px solid #4a4f58;padding:3px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb table.osat td{border:1px solid #4a4f58;padding:1px 8px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hb table.osat tr.mtop td{border-top:2px solid #4a4f58}
-.hb table.osat td.om{text-align:center;line-height:1.2;padding:3px 6px;width:1.6em}
+.hb table.osat td.om{text-align:center;line-height:1.15;padding:0 4px;width:1.6em}
 .hb table.osat td.om.cur{color:var(--red);font-weight:bold}
 .hb table.osat td.od{text-align:right;min-width:5.2em} .hb table.osat td.otm{text-align:center}
 .hb table.osat tr.now td.od, .hb table.osat tr.now td.otm{background:#fbeccb;color:var(--red);font-weight:bold;border-top:2px solid var(--red);border-bottom:2px solid var(--red)}
@@ -592,8 +594,8 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb .orow select, .hb .orow input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:16px;background:#fff;color:var(--text)}
 .hb .orow select{width:5em} .hb .orow .oed{width:7em} .hb .orow .oet{width:5em;text-align:center}
 .hb .orow .odel{border:1px solid #e3b4b4;background:#fff;color:var(--red);border-radius:8px;padding:5px 9px;font-size:14px}
-@media (max-width:899px){ .hb .osacols{gap:6px} .hb table.osat{font-size:13px} .hb table.osat td{padding:2px 4px} .hb table.osat td.od{min-width:4.6em} }
-@media (max-width:370px){ .hb table.osat{font-size:12px} .hb table.osat td{padding:2px 3px} .hb .orow .oed{width:6em} }
+@media (max-width:899px){ .hb.oth .hcard.osa{padding:12px 6px} .hb .osacols{gap:6px} .hb table.osat{font-size:13.5px} .hb table.osat td{padding:1px 4px;line-height:1.3} .hb table.osat td.od{min-width:4.6em} }
+@media (max-width:370px){ .hb table.osat{font-size:12.5px} .hb table.osat td{padding:1px 3px} .hb .orow .oed{width:6em} }
 .hb table.rt td{border-bottom:1px solid #4a4f58;padding:3px 0;text-align:center;line-height:1.35}
 .hb table.rt td.rd, .hb table.rt td.rk{width:50%}
 /* 縦の罫線は日付の左と「よ」などの右だけ（日付と「よ」の間は無し。2026-12-07-4。利用者の希望） */
@@ -692,7 +694,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-14';
+const APP_VERSION = '2026-12-07-15';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
