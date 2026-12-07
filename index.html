@@ -564,11 +564,11 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb.oth .msg{text-align:center}
 .hb .rts{display:flex;gap:14px;justify-content:center;align-items:flex-start}
 .hb table.rt{border-collapse:collapse;font-size:14px}
-.hb table.rt th{font-weight:normal;padding:2px 0;border-bottom:1px dotted #9aa2ae}
-.hb table.rt td{border-bottom:1px dotted #c5cad3;padding:1px 0;text-align:center;line-height:1.35}
+.hb table.rt th{font-weight:normal;padding:2px 0;border-bottom:1px solid #4a4f58}
+.hb table.rt td{border-bottom:1px solid #4a4f58;padding:1px 0;text-align:center;line-height:1.35}
 .hb table.rt td.rd{width:3.6em} .hb table.rt td.rk{width:3.6em}
 /* 縦の罫線は日付の左と「よ」などの右だけ（日付と「よ」の間は無し。2026-12-07-4。利用者の希望） */
-.hb table.rt td.rd{border-left:1px dotted #c5cad3} .hb table.rt td.rk{border-right:1px dotted #c5cad3}
+.hb table.rt td.rd{border-left:1px solid #4a4f58} .hb table.rt td.rk{border-right:1px solid #4a4f58}  /* 罫線は全部くっきりした実線（2026-12-07-5。利用者の希望） */
 .hb table.rt td.end{background:#ffff00}
 @media (max-width:899px){ .hb.oth .hcard{padding:12px 8px} .hb table.oilt td{padding:9px 6px} .hb table.oilt th{font-size:13px;padding:5px 5px} .hb .rts{gap:4px} .hb table.rt{font-size:12.5px} .hb table.rt td.rd, .hb table.rt td.rk{width:2.75em;letter-spacing:-.3px} }
 @media (max-width:370px){ .hb table.rt{font-size:11.5px} .hb .rts{gap:2px} }
@@ -661,7 +661,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-4';
+const APP_VERSION = '2026-12-07-5';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
