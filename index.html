@@ -574,6 +574,26 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb table.rt th{font-weight:normal;padding:2px 0 4px;border-bottom:1px solid #4a4f58}
 .hb table.rt th select{font-size:16px;font-weight:bold;color:var(--ink);border:1px solid #b9c0cc;border-radius:8px;padding:3px 6px;background:#fff;text-align:center}
 .hb table.rt.hasnow th select{color:var(--red)}
+/* 「他」のおさがり時刻（2026-12-07-13）：PDFと同じく左に1〜6月・右に7〜12月。罫線はくっきり。今日の行は赤い太枠 */
+.hb.oth .hcard.osa{margin-top:12px}
+.hb .osah{text-align:center;font-size:18px;margin:0 0 10px;color:var(--text);letter-spacing:.1em}
+.hb .osacols{display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.hb table.osat{border-collapse:collapse;font-size:15px;border:2px solid #4a4f58}
+.hb table.osat td{border:1px solid #4a4f58;padding:3px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb table.osat tr.mtop td{border-top:2px solid #4a4f58}
+.hb table.osat td.om{text-align:center;line-height:1.2;padding:3px 6px;width:1.6em}
+.hb table.osat td.om.cur{color:var(--red);font-weight:bold}
+.hb table.osat td.od{text-align:right;min-width:5.2em} .hb table.osat td.otm{text-align:center}
+.hb table.osat tr.now td.od, .hb table.osat tr.now td.otm{background:#fbeccb;color:var(--red);font-weight:bold;border-top:2px solid var(--red);border-bottom:2px solid var(--red)}
+.hb table.osat tr.now td.od{border-left:2px solid var(--red)} .hb table.osat tr.now td.otm{border-right:2px solid var(--red)}
+.hb .osabtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px} .hb .osabtn .save{margin-top:0;padding:6px 18px}
+.hb .osanote{font-size:13px;color:var(--sub);margin:0 0 8px}
+.hb .orow{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.hb .orow select, .hb .orow input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:16px;background:#fff;color:var(--text)}
+.hb .orow select{width:5em} .hb .orow .oed{width:7em} .hb .orow .oet{width:5em;text-align:center}
+.hb .orow .odel{border:1px solid #e3b4b4;background:#fff;color:var(--red);border-radius:8px;padding:5px 9px;font-size:14px}
+@media (max-width:899px){ .hb .osacols{gap:6px} .hb table.osat{font-size:13px} .hb table.osat td{padding:2px 4px} .hb table.osat td.od{min-width:4.6em} }
+@media (max-width:370px){ .hb table.osat{font-size:12px} .hb table.osat td{padding:2px 3px} .hb .orow .oed{width:6em} }
 .hb table.rt td{border-bottom:1px solid #4a4f58;padding:3px 0;text-align:center;line-height:1.35}
 .hb table.rt td.rd, .hb table.rt td.rk{width:50%}
 /* 縦の罫線は日付の左と「よ」などの右だけ（日付と「よ」の間は無し。2026-12-07-4。利用者の希望） */
@@ -672,7 +692,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-12';
+const APP_VERSION = '2026-12-07-13';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -719,7 +739,7 @@ document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null,
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null, osagari: null, osaEdit: false,
 };
 let loggedIn = false;
 
@@ -743,10 +763,13 @@ async function loadMasters(){
   for (const r of [c,f,ev]) if (r.error) throw r.error;
   // 出発時刻は朝づとめの何分前か（設定の「🚶 出発時刻」で変える。どの端末でも同じ。2026-12-05-39）
   // 「他」の使用油量の係数も同じ表から読む（key＝oil_coef。はじめは13。2026-12-07-1）
-  try { const st = await sb.from('marusora_settings').select('key,value').in('key', ['dep_before_min', 'oil_coef']);
+  // 「他」のおさがり時刻も同じ表から読む（key＝osagari。中身は [{m,d,t}] の JSON。無いときは OSAGARI_DEFAULT。2026-12-07-13）
+  try { const st = await sb.from('marusora_settings').select('key,value').in('key', ['dep_before_min', 'oil_coef', 'osagari']);
     const get = k => { const r = (st.data || []).find(x => x.key === k); return r ? Number(r.value) : NaN; };
     const v = get('dep_before_min'); if (Number.isFinite(v) && v >= 0 && v < 24 * 60) S.depBefore = v;
-    const c = get('oil_coef'); if (Number.isFinite(c) && c > 0 && c < 1000) S.oilCoef = c; } catch(e){}
+    const c = get('oil_coef'); if (Number.isFinite(c) && c > 0 && c < 1000) S.oilCoef = c;
+    const o = (st.data || []).find(x => x.key === 'osagari');
+    if (o){ try { const a = JSON.parse(o.value); if (Array.isArray(a)) S.osagari = a; } catch(e){} } } catch(e){}
   S.chotome = {}; (c.data||[]).forEach(r => S.chotome[r.month] = r);
   S.festivals = f.data || []; S.events = ev.data || [];
 }
@@ -824,7 +847,7 @@ const lbHtml = (labels) => labels.map(l => `<span class="lb${l.r?' r':''}">（${
 // ===== 画面の切り替え =====
 function setView(v){
   if (v === 'cho' && S.view !== 'cho') S.depHalf = null;
-  if (v === 'other' && S.view !== 'other') S.rotCol = null;  // 「他」を開き直したら26日〜25日の表は今日の列に戻す（2026-12-07-7）  // 「勤」を開き直したら出発時刻は今日の方に戻す
+  if (v === 'other' && S.view !== 'other'){ S.rotCol = null; S.osaEdit = false; }  // 「他」を開き直したら26日〜25日の表は今日の列に戻す（2026-12-07-7）  // 「勤」を開き直したら出発時刻は今日の方に戻す
   S.view = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   try { LS && LS.setItem('marusora-yotei-view', v); } catch(e){}
@@ -1350,7 +1373,8 @@ function otherHtml(){
       <div class="msg" id="oilMsg"></div>
     </div>
     <div class="hcard" id="rotBox">${rotHtml(S.rotCol || rotToday().col)}</div>
-  </div></div>`;
+  </div>
+  <div class="hcard osa" id="osaBox">${osaHtml()}</div></div>`;
 }
 function readOilCoef(){
   const t = z2h(document.getElementById('oilCoef').value).replace(/[。．]/g, '.').trim();
@@ -1383,6 +1407,87 @@ async function saveOilCoef(){
   if (error) return msg('oilMsg', '保存できませんでした（電波を確かめてください）', false);
   S.oilCoef = v; await render();
   msg('oilMsg', `保存しました ✓（係数 ${fmtCoef(v)}）`, true);
+}
+
+// ===== 他：おさがり 時刻（利用者のPDF「おさがり 時刻」の写し。2026-12-07-13。利用者の希望。中身は「直す」で直せる） =====
+// 1行＝{ m:月, d:日（「1〜3日」「4日」など）, t:時刻 }。保存先は marusora_settings の key＝osagari（JSON。どの端末でも同じ）
+const OSAGARI_DEFAULT = [
+  [1,'1〜3日','19:30'],[1,'4日','19:00'],[1,'5〜7日','19:30'],[1,'8〜15日','19:00'],[1,'15〜24日','19:00'],[1,'25〜26日','19:30'],[1,'27〜31日','19:00'],
+  [2,'1〜15日','19:15'],[2,'16〜24日','19:15'],[2,'25日','19:45'],[2,'26日','19:30'],[2,'27〜29日','19:15'],
+  [3,'1〜15日','19:30'],[3,'16〜24日','19:45'],[3,'25日','20:15'],[3,'26日','20:00'],[3,'27〜31日','19:45'],
+  [4,'1〜15日','19:45'],[4,'16日','20:00'],[4,'17〜18日','20:30'],[4,'19〜24日','20:00'],[4,'25日','20:30'],[4,'26日','20:15'],[4,'27〜30日','20:00'],
+  [5,'1〜15日','20:15'],[5,'16〜31日','20:30'],
+  [6,'1〜15日','20:30'],[6,'16〜30日','20:30'],
+  [7,'1〜15日','20:30'],[7,'16〜31日','20:30'],
+  [8,'1〜15日','20:30'],[8,'16〜31日','20:30'],
+  [9,'1〜15日','20:15'],[9,'16〜24日','20:00'],[9,'25日','20:30'],[9,'26日','20:15'],[9,'27〜30日','20:00'],
+  [10,'1〜15日','19:45'],[10,'16〜24日','19:30'],[10,'25日','20:30'],[10,'26日','20:00'],[10,'27〜31日','19:30'],
+  [11,'1〜15日','19:15'],[11,'16〜24日','19:15'],[11,'25日','19:45'],[11,'26日','19:30'],[11,'27〜30日','19:15'],
+  [12,'1〜15日','19:00'],[12,'16〜24日','19:00'],[12,'25日','19:30'],[12,'26日','19:15'],[12,'27〜30日','19:00'],[12,'31日','19:30'],
+].map(([m, d, t]) => ({ m, d, t }));
+const osaRows = () => (S.osagari && S.osagari.length ? S.osagari : OSAGARI_DEFAULT);
+// 「1〜3日」「4日」から日の範囲を読む（今日の行に印を付けるため）
+function osaRange(d){
+  const t = z2h(String(d || '')).replace(/[~～ー－-]/g, '〜');
+  const n = t.match(/\d+/g); if (!n) return null;
+  return [Number(n[0]), Number(n[n.length > 1 && t.includes('〜') ? 1 : 0])];
+}
+function osaColHtml(months, rows, today){
+  let h = '';
+  months.forEach(m => {
+    const rs = rows.filter(r => Number(r.m) === m); if (!rs.length) return;
+    rs.forEach((r, i) => {
+      const g = osaRange(r.d), now = today.m === m && g && today.d >= g[0] && today.d <= g[1];
+      h += `<tr class="${i === 0 ? 'mtop' : ''}${now ? ' now' : ''}">${i === 0 ? `<td class="om${today.m === m ? ' cur' : ''}" rowspan="${rs.length}">${m}<br>月</td>` : ''}<td class="od">${esc(r.d)}</td><td class="otm">${esc(r.t)}</td></tr>`;
+    });
+  });
+  return `<table class="osat"><tbody>${h}</tbody></table>`;
+}
+function osaHtml(){
+  if (S.osaEdit) return osaEditHtml();
+  const t = new Date(), today = { m: t.getMonth() + 1, d: t.getDate() }, rows = osaRows();
+  return `<h3 class="osah">おさがり　時刻</h3>
+    <div class="osacols">${osaColHtml([1,2,3,4,5,6], rows, today)}${osaColHtml([7,8,9,10,11,12], rows, today)}</div>
+    <div class="osabtn"><button type="button" class="addf" data-act="osaedit">✏ 直す</button></div>
+    <div class="msg" id="osaMsg"></div>`;
+}
+function osaRowEdit(r){
+  let o = ''; for (let m = 1; m <= 12; m++) o += `<option value="${m}"${Number(r.m) === m ? ' selected' : ''}>${m}月</option>`;
+  return `<div class="orow"><select class="oem">${o}</select><input type="text" class="oed" value="${esc(r.d)}" placeholder="1〜15日"><input type="text" class="oet" value="${esc(r.t)}" placeholder="19:30" inputmode="numeric"><button type="button" class="odel" data-act="osadel" title="この行を消す">✕</button></div>`;
+}
+function osaEditHtml(){
+  return `<h3 class="osah">おさがり　時刻（直す）</h3>
+    <p class="osanote">月・日・時刻を直して「保存する」を押してください。行は「＋ 行を足す」で足し、✕で消します。保存すると月の順に並びます（同じ月の中は書いた順）。</p>
+    <div id="osaRows">${osaRows().map(osaRowEdit).join('')}</div>
+    <button type="button" class="addf" data-act="osaadd">＋ 行を足す</button>
+    <div class="osabtn"><button type="button" class="addf" data-act="osacancel">やめる</button><button type="button" class="save" data-act="osasave">保存する</button><button type="button" class="addf" data-act="osareset">PDFの中身に戻す</button></div>
+    <div class="msg" id="osaMsg"></div>`;
+}
+function osaRedraw(){ const b = document.getElementById('osaBox'); if (b) b.innerHTML = osaHtml(); }
+function osaTime(v){
+  const t = z2h(String(v || '')).replace(/[：.．]/g, ':').replace(/\s/g, '');
+  const m = t.match(/^(\d{1,2}):?(\d{2})$/); if (!m) return null;
+  const h = Number(m[1]), mi = Number(m[2]); if (h > 23 || mi > 59) return null;
+  return `${h}:${String(mi).padStart(2, '0')}`;
+}
+async function osaSave(rows){
+  const { error } = await sb.from('marusora_settings').upsert({ key: 'osagari', value: JSON.stringify(rows), updated_at: new Date().toISOString() });
+  if (error){ msg('osaMsg', '保存できませんでした（電波を確かめてください）', false); return false; }
+  S.osagari = rows; S.osaEdit = false; osaRedraw(); msg('osaMsg', '保存しました ✓', true); return true;
+}
+async function osaSaveEdit(){
+  const rows = [];
+  for (const el of document.querySelectorAll('#osaRows .orow')){
+    const d = el.querySelector('.oed').value.trim(), tv = el.querySelector('.oet').value.trim();
+    if (!d && !tv) continue;  // 日も時刻も空の行は消す
+    let dd = z2h(d).replace(/[~～ー－-]/g, '〜'); if (/\d$/.test(dd)) dd += '日';
+    if (!osaRange(dd)) return msg('osaMsg', `「${d || '（空）'}」の日が読めません（例 1〜15日・25日）`, false);
+    const t = osaTime(tv); if (!t) return msg('osaMsg', `「${tv || '（空）'}」の時刻が読めません（例 19:30）`, false);
+    rows.push({ m: Number(el.querySelector('.oem').value), d: dd, t });
+  }
+  if (!rows.length) return msg('osaMsg', '行が1つもありません', false);
+  rows.sort((a, b) => a.m - b.m);  // 月の順（同じ月の中は書いた順のまま）
+  await osaSave(rows);
 }
 
 // ===== み（みかぐらうた。手帳の「み1」〜「み4」のページの写し。2026-12-03-7） =====
@@ -1687,8 +1792,8 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
-    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）、「他」は使用油量の表と26日〜25日の表です。</li>
-    <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。下は26日〜翌月25日の表です。見出しの「○日」は前の月の末日で、「自動（○日）」か31日・30日・29日・28日から選べます（「自動」は今日に当たる日で、日が変わると自動で変わります。1日〜25日は前の月の末日、26日〜月末は今月の末日。開いたときは「自動」）。今日に当たるところを赤い枠で囲みます。</li>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）、「他」は使用油量の表・26日〜25日の表・おさがり時刻の表です。</li>
+    <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。その下は26日〜翌月25日の表です。見出しの「○日」は前の月の末日で、「自動（○日）」か31日・30日・29日・28日から選べます（「自動」は今日に当たる日で、日が変わると自動で変わります。1日〜25日は前の月の末日、26日〜月末は今月の末日。開いたときは「自動」）。今日に当たるところを赤い枠で囲みます。いちばん下は「おさがり 時刻」の表です（今日に当たる行は赤い枠。「✏ 直す」で月・日・時刻を直し、行を足したり消したりできます。どの端末でも同じになります）。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。書く画面の「📝 この週へ」で、その日の「週の予定」へ移れます（「年」で開いた書く画面も同じ）。逆に「週」の日付（数字と曜日）を押すと、その日の「月」「年」へ移れます。「週」のいちばん上の「📅 月へ」を押すと、1回で「月」へ移れます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
@@ -1865,6 +1970,12 @@ document.addEventListener('click', async ev => {
       case 'nosave': return saveBookNo();
       case 'depsave': return saveDepBefore();
       case 'oilsave': return saveOilCoef();
+      case 'osaedit': S.osaEdit = true; return osaRedraw();
+      case 'osacancel': S.osaEdit = false; return osaRedraw();
+      case 'osaadd': { const last = [...document.querySelectorAll('#osaRows .oem')].pop(); document.getElementById('osaRows').insertAdjacentHTML('beforeend', osaRowEdit({ m: last ? Number(last.value) : 1, d: '', t: '' })); const r = [...document.querySelectorAll('#osaRows .oed')].pop(); if (r) r.focus(); return; }
+      case 'osadel': return a.closest('.orow').remove();
+      case 'osasave': return osaSaveEdit();
+      case 'osareset': if (confirm('おさがり時刻を、はじめのPDFの中身に戻しますか？')) return osaSave(OSAGARI_DEFAULT.map(r => ({ ...r }))); return;
       case 'esave': return evSave(card);
       case 'edel': return delRow('marusora_events', card, 'evMsg', 2);
       case 'hfsave': return saveHonbuFest();
