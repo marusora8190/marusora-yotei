@@ -195,6 +195,7 @@ main{max-width:1180px;margin:0 auto;padding:10px}
 .wday .h.r{color:var(--red)}
 .wday .h[data-act]{cursor:pointer}  /* 押すと「月」「年」へ（2026-12-07-11） */
 .dlg.wj .btns + .btns{margin-top:8px}
+.dlg .btns.cj{margin-bottom:8px}  /* 「暦」の書く画面の「この週へ」「この年へ」の行（2026-12-07-17） */
 .navrow button.wtm{font-weight:bold;color:var(--ink);border-color:var(--ink)}
 .navrow button{white-space:nowrap}
 @media (max-width:420px){ .navrow.wk{gap:4px} .navrow.wk .cur{min-width:0;font-size:15px} .navrow.wk button{padding:5px 8px} }  /* 「週」の上の並びはスマホで1行に（2026-12-07-12） */
@@ -697,7 +698,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-16';
+const APP_VERSION = '2026-12-07-17';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1144,6 +1145,7 @@ function openEditor(day, focus){
     <h2><span class="${red?'r':''}">${m}月${dd}日（${WD[d.getDay()]}）</span><span class="navd"><button data-act="dprev" title="前の日">◀</button><button data-act="dnext" title="次の日">▶</button></span></h2>
     <div class="info">${info.join('　／　') || '　'}</div>
     ${fromYear ? planHtml + bodyHtml : bodyHtml + planHtml}
+    ${S.view === 'cal' ? '<div class="btns cj"><button class="wk" data-act="dweek" title="この日の週の予定を開く">📝 この週へ</button><button class="wk" data-act="dyear" title="この日の年間計画表を開く">📆 この年へ</button></div>' : ''}
     <div class="btns">${S.view === 'month' || S.view === 'year' ? '<button class="wk" data-act="dweek" title="この日の週の予定を開く">📝 この週へ</button>' : ''}<button data-act="dcancel">やめる</button><button class="pri" data-act="dsave">保存</button></div>
   </div>`;
   document.body.appendChild(ov);
@@ -1209,6 +1211,12 @@ async function weekToYear(day){
   closeEditor(); await flushAll();
   const d = parse(day); S.yy = d.getFullYear(); S.half = d.getMonth() < 6 ? 0 : 1;
   await setView('year'); flashDay(`table.yt td[data-d="${day}"]`);
+}
+// 「暦」で開いた書く画面から、この日の「年」へ（書きかけがあれば保存してから。2026-12-07-17。利用者の希望）
+async function dlgToYear(){
+  const day = dlgDay; if (!day) return;
+  if (dlgDirty()){ await dlgSave(0); if (dlgDay) return; }
+  return weekToYear(day);
 }
 async function dlgMove(n){
   if (dlgDirty()) return dlgSave(n);
@@ -1834,7 +1842,7 @@ function settingsHtml(){
     <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。その下は26日〜翌月25日の表です。見出しの「○日」は前の月の末日で、「自動（○日）」か31日・30日・29日・28日から選べます（「自動」は今日に当たる日で、日が変わると自動で変わります。1日〜25日は前の月の末日、26日〜月末は今月の末日。開いたときは「自動」）。今日に当たるところを赤い枠で囲みます。いちばん下は「おさがり 時刻」の表です（今日に当たる行は赤い枠。「✏ 直す」で月・日・時刻を直し、行を足したり消したりできます。どの端末でも同じになります）。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
-    <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。書く画面の「📝 この週へ」で、その日の「週の予定」へ移れます（「年」で開いた書く画面も同じ）。逆に「週」の日付（数字と曜日）を押すと、その日の「月」「年」へ移れます。「週」のいちばん上の「📅 月へ」を押すと、1回で「月」へ移れます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
+    <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。書く画面の「📝 この週へ」で、その日の「週の予定」へ移れます（「年」で開いた書く画面も同じ）。逆に「週」の日付（数字と曜日）を押すと、その日の「月」「年」へ移れます。「暦」で日にちを押したときの書く画面からは「週」「年」へ移れます。「週」のいちばん上の「📅 月へ」を押すと、1回で「月」へ移れます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
     <li><b>週の予定</b>：月曜〜日曜の7日分です。欄にそのまま書けば、少しして自動で保存します（「保存しました ✓」と出ます）。右（スマホは下）は、その週のメモです。</li>
     <li><b>書く画面</b>：月の予定表・週の予定・カレンダーから開くと「📅 予定」が上、その下に「📆 年間計画表に出すメモ」が出ます。年間計画表から開くと「📆 年間計画表のメモ」が上、その下に「📅 月の予定表に出すメモ」が出ます。「上と同じ文を入れる」で上の欄の文を写せます。</li>
     <li><b>週の予定</b>には、予定と年間計画表のメモの両方が出ます（同じ文が予定に書いてあるときは1回だけ）。</li>
@@ -2005,6 +2013,7 @@ document.addEventListener('click', async ev => {
       }
       case 'dcancel': return dlgCancel();
       case 'dweek': return dlgToWeek();
+      case 'dyear': return dlgToYear();
       case 'wjump': return openWeekJump(a.dataset.d);
       case 'wjmonth': return weekToMonth(a.dataset.d);
       case 'wjyear': return weekToYear(a.dataset.d);
