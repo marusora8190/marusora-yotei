@@ -580,6 +580,9 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb .osacols{display:flex;gap:12px;justify-content:center;align-items:flex-start}
 /* 横はカードいっぱいに広げ、行は低く（2026-12-07-15。利用者の希望） */
 .hb .osacols table.osat{flex:1 1 0;width:100%}
+/* 「✏ 直す」は右の表（7〜12月）の下、6月の右横あたり（右の列を左の表と同じ高さにして、いちばん下に置く。2026-12-07-16。利用者の希望） */
+.hb .osacols{align-items:stretch} .hb .osar{flex:1 1 0;display:flex;flex-direction:column;min-width:0}
+.hb .osar table.osat{flex:none} .hb .osabtn.osaed{margin-top:auto;padding-top:8px}
 .hb table.osat{border-collapse:collapse;font-size:15px;border:2px solid #4a4f58}
 .hb table.osat td{border:1px solid #4a4f58;padding:1px 8px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hb table.osat tr.mtop td{border-top:2px solid #4a4f58}
@@ -694,7 +697,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-15';
+const APP_VERSION = '2026-12-07-16';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1449,8 +1452,7 @@ function osaHtml(){
   if (S.osaEdit) return osaEditHtml();
   const t = new Date(), today = { m: t.getMonth() + 1, d: t.getDate() }, rows = osaRows();
   return `<h3 class="osah">おさがり　時刻</h3>
-    <div class="osacols">${osaColHtml([1,2,3,4,5,6], rows, today)}${osaColHtml([7,8,9,10,11,12], rows, today)}</div>
-    <div class="osabtn"><button type="button" class="addf" data-act="osaedit">✏ 直す</button></div>
+    <div class="osacols">${osaColHtml([1,2,3,4,5,6], rows, today)}<div class="osar">${osaColHtml([7,8,9,10,11,12], rows, today)}<div class="osabtn osaed"><button type="button" class="addf" data-act="osaedit">✏ 直す</button></div></div></div>
     <div class="msg" id="osaMsg"></div>`;
 }
 function osaRowEdit(r){
