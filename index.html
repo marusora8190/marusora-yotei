@@ -116,6 +116,8 @@ nav.tabs button.on{color:#fff;font-weight:bold}
   nav.tabs button{flex:none;flex-direction:row;gap:6px;font-size:16px;padding:6px 14px;border-radius:6px}
   nav.tabs button.on{background:rgba(255,255,255,.16)}
 }
+/* メニューが11個になったので、幅の狭いパソコンでは間を詰めて1行に収める（2026-12-07-1） */
+@media (min-width:900px) and (max-width:1149px){ nav.tabs{gap:2px} nav.tabs button{padding:6px 9px} }
 main{max-width:1180px;margin:0 auto;padding:10px}
 /* スマホは下のメニューの帯の高さの分だけ下に空きを取る。上の main{padding:10px} に上書きされて空きが10pxしかなく、
    長い画面（「み」のよろづよ・三〜十二下り目など）の下の方が帯の裏に隠れて見えなかったのを直す（2026-12-04-18） */
@@ -545,6 +547,28 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
   .hb table.ct th small{font-size:10px;letter-spacing:-.5px}
 }
 @media (max-width:380px){ .hb table.ct input, .hb table.ct td.dep .dv{font-size:13px} .hb table.ct td.m{font-size:12px} }
+/* 「他」（2026-12-07-1）：使用油量の表と、26日〜25日の表（利用者のスクショの写し） */
+.hb.oth .hcard{flex:0 1 auto;min-width:0;margin:0 auto}
+.hb table.oilt{border-collapse:collapse;margin:0 auto}
+.hb table.oilt th{font-weight:normal;font-size:14px;line-height:1.35;padding:6px 8px;border-bottom:1px solid #b9c0cc;color:var(--text)}
+.hb table.oilt th + th{border-left:1px solid #d3d8e0}
+.hb table.oilt td{border-top:1px solid #d3d8e0;padding:12px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb table.oilt td.ot1{text-align:center;border-right:1px solid #d3d8e0}
+.hb table.oilt td.ot1 b{font-size:26px;font-weight:normal} .hb table.oilt td.ot1 small{font-size:14px}
+.hb table.oilt td.ot2{text-align:right;font-size:24px;padding-right:6px;border-right:1px dotted #c5cad3}
+.hb table.oilt td.ot3{font-size:14px;padding-left:6px;border-right:1px solid #d3d8e0}
+.hb table.oilt td.ot4{text-align:center} .hb table.oilt td.ot4 b{font-size:28px} .hb table.oilt td.ot4 span{font-size:24px;font-weight:bold}
+.hb .oilset{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:15px}
+.hb .oilset input{width:5em;border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:16px;text-align:center;background:#fff;color:var(--text)}
+.hb .oilset .save{margin-top:0;padding:6px 18px}
+.hb.oth .msg{text-align:center}
+.hb .rts{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.hb table.rt{border-collapse:collapse;font-size:14px}
+.hb table.rt th{font-weight:normal;padding:2px 0;border-bottom:1px dotted #9aa2ae}
+.hb table.rt td{border-bottom:1px dotted #c5cad3;padding:1px 0;text-align:center;line-height:1.35}
+.hb table.rt td.rd{width:4.6em} .hb table.rt td.rk{width:4.6em}
+.hb table.rt td.rd.end{background:#ffff00}
+@media (max-width:899px){ .hb.oth .hcard{padding:12px 8px} .hb table.oilt td{padding:9px 6px} .hb table.oilt th{font-size:13px;padding:5px 5px} .hb .rts{gap:10px} .hb table.rt td.rd, .hb table.rt td.rk{width:4.2em} }
 
 /* ---------- 設定 ---------- */
 .set details{background:var(--paper);border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);margin-bottom:10px}
@@ -618,6 +642,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
       <button data-v="duty">当</button>
       <button data-v="age">歳</button>
       <button data-v="mi">み</button>
+      <button data-v="other">他</button>
       <button data-v="settings">設定</button>
     </nav>
     <button class="outbtn" data-act="closebook" title="手帳を閉じて表紙に戻る（ログインはそのまま）">閉じる</button>
@@ -630,7 +655,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-05-44';
+const APP_VERSION = '2026-12-07-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -677,7 +702,7 @@ document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null,
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13,
 };
 let loggedIn = false;
 
@@ -700,8 +725,11 @@ async function loadMasters(){
   ]);
   for (const r of [c,f,ev]) if (r.error) throw r.error;
   // 出発時刻は朝づとめの何分前か（設定の「🚶 出発時刻」で変える。どの端末でも同じ。2026-12-05-39）
-  try { const st = await sb.from('marusora_settings').select('key,value').eq('key', 'dep_before_min');
-    const v = Number(st.data && st.data[0] && st.data[0].value); if (Number.isFinite(v) && v >= 0 && v < 24 * 60) S.depBefore = v; } catch(e){}
+  // 「他」の使用油量の係数も同じ表から読む（key＝oil_coef。はじめは13。2026-12-07-1）
+  try { const st = await sb.from('marusora_settings').select('key,value').in('key', ['dep_before_min', 'oil_coef']);
+    const get = k => { const r = (st.data || []).find(x => x.key === k); return r ? Number(r.value) : NaN; };
+    const v = get('dep_before_min'); if (Number.isFinite(v) && v >= 0 && v < 24 * 60) S.depBefore = v;
+    const c = get('oil_coef'); if (Number.isFinite(c) && c > 0 && c < 1000) S.oilCoef = c; } catch(e){}
   S.chotome = {}; (c.data||[]).forEach(r => S.chotome[r.month] = r);
   S.festivals = f.data || []; S.events = ev.data || [];
 }
@@ -810,6 +838,7 @@ async function render(){
     else if (S.view === 'cho'){ main.innerHTML = choHtml(); }  // 「祭・勤」を「祭」と「勤」に分けた（2026-12-05-21）
     else if (S.view === 'age'){ main.innerHTML = ageHtml(); }
     else if (S.view === 'mi'){ main.innerHTML = miHtml(); }
+    else if (S.view === 'other'){ main.innerHTML = otherHtml(); }  // 「他」（2026-12-07-1）
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
     else main.innerHTML = settingsHtml();
   } catch(e){ await handleErr(e, '読み込み'); }
@@ -1212,6 +1241,56 @@ async function saveHonbuCho(){
   msg('hcMsg', '保存しました ✓', true);
 }
 
+// ===== 他（利用者のスクショの2つの表。2026-12-07-1。利用者の希望） =====
+// 1つ目：朝のお掃除時間（3時00分〜5時00分）ごとの使用油量＝23時30分からお掃除までの時間×係数（四捨五入）。係数は表の下で変える（marusora_settings の oil_coef。どの端末でも同じ。はじめは13）
+const OIL_TIMES = [[3,0],[3,30],[4,0],[4,30],[5,0]];
+const OIL_FROM = 23 * 60 + 30;  // 23時30分から
+const oilHours = (h, m) => (h * 60 + m + 24 * 60 - OIL_FROM) / 60;
+const fmtCoef = c => String(Math.round(c * 1000) / 1000);
+function oilRows(coef){
+  return OIL_TIMES.map(([h, m]) => { const hr = oilHours(h, m);
+    return `<tr><td class="ot1"><b>${h}</b><small>時</small><b>${String(m).padStart(2,'0')}</b><small>分</small></td><td class="ot2">${hr}</td><td class="ot3">時間</td><td class="ot4"><b>${Math.round(hr * coef)}</b><span>mℓ</span></td></tr>`; }).join('');
+}
+// 2つ目：26日〜翌月25日に「よ」「1·2」「3·4」…「11·12」を7日ずつ回した表。月末が31日の月と30日の月（月末の日は黄色）
+const ROT = ['よ','1·2','3·4','5·6','7·8','9·10','11·12'];
+function rotHtml(last){
+  const days = []; for (let d = 26; d <= last; d++) days.push(d); for (let d = 1; d <= 25; d++) days.push(d);
+  return `<table class="rt"><thead><tr><th colspan="2">${last}日</th></tr></thead><tbody>${days.map((d, i) =>
+    `<tr><td class="rd${d === last ? ' end' : ''}">${d}日</td><td class="rk">${ROT[i % 7]}</td></tr>`).join('')}</tbody></table>`;
+}
+function otherHtml(){
+  const c = S.oilCoef;
+  return `<div class="hb one oth">
+  <div class="cards">
+    <div class="hcard">
+      <table class="oilt"><thead><tr><th>朝の<br>お掃除時間</th><th colspan="2">23時30分<br>からお掃除<br>までの時間</th><th>使用<br>油量<br><span id="oilHd">h×${fmtCoef(c)}</span></th></tr></thead>
+        <tbody id="oilBody">${oilRows(c)}</tbody></table>
+      <div class="oilset"><span>係数</span><input type="text" id="oilCoef" inputmode="decimal" value="${fmtCoef(c)}"><button type="button" class="save" data-act="oilsave">保存する</button></div>
+      <div class="msg" id="oilMsg"></div>
+    </div>
+    <div class="hcard"><div class="rts">${rotHtml(31)}${rotHtml(30)}</div></div>
+  </div></div>`;
+}
+function readOilCoef(){
+  const t = z2h(document.getElementById('oilCoef').value).replace(/[。．]/g, '.').trim();
+  const v = Number(t); return (t !== '' && Number.isFinite(v) && v > 0 && v < 1000) ? v : null;
+}
+// 係数を書いている間も、表の油量をその場で出し直す（保存は「保存する」で）
+document.addEventListener('input', e => {
+  if (e.target.id !== 'oilCoef') return;
+  const v = readOilCoef(); if (v === null) return;
+  document.getElementById('oilBody').innerHTML = oilRows(v);
+  document.getElementById('oilHd').textContent = 'h×' + fmtCoef(v);
+});
+async function saveOilCoef(){
+  const v = readOilCoef();
+  if (v === null) return msg('oilMsg', '係数は 13 や 12.5 のような数で書いてください', false);
+  const { error } = await sb.from('marusora_settings').upsert({ key: 'oil_coef', value: String(v), updated_at: new Date().toISOString() });
+  if (error) return msg('oilMsg', '保存できませんでした（電波を確かめてください）', false);
+  S.oilCoef = v; await render();
+  msg('oilMsg', `保存しました ✓（係数 ${fmtCoef(v)}）`, true);
+}
+
 // ===== み（みかぐらうた。手帳の「み1」〜「み4」のページの写し。2026-12-03-7） =====
 // 1つの歌は [数え, 1行目, 2行目, …]。数えの無い歌は ''。行の頭の '>' は字下げ
 const MIKAGURA = [
@@ -1514,7 +1593,8 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
-    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）です。</li>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）、「他」は使用油量の表と26日〜25日の表です。</li>
+    <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。下は月末が31日の月と30日の月の、26日〜翌月25日の表です。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
@@ -1682,6 +1762,7 @@ document.addEventListener('click', async ev => {
       case 'pwsave': return pwSave();
       case 'nosave': return saveBookNo();
       case 'depsave': return saveDepBefore();
+      case 'oilsave': return saveOilCoef();
       case 'esave': return evSave(card);
       case 'edel': return delRow('marusora_events', card, 'evMsg', 2);
       case 'hfsave': return saveHonbuFest();
@@ -1722,7 +1803,7 @@ document.addEventListener('keydown', ev => {
 // 左右に指でなでて前・次へ（書く欄の上では動かさない）
 let tx = null, ty = null;
 document.addEventListener('touchstart', ev => {
-  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'cho' || S.view === 'age' || S.view === 'mi'){ tx = null; return; }
+  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'cho' || S.view === 'age' || S.view === 'mi' || S.view === 'other'){ tx = null; return; }
   tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
 }, { passive: true });
 document.addEventListener('touchend', async ev => {
@@ -1782,7 +1863,7 @@ async function showApp(toToday){
   setHdrH();
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
-  if (!['month','week','year','cal','honbu','cho','duty','age','mi','settings'].includes(v)) v = 'month';
+  if (!['month','week','year','cal','honbu','cho','duty','age','mi','other','settings'].includes(v)) v = 'month';
   if (toToday) v = 'month';
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
