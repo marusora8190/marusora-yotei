@@ -571,7 +571,6 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .hb table.rt td.rd, .hb table.rt td.rk{width:50%}
 /* 縦の罫線は日付の左と「よ」などの右だけ（日付と「よ」の間は無し。2026-12-07-4。利用者の希望） */
 .hb table.rt td.rd{border-left:1px solid #4a4f58} .hb table.rt td.rk{border-right:1px solid #4a4f58}  /* 罫線は全部くっきりした実線（2026-12-07-5。利用者の希望） */
-.hb table.rt td.end{background:#ffff00}
 /* 今日の行は「勤」の今日と同じく赤い太枠・赤い太字・#fbeccb、列の見出しも赤い太字（2026-12-07-6） */
 .hb table.rt tr.now td{background:#fbeccb;color:var(--red);font-weight:bold;border-top:2px solid var(--red);border-bottom:2px solid var(--red)}
 .hb table.rt tr.now td.rd{border-left:2px solid var(--red)} .hb table.rt tr.now td.rk{border-right:2px solid var(--red)}
@@ -666,7 +665,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-7';
+const APP_VERSION = '2026-12-07-8';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1292,7 +1291,7 @@ function rotHtml(last){
   // 見出しの「○日」は選ぶ欄（31日・30日・29日・28日。はじめは今日の列。2026-12-07-7。利用者の希望）
   const sel = `<select id="rotSel" aria-label="前の月の末日">${[31,30,29,28].map(n => `<option value="${n}"${n === last ? ' selected' : ''}>${n}日</option>`).join('')}</select>`;
   return `<table class="rt${nd ? ' hasnow' : ''}"><thead><tr><th colspan="2">${sel}</th></tr></thead><tbody>${days.map((d, i) =>
-    `<tr${d === nd ? ' class="now"' : ''}><td class="rd${d === last ? ' end' : ''}">${d}日</td><td class="rk${d === last && last === 28 ? ' end' : ''}">${ROT[i % 7]}</td></tr>`).join('')}</tbody></table>`;
+    `<tr${d === nd ? ' class="now"' : ''}><td class="rd">${d}日</td><td class="rk">${ROT[i % 7]}</td></tr>`).join('')}</tbody></table>`;
 }
 function otherHtml(){
   const c = S.oilCoef;
