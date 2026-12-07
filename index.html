@@ -692,7 +692,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-13';
+const APP_VERSION = '2026-12-07-14';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1722,6 +1722,40 @@ const AGE_BASE_DEFAULT = 2027;
 const BOOK_NO_DEFAULT = 'No.01245';
 function loadBookNo(){ try { const x = LS && LS.getItem('marusora-yotei-no'); if (x !== null && x !== undefined) return x; } catch(e){} return BOOK_NO_DEFAULT; }
 function showBookNo(){ const v = loadBookNo(); document.querySelectorAll('.hno').forEach(el => { el.textContent = v; el.style.display = v ? '' : 'none'; }); }
+// ===== 古いデータの削除（2026-12-07-14。利用者の希望）：えらんだ日以前の marusora_entries（day）と、日曜日がえらんだ日以前の週の marusora_week_memos（week_start＋6日） =====
+const oldDayDefault = () => `${new Date().getFullYear() - 2}-12-31`;  // はじめは おととしの12月31日
+function oldDayRead(){
+  const v = (document.getElementById('oldDay') || {}).value || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)){ msg('oldMsg', '日付をえらんでください', false); return null; }
+  if (v >= todayStr()){ msg('oldMsg', '今日より前の日をえらんでください', false); return null; }
+  return v;
+}
+const oldLabel = v => { const d = parse(v); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; };
+async function oldCounts(v){
+  const a = await sb.from('marusora_entries').select('day', { count: 'exact', head: true }).lte('day', v);
+  const b = await sb.from('marusora_week_memos').select('week_start', { count: 'exact', head: true }).lte('week_start', addDays(v, -6));
+  if (a.error || b.error) throw (a.error || b.error);
+  return { e: a.count || 0, w: b.count || 0 };
+}
+async function oldCount(){
+  const v = oldDayRead(); if (!v) return;
+  try { const c = await oldCounts(v); msg('oldMsg', `${oldLabel(v)}以前：予定・メモ ${c.e}日分、週のメモ ${c.w}週分`, true); }
+  catch(e){ msg('oldMsg', '数えられませんでした（電波を確かめてください）', false); }
+}
+async function oldDelete(){
+  const v = oldDayRead(); if (!v) return;
+  let c; try { c = await oldCounts(v); } catch(e){ return msg('oldMsg', '数えられませんでした（電波を確かめてください）', false); }
+  if (!c.e && !c.w) return msg('oldMsg', `${oldLabel(v)}以前のデータはありません`, true);
+  if (!confirm(`${oldLabel(v)}以前の\n予定・メモ ${c.e}日分\n週のメモ ${c.w}週分\nを削除します。元に戻せません。よろしいですか？`)) return;
+  if (!confirm('本当に削除しますか？（もう一度確かめています）')) return;
+  await flushAll();
+  const a = await sb.from('marusora_entries').delete().lte('day', v);
+  const b = await sb.from('marusora_week_memos').delete().lte('week_start', addDays(v, -6));
+  if (a.error || b.error) return msg('oldMsg', '削除できませんでした（電波を確かめてください）', false);
+  for (const k of [...S.entries.keys()]) if (k <= v) S.entries.delete(k);
+  S.memos.clear();
+  msg('oldMsg', `削除しました ✓（${oldLabel(v)}以前：予定・メモ ${c.e}日分、週のメモ ${c.w}週分）`, true);
+}
 async function saveDepBefore(){
   const v = Number(document.getElementById('depH').value) * 60 + Number(document.getElementById('depM').value);
   const { error } = await sb.from('marusora_settings').upsert({ key: 'dep_before_min', value: String(v), updated_at: new Date().toISOString() });
@@ -1844,6 +1878,14 @@ function settingsHtml(){
       <label>番号<input type="text" id="bookNo" maxlength="30" value="${esc(loadBookNo())}" placeholder="${BOOK_NO_DEFAULT}"></label>
       <div><button class="btn pri" data-act="nosave">保存する</button></div>
       <div class="msg" id="noMsg"></div>
+    </div></div></details>
+
+  <details><summary>🗑 古いデータの削除</summary><div class="sb">
+    <p>えらんだ日<b>以前</b>（その日も入れます）の、予定・年間計画表のメモ（「月」「週」「年」「暦」で書いたもの）と、週のメモ（その週の日曜日がえらんだ日以前の週）を消します。<b>消すと元に戻せません</b>（毎週日曜のバックアップからなら戻せます）。当番・祭典日・お勤め時間・行事・おさがり時刻などは消しません。</p>
+    <div class="card">
+      <label>この日以前を消す　<input type="date" id="oldDay" style="font-size:16px" value="${oldDayDefault()}" max="${addDays(todayStr(), -1)}"></label>
+      <div><button class="btn" data-act="oldcount">件数を見る</button> <button class="btn del" data-act="olddel">削除する</button></div>
+      <div class="msg" id="oldMsg"></div>
     </div></div></details>
 
   <details><summary>🚪 ログアウト</summary><div class="sb">
@@ -1969,6 +2011,8 @@ document.addEventListener('click', async ev => {
       case 'pwsave': return pwSave();
       case 'nosave': return saveBookNo();
       case 'depsave': return saveDepBefore();
+      case 'oldcount': return oldCount();
+      case 'olddel': return oldDelete();
       case 'oilsave': return saveOilCoef();
       case 'osaedit': S.osaEdit = true; return osaRedraw();
       case 'osacancel': S.osaEdit = false; return osaRedraw();
