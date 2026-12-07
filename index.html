@@ -579,8 +579,11 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 .set th{color:var(--sub);font-weight:normal;font-size:12px}
 .set input[type=text],.set input[type=number],.set input[type=password],.set select{border:1px solid var(--line);border-radius:6px;padding:6px;width:100%;min-width:0}
 .set input.w4{width:4.2em}
+.set select.em2:disabled{color:var(--sub);background:#f3f4f6}
 .set .grp{display:flex;gap:6px;align-items:center;flex:none}
-@media (max-width:899px){ .set input.w4{width:3.4em} .set select.em{width:4.8em !important} }
+@media (max-width:899px){ .set input.w4{width:3.4em} .set select.em, .set select.em2{width:4.8em !important} }
+/* 「まで」の月を足したので、スマホは行事の日付の並びを詰めて1行に収める（2026-12-07-2） */
+@media (max-width:899px){ .set .card .grp:first-of-type{gap:3px} .set .card .grp:first-of-type > span{font-size:12px;letter-spacing:-.5px} .set .card select.em, .set .card select.em2{width:3.8em !important;padding-left:2px;padding-right:0} .set .card input.w4{width:2.7em;padding-left:3px;padding-right:2px} }
 .set .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;color:var(--ink)}
 .set .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:bold}
 .set .btn.del{color:var(--red)}
@@ -655,7 +658,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-1';
+const APP_VERSION = '2026-12-07-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -778,8 +781,15 @@ function labelsFor(day){
   const spec = S.festivals.filter(f => f.month === m && f.day === dd);
   spec.forEach(f => out.push({ t: f.name, r: false, time: f.time }));
   if (!spec.length) S.festivals.filter(f => f.month == null && f.day === dd).forEach(f => out.push({ t: f.name, r: false, time: f.time }));
-  S.events.filter(e => (e.month == null || e.month === m) && dd >= e.day_from && dd <= e.day_to).forEach(e => out.push({ t: e.name, r: !!e.red }));
+  S.events.filter(e => evHits(e, m, dd)).forEach(e => out.push({ t: e.name, r: !!e.red }));
   return out;
+}
+// 行事がその日に当たるか。終わりの月（month_to）が違えば月をまたぐ（7月27日〜8月3日、12月28日〜1月3日など。2026-12-07-2）
+function evHits(e, m, dd){
+  if (e.month == null) return dd >= e.day_from && dd <= e.day_to;  // 毎月
+  const m2 = e.month_to == null ? e.month : e.month_to;
+  const k = m * 100 + dd, a = e.month * 100 + e.day_from, b = m2 * 100 + e.day_to;
+  return a <= b ? (k >= a && k <= b) : (k >= a || k <= b);  // 年をまたぐときは「から」以降か「まで」以前
 }
 const isRed = day => parse(day).getDay() === 0 || S.holidays.has(day);
 // 夕づとめは⑧の画面では24時間の書き方で出す（5:00 → 17:00。①やデータベースの中身はそのまま。2026-12-05-26）
@@ -1125,6 +1135,12 @@ async function dlgMove(n){
 }
 
 // ===== 設定 =====
+// 終わりの月の選ぶ欄（はじめの月が「毎月」のときは同じ月だけ＝選べない。2026-12-07-2）
+function monthToSel(v, from){
+  let o = '';
+  for (let m = 1; m <= 12; m++) o += `<option value="${m}"${(v == null ? from : v) === m ? ' selected' : ''}>${m}月</option>`;
+  return `<select class="em2" data-mt="1" style="width:5.6em"${from == null ? ' disabled' : ''}>${from == null ? '<option value="">毎月</option>' : o}</select>`;
+}
 function monthSel(v, cls){
   let o = `<option value=""${v==null?' selected':''}>毎月</option>`;
   for (let m = 1; m <= 12; m++) o += `<option value="${m}"${v===m?' selected':''}>${m}月</option>`;
@@ -1275,6 +1291,13 @@ function readOilCoef(){
   const t = z2h(document.getElementById('oilCoef').value).replace(/[。．]/g, '.').trim();
   const v = Number(t); return (t !== '' && Number.isFinite(v) && v > 0 && v < 1000) ? v : null;
 }
+// 行事の「から」の月を変えたら、「まで」の月も同じ月にそろえる（「毎月」なら選べなくする。2026-12-07-2）
+document.addEventListener('change', e => {
+  if (!e.target.matches || !e.target.matches('.set select.em')) return;
+  const card = e.target.closest('.card'), mt = card && card.querySelector('select[data-mt]'); if (!mt) return;
+  const v = e.target.value === '' ? null : Number(e.target.value);
+  mt.outerHTML = monthToSel(null, v);
+});
 // 係数を書いている間も、表の油量をその場で出し直す（保存は「保存する」で）
 document.addEventListener('input', e => {
   if (e.target.id !== 'oilCoef') return;
@@ -1588,7 +1611,7 @@ function settingsHtml(){
   const evs = S.events.map(e => `<div class="card" data-id="${e.id}">
       <div class="row2"><input type="text" class="grow" data-k="name" value="${esc(e.name)}" placeholder="行事の名前">
         <span class="grp">${monthSel(e.month,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="${e.day_from}"><span>日から</span>
-        <input type="number" class="w4" data-k="day_to" min="1" max="31" value="${e.day_to}"><span>日まで</span></span>
+        ${monthToSel(e.month_to, e.month)}<input type="number" class="w4" data-k="day_to" min="1" max="31" value="${e.day_to}"><span>日まで</span></span>
         <span class="grp"><label><input type="checkbox" data-k="red"${e.red?' checked':''}> 赤字</label>
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
@@ -1624,7 +1647,7 @@ function settingsHtml(){
     </div></div></details>
 
   <details><summary>🎌 行事</summary><div class="sb">
-    <p>お節会のように毎年決まっている行事を足します。月を「毎月」にすると毎月出ます。1日だけのときは「から」と「まで」を同じ日にしてください。</p>
+    <p>お節会のように毎年決まっている行事を足します。月を「毎月」にすると毎月出ます。1日だけのときは「から」と「まで」を同じ日にしてください。月をまたぐときは「まで」の月を変えます（例 7月27日から8月3日まで）。</p>
     <div id="evList">${evs || '<p>まだありません</p>'}</div>
     <button class="btn" data-act="eadd">＋ 行事を足す</button>
     <div class="msg" id="evMsg"></div></div></details>
@@ -1670,7 +1693,9 @@ async function pwSave(){
 function cardVals(card){
   const r = {};
   card.querySelectorAll('[data-k]').forEach(i => r[i.dataset.k] = i.type === 'checkbox' ? i.checked : (i.type === 'number' ? Number(i.value) : i.value.trim()));
-  const sel = card.querySelector('select'); r.month = sel.value === '' ? null : Number(sel.value);
+  const sel = card.querySelector('select.em'); r.month = sel.value === '' ? null : Number(sel.value);
+  const mt = card.querySelector('select[data-mt]'); r.month_to = (r.month == null || !mt || mt.value === '') ? null : Number(mt.value);
+  if (r.month_to === r.month) r.month_to = null;  // 同じ月なら空（前と同じ形）
   return r;
 }
 const dayOk = n => Number.isInteger(n) && n >= 1 && n <= 31;
@@ -1678,8 +1703,8 @@ async function evSave(card){
   const r = cardVals(card);
   if (!r.name) return msg('evMsg', '名前を入れてください', false);
   if (!dayOk(r.day_from) || !dayOk(r.day_to)) return msg('evMsg', '日は1〜31にしてください', false);
-  if (r.day_to < r.day_from) return msg('evMsg', '「まで」の日を「から」の日より後にしてください', false);
-  const row = { name: r.name, month: r.month, day_from: r.day_from, day_to: r.day_to, red: !!r.red };
+  if (r.month_to == null && r.day_to < r.day_from) return msg('evMsg', '「まで」の日を「から」の日より後にしてください（月をまたぐときは「まで」の月を変えてください）', false);
+  const row = { name: r.name, month: r.month, month_to: r.month_to, day_from: r.day_from, day_to: r.day_to, red: !!r.red };
   const id = card.dataset.id;
   const q = id ? sb.from('marusora_events').update(row).eq('id', id) : sb.from('marusora_events').insert(row);
   const { error } = await q;
@@ -1702,7 +1727,7 @@ function addCard(listId, kind){
   const div = document.createElement('div');
   div.className = 'card';
     div.innerHTML = `<div class="row2"><input type="text" class="grow" data-k="name" placeholder="行事の名前">
-      <span class="grp">${monthSel(1,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="1"><span>日から</span><input type="number" class="w4" data-k="day_to" min="1" max="31" value="1"><span>日まで</span></span>
+      <span class="grp">${monthSel(1,'em')}<input type="number" class="w4" data-k="day_from" min="1" max="31" value="1"><span>日から</span>${monthToSel(null, 1)}<input type="number" class="w4" data-k="day_to" min="1" max="31" value="1"><span>日まで</span></span>
       <span class="grp"><label><input type="checkbox" data-k="red"> 赤字</label><button class="btn del" data-act="edel">やめる</button><button class="btn pri" data-act="esave">保存</button></span></div>`;
   list.appendChild(div);
   div.querySelector('[data-k=name]').focus();
