@@ -570,6 +570,10 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 /* 縦の罫線は日付の左と「よ」などの右だけ（日付と「よ」の間は無し。2026-12-07-4。利用者の希望） */
 .hb table.rt td.rd{border-left:1px solid #4a4f58} .hb table.rt td.rk{border-right:1px solid #4a4f58}  /* 罫線は全部くっきりした実線（2026-12-07-5。利用者の希望） */
 .hb table.rt td.end{background:#ffff00}
+/* 今日の行は「勤」の今日と同じく赤い太枠・赤い太字・#fbeccb、列の見出しも赤い太字（2026-12-07-6） */
+.hb table.rt tr.now td{background:#fbeccb;color:var(--red);font-weight:bold;border-top:2px solid var(--red);border-bottom:2px solid var(--red)}
+.hb table.rt tr.now td.rd{border-left:2px solid var(--red)} .hb table.rt tr.now td.rk{border-right:2px solid var(--red)}
+.hb table.rt.hasnow th{color:var(--red);font-weight:bold}
 @media (max-width:899px){ .hb.oth .hcard{padding:12px 8px} .hb table.oilt td{padding:9px 6px} .hb table.oilt th{font-size:13px;padding:5px 5px} .hb .rts{gap:4px} .hb table.rt{font-size:12.5px} .hb table.rt td.rd, .hb table.rt td.rk{width:2.75em;letter-spacing:-.3px} }
 @media (max-width:370px){ .hb table.rt{font-size:11.5px} .hb .rts{gap:2px} }
 
@@ -661,7 +665,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-5';
+const APP_VERSION = '2026-12-07-6';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1272,10 +1276,19 @@ function oilRows(coef){
 }
 // 2つ目：26日〜翌月25日に「よ」「1·2」「3·4」…「11·12」を7日ずつ回した表。月末が31日・30日・29日・28日の月の4つ（月末の日は黄色。28日だけは右の「3·4」も黄色＝スクショのとおり。2026-12-07-3で4つに差し替え）
 const ROT = ['よ','1·2','3·4','5·6','7·8','9·10','11·12'];
+// 今日に当たる列と日（2026-12-07-6。利用者の希望）：列の数字は前の月の末日。26日〜月末は今月の末日の列、1日〜25日は前の月の末日の列
+// 例 12月7日→11月は30日まで→「30日」の列の7日。12月28日→12月は31日まで→「31日」の列の28日
+function rotToday(t){
+  t = t || new Date();
+  const y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate();
+  const col = d >= 26 ? daysIn(y, m) : (m === 1 ? daysIn(y - 1, 12) : daysIn(y, m - 1));
+  return { col, d };
+}
 function rotHtml(last){
   const days = []; for (let d = 26; d <= last; d++) days.push(d); for (let d = 1; d <= 25; d++) days.push(d);
-  return `<table class="rt"><thead><tr><th colspan="2">${last}日</th></tr></thead><tbody>${days.map((d, i) =>
-    `<tr><td class="rd${d === last ? ' end' : ''}">${d}日</td><td class="rk${d === last && last === 28 ? ' end' : ''}">${ROT[i % 7]}</td></tr>`).join('')}</tbody></table>`;
+  const td = rotToday(), nd = td.col === last ? td.d : 0;  // この列に今日があればその日
+  return `<table class="rt${nd ? ' hasnow' : ''}"><thead><tr><th colspan="2">${last}日</th></tr></thead><tbody>${days.map((d, i) =>
+    `<tr${d === nd ? ' class="now"' : ''}><td class="rd${d === last ? ' end' : ''}">${d}日</td><td class="rk${d === last && last === 28 ? ' end' : ''}">${ROT[i % 7]}</td></tr>`).join('')}</tbody></table>`;
 }
 function otherHtml(){
   const c = S.oilCoef;
@@ -1620,7 +1633,7 @@ function settingsHtml(){
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
     <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）、「他」は使用油量の表と26日〜25日の表です。</li>
-    <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。下は月末が31日・30日・29日・28日の月の、26日〜翌月25日の表です。</li>
+    <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。下は月末が31日・30日・29日・28日の月の、26日〜翌月25日の表です（列の数字は前の月の末日）。今日に当たるところを赤い枠で囲みます（1日〜25日は前の月の末日の列、26日〜月末は今月の末日の列）。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
     <li><b>月の予定表</b>：日付の行を押すと、その日の予定を書けます。◀ ▶ のボタン（スマホは左右に指でなでる）で月を変えます。</li>
