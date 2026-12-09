@@ -752,7 +752,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-3';
+const APP_VERSION = '2026-12-09-4';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1613,8 +1613,8 @@ function seatHtml(){
   const b = p.bot || {};
   const bf = (k, cls) => ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
   const range = ed ? (p.f === p.t
-      ? `<span class="strg">日：<input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
-      : `<span class="strg">日：<input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日〜<input type="text" class="stn" id="stT" inputmode="numeric" value="${p.t}">日</span>`)
+      ? `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
+      : `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日〜<input type="text" class="stn" id="stT" inputmode="numeric" value="${p.t}">日</span>`)
     : `${m}月 ${esc(seatLong(p, m))}`;
   const others = [];
   for (let mm = 1; mm <= 12; mm++) (mm === m ? list : seatMonth(mm)).forEach((q, i) => { if (!(mm === m && i === S.seatI)) others.push(`<option value="${mm}-${i}">${mm}月 ${esc(seatShort(q, mm))}</option>`); });
