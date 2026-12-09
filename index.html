@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-39';
+const APP_VERSION = '2026-12-09-40';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -969,7 +969,7 @@ async function render(){
     else if (S.view === 'age'){ main.innerHTML = ageHtml(); }
     else if (S.view === 'mi'){ main.innerHTML = miHtml(); }
     else if (S.view === 'other'){ main.innerHTML = otherHtml(); }  // 「他」（2026-12-07-1）
-    else if (S.view === 'seat'){ main.innerHTML = seatHtml(); }  // 「座」（2026-12-09-1）
+    else if (S.view === 'seat'){ main.innerHTML = seatHtml(); seatFitRight(main); }  // 「座」（2026-12-09-1）
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
     else main.innerHTML = settingsHtml();
   } catch(e){ await handleErr(e, '読み込み'); }
@@ -1910,7 +1910,13 @@ function seatCalSet(){
 }
 function seatCalRefresh(){ const el = document.getElementById('stCalBox'); if (el && S.seatCal) el.innerHTML = seatCalHtml(S.seatLog || new Map()); }
 function seatPickDay(d){ S.seatPick = d; setView('seat'); }
-function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat') mn.innerHTML = seatHtml(); }
+function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ mn.innerHTML = seatHtml(); seatFitRight(mn); } }
+// 油量・お下り・○日の行を1行に収める：日付の行の幅に入りきらないときは字を少しずつ小さくする（2026-12-09-40。利用者の希望）
+function seatFitRight(mn){
+  const el = mn.querySelector('.stp .stright'), row = mn.querySelector('.stp .stdate'); if (!el || !row) return;
+  let z = 1; el.style.zoom = '';
+  while (el.getBoundingClientRect().width > row.clientWidth - 4 && z > 0.55){ z = Math.round((z - 0.04) * 100) / 100; el.style.zoom = z; }
+}
 function seatEditStart(){
   if (S.seatDay){ const sh = seatSheetFor(S.seatDay).sheet; S.seatDayDraft = seatClone({ rows: sh.rows, bot: sh.bot || {} }); }
   else S.seatDraft = seatClone(seatMonth(S.seatM));
