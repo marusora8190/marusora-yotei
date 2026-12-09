@@ -651,8 +651,9 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
 .stp table.seat tr.semp td.spl, .stp table.seat tr.semp td.sop, .stp table.seat tr.semp .sd, .stp table.seat tr.semp .so, .stp table.seat tr.semp .nc{color:transparent}  /* 空いた行の「：」も見えなく（2026-12-09-17） */  /* 字だけ見えなくして行の高さはそのまま（2026-12-09-15） */
 .stp .stauto{color:var(--mine);font-weight:700} .stp.ed .stauto{font-size:16px;color:#5b6b8c}
+.stp .stright{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15} .stp .stosa{color:var(--mine);font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 .stp .stoil{color:var(--text);font-size:14px;white-space:nowrap} .stp .stoil b{color:var(--mine);font-size:20px;font-weight:900;margin-left:2px}
-.stp .stdate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
+.stp .stdate{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
 .stwrap{overflow-x:auto}
 table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58}
 table.seat th, table.seat td, table.seatb th, table.seatb td{border:1px solid #4a4f58;text-align:center;white-space:nowrap}
@@ -754,7 +755,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-17';
+const APP_VERSION = '2026-12-09-18';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1721,7 +1722,7 @@ function seatHtml(){
   return `${nav}
   <div class="paper stp${ed ? ' ed' : ''}">
     <h3 class="sth">神殿奉仕着座場所控</h3>
-    <div class="stdate"><span>${rikkyoLabel(S.seatY || new Date().getFullYear())}　${range}</span>${seatOil(b.asaso)}</div>${src ? `<div class="stsrc${sf.src === 'rec' ? ' rec' : ''}">${src}</div>` : ''}
+    <div class="stdate"><span>${rikkyoLabel(S.seatY || new Date().getFullYear())}　${range}</span>${seatRight(b.asaso, S.seatDay)}</div>${src ? `<div class="stsrc${sf.src === 'rec' ? ' rec' : ''}">${src}</div>` : ''}
     <div class="stwrap"><table class="seat">
       <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
       <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead>
@@ -1750,6 +1751,18 @@ function seatAuto(day){
   let ken = '';
   if (asa){ const [h, mi] = asa.split(':').map(Number); let x = h * 60 + mi - 30; if (x < 0) x += 24 * 60; ken = Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
   return { asa: asa || '', yu: yu || '', ken };
+}
+// おさがり時刻（2026-12-09-18。利用者の希望）：「他」のおさがり時刻の表から、出している日に当たる行の時刻だけ（同じ日に2つ当たるときは「・」でつなぐ）
+function seatOsa(day){
+  if (!day) return '';
+  const m = Number(day.slice(5, 7)), d = Number(day.slice(8));
+  const ts = osaRows().filter(r => { const g = osaRange(r.d); return Number(r.m) === m && g && d >= g[0] && d <= g[1]; }).map(r => r.t).filter(Boolean);
+  return ts.length ? `<span class="stosa">${[...new Set(ts)].map(esc).join('・')}</span>` : '';  // 同じ時刻は1つだけ
+}
+// 日付の行の右：上に使用油量、下におさがり時刻
+function seatRight(asaso, day){
+  const a = seatOil(asaso), o = seatOsa(day);
+  return (a || o) ? `<span class="stright">${a}${o}</span>` : '';
 }
 function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat') mn.innerHTML = seatHtml(); }
 function seatEditStart(){
