@@ -641,6 +641,59 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 #toast.ng{background:var(--red)}
 @media (min-width:900px){#toast{bottom:24px}}
 .loading{color:var(--sub);text-align:center;padding:30px}
+/* 「座」（神殿奉仕着座場所控。2026-12-09-1）：PDFと同じく、時刻×4つの礼拝場の表。〇は選んだ字を丸で囲む。罫線はくっきりした実線 */
+body[data-view=seat] main{max-width:760px}
+.navrow.st .cur{min-width:64px}
+.stpers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+.stpers button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:5px 14px;font-size:15px;font-weight:bold;display:inline-flex;align-items:center;gap:4px}
+.stpers button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stpers button.td{color:var(--red);border-color:var(--red)} .stpers button.on.td{background:var(--red);color:#fff}
+.stpers button small{font-size:11px;font-weight:normal}
+.stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
+.stp .stdate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
+.stp .stban .ban{display:inline-block;min-width:2.5em;text-align:center;color:var(--mine);font-weight:700}
+.stwrap{overflow-x:auto}
+table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58}
+table.seat th, table.seat td, table.seatb th, table.seatb td{border:1px solid #4a4f58;text-align:center;white-space:nowrap}
+table.seat th{font-weight:bold;padding:3px 2px;font-size:14px}
+table.seat th.sbig{letter-spacing:.3em}
+table.seat th.sdg{position:relative;width:4.2em;min-width:4.2em;height:2.6em;background:linear-gradient(to top right, transparent calc(50% - .6px), #4a4f58 50%, transparent calc(50% + .6px))}
+table.seat th.sdg .a{position:absolute;right:3px;top:1px;font-size:12px} table.seat th.sdg .b{position:absolute;left:3px;bottom:1px;font-size:12px}
+table.seat td{padding:2px 2px;line-height:1.5}
+table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700}
+table.seat td.stm .nc{color:var(--sub);font-weight:normal}
+table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
+table.seat td.sop{border-left:0;padding-right:4px}
+table.seat .sd{color:var(--text)}
+table.seat .so{display:inline-block;width:1.55em;height:1.55em;line-height:calc(1.55em - 3px);border:1.5px solid transparent;border-radius:50%;text-align:center;font:inherit;color:var(--text);background:none;padding:0;margin:0}
+table.seat .so.on{border-color:var(--mine);color:var(--mine);font-weight:900}
+table.seatb{margin-top:6px}
+table.seatb th{font-weight:bold;padding:4px 4px;font-size:14px;background:#f5f6f8}
+table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-numeric:tabular-nums}
+.stp.ed table.seat button.so{cursor:pointer;border-color:#c9ced8;border-style:dashed}
+.stp.ed table.seat button.so.on{border-style:solid;border-color:var(--mine);background:#e6eef7}
+.stp.ed input{border:1px solid #d9dde3;border-radius:6px;padding:3px 4px;font-size:16px;background:#fff;color:var(--mine);font-weight:700;text-align:center}
+.stp.ed input.stt{width:4.2em} .stp.ed input.stb{width:100%;min-width:0;box-sizing:border-box} .stp.ed table.seatb{table-layout:fixed} .stp.ed table.seatb td.bp input{font-size:13px;padding:3px 1px} .stp.ed table.seatb th{white-space:normal;line-height:1.2} .stp.ed input.stn{width:3em} .stp.ed input.stn.ban{width:3.5em}
+.stp .stbtn{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.stp .stbtn .save{margin-top:0;padding:6px 18px;background:#2f3b24;color:#fff;border:0;border-radius:8px;font-size:15px;font-weight:bold}
+.stp .addf{border:1px dashed #b9c0cc;background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink);font-size:13px}
+.stp .addf.stdel{color:var(--red);border-color:#e3b4b4}
+.stp .sttools{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.stp .sttools > div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.stp .sttools select{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text)}
+.stp .osanote{font-size:13px;color:var(--sub);margin:0;text-align:center}
+.stp .msg{text-align:center;min-height:20px;font-size:13px;margin-top:8px} .stp .msg.ok{color:var(--ok)} .stp .msg.ng{color:var(--red)}
+@media (max-width:520px){
+  .stp{padding:10px 4px}
+  table.seat{font-size:13px} table.seat th{font-size:11.5px;padding:2px 0;letter-spacing:-.5px} table.seat th.sbig{letter-spacing:.15em}
+  table.seat th.sdg{width:3.4em;min-width:3.4em} table.seat th.sdg .a, table.seat th.sdg .b{font-size:10px}
+  table.seat td{padding:1px 0} table.seat td.spl{padding:1px 0 1px 2px} table.seat td.sop{padding-right:1px}
+  table.seat .so{width:1.45em;height:1.45em;line-height:calc(1.45em - 3px)}
+  table.seatb{font-size:13px} table.seatb th{font-size:12px;padding:3px 2px} table.seatb td{padding:3px 2px}
+  .stp.ed input.stt{width:3.4em;font-size:14px;padding:2px 1px}
+  .stpers{gap:4px} .stpers button{padding:4px 10px;font-size:14px}
+}
+@media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} }
 </style>
 </head>
 <body>
@@ -686,6 +739,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
       <button data-v="age">歳</button>
       <button data-v="mi">み</button>
       <button data-v="other">他</button>
+      <button data-v="seat">座</button>
       <button data-v="settings">設定</button>
     </nav>
     <button class="outbtn" data-act="closebook" title="手帳を閉じて表紙に戻る（ログインはそのまま）">閉じる</button>
@@ -698,7 +752,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-07-17';
+const APP_VERSION = '2026-12-09-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -745,7 +799,7 @@ document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null, osagari: null, osaEdit: false,
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null, osagari: null, osaEdit: false, seats: null, seatM: 1, seatI: 0, seatEdit: false, seatDraft: null,
 };
 let loggedIn = false;
 
@@ -770,12 +824,15 @@ async function loadMasters(){
   // 出発時刻は朝づとめの何分前か（設定の「🚶 出発時刻」で変える。どの端末でも同じ。2026-12-05-39）
   // 「他」の使用油量の係数も同じ表から読む（key＝oil_coef。はじめは13。2026-12-07-1）
   // 「他」のおさがり時刻も同じ表から読む（key＝osagari。中身は [{m,d,t}] の JSON。無いときは OSAGARI_DEFAULT。2026-12-07-13）
-  try { const st = await sb.from('marusora_settings').select('key,value').in('key', ['dep_before_min', 'oil_coef', 'osagari']);
+  try { const st = await sb.from('marusora_settings').select('key,value').in('key', ['dep_before_min', 'oil_coef', 'osagari', 'seats']);
     const get = k => { const r = (st.data || []).find(x => x.key === k); return r ? Number(r.value) : NaN; };
     const v = get('dep_before_min'); if (Number.isFinite(v) && v >= 0 && v < 24 * 60) S.depBefore = v;
     const c = get('oil_coef'); if (Number.isFinite(c) && c > 0 && c < 1000) S.oilCoef = c;
     const o = (st.data || []).find(x => x.key === 'osagari');
-    if (o){ try { const a = JSON.parse(o.value); if (Array.isArray(a)) S.osagari = a; } catch(e){} } } catch(e){}
+    if (o){ try { const a = JSON.parse(o.value); if (Array.isArray(a)) S.osagari = a; } catch(e){} }
+    // 「座」の着座場所（key＝seats。{ "1":[期間…], … } の JSON。2026-12-09-1）
+    const se = (st.data || []).find(x => x.key === 'seats');
+    if (se){ try { const a = JSON.parse(se.value); if (a && typeof a === 'object' && !Array.isArray(a)) S.seats = a; } catch(e){} } } catch(e){}
   S.chotome = {}; (c.data||[]).forEach(r => S.chotome[r.month] = r);
   S.festivals = f.data || []; S.events = ev.data || [];
 }
@@ -853,6 +910,7 @@ const lbHtml = (labels) => labels.map(l => `<span class="lb${l.r?' r':''}">（${
 // ===== 画面の切り替え =====
 function setView(v){
   if (v === 'cho' && S.view !== 'cho') S.depHalf = null;
+  if (v === 'seat' && S.view !== 'seat') seatOpen();  // 「座」を開いたら今日の月・今日に当たる日（期間）を出す（2026-12-09-1）
   if (v === 'other' && S.view !== 'other'){ S.rotCol = null; S.osaEdit = false; }  // 「他」を開き直したら26日〜25日の表は今日の列に戻す（2026-12-07-7）  // 「勤」を開き直したら出発時刻は今日の方に戻す
   S.view = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -893,6 +951,7 @@ async function render(){
     else if (S.view === 'age'){ main.innerHTML = ageHtml(); }
     else if (S.view === 'mi'){ main.innerHTML = miHtml(); }
     else if (S.view === 'other'){ main.innerHTML = otherHtml(); }  // 「他」（2026-12-07-1）
+    else if (S.view === 'seat'){ main.innerHTML = seatHtml(); }  // 「座」（2026-12-09-1）
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
     else main.innerHTML = settingsHtml();
   } catch(e){ await handleErr(e, '読み込み'); }
@@ -1502,6 +1561,161 @@ async function osaSaveEdit(){
   await osaSave(rows);
 }
 
+// ===== 座（神殿奉仕着座場所控。利用者のPDF「着座表」〔立教189年8月28日〕の写し。2026-12-09-1。利用者の希望） =====
+// 月ごとに「期間」を持つ（はじめは 1日・前半〔2〜15日〕・後半〔16日〜末日〕・26日。3月・9月は27日、4月は16日・18日・27日も）。
+// 1つの期間＝{ f:から, t:まで, ban:番, rows:[{t:時刻, c:'場所-どちら'}]×15, bot:{下の欄} }。f＝t のときはその1日だけで、前半・後半より先に当たる。
+// 保存先は marusora_settings の key＝seats（{ "1":[期間…], … } の JSON。どの端末でも同じ。保存していない月は SEAT_PDF の中身で出す）
+const SEAT_PLACES = [['東','南','北'], ['西','南','北'], ['南','東','西'], ['北','東','西']];
+const SEAT_NROW = 15;
+const SEAT_PDF = {
+  ban: '',
+  rows: [['6:30','3-0'],['',''],['8:00','1-1'],['10:30','0-1'],['',''],['13:00','2-1'],['16:00','0-0'],['',''],['18:30','2-0'],['20:00','3-0'],['22:30','2-0'],['',''],['',''],['',''],['','']].map(([t, c]) => ({ t, c })),
+  bot: { asa:'5:30', asaP:'北・西', yu:'19:00', yuP:'東・北・西', tes:'14:45', sou:'15:00', asaso:'3:30', ken:'5:00' },
+};
+const seatClone = o => JSON.parse(JSON.stringify(o));
+const seatKey = p => (p.f === p.t && p.f !== 1) ? 100 + p.f : p.f;  // 1日・前半・後半・そのほかの日（日の順）
+const seatSort = a => a.sort((x, y) => seatKey(x) - seatKey(y));
+function seatDefault(m){
+  const P = [[1,1],[2,15],[16,31],[26,26]];
+  ({ 3:[27], 4:[16,18,27], 9:[27] }[m] || []).forEach(d => P.push([d, d]));
+  return seatSort(P.map(([f, t]) => ({ f, t, ...seatClone(SEAT_PDF) })));
+}
+const seatMonth = m => (S.seats && Array.isArray(S.seats[m]) && S.seats[m].length) ? S.seats[m] : seatDefault(m);
+function seatEnd(m, t){ return Math.min(t, daysIn(new Date().getFullYear(), m)); }
+function seatShort(p, m){ return p.f === p.t ? `${p.f}日` : (p.t <= 15 ? '前半' : p.f >= 16 ? '後半' : `${p.f}〜${seatEnd(m, p.t)}日`); }
+function seatLong(p, m){ return p.f === p.t ? `${p.f}日` : `${seatShort(p, m)}（${p.f}日〜${seatEnd(m, p.t)}日）`.replace(/^(\d+〜\d+日)（.*）$/, '$1'); }
+// その日に当たる期間（1日だけの期間が先、なければ前半・後半）
+function seatFind(list, d){
+  let i = list.findIndex(p => p.f === p.t && p.f === d);
+  if (i < 0) i = list.findIndex(p => p.f !== p.t && d >= p.f && d <= p.t);
+  return i;
+}
+function seatToday(){ const t = new Date(); return { m: t.getMonth() + 1, d: t.getDate() }; }
+function seatOpen(){
+  const td = seatToday(); S.seatM = td.m; S.seatI = Math.max(0, seatFind(seatMonth(td.m), td.d)); S.seatEdit = false; S.seatDraft = null;
+}
+function seatHtml(){
+  const m = S.seatM, ed = S.seatEdit, list = ed ? S.seatDraft : seatMonth(m);
+  if (S.seatI >= list.length) S.seatI = 0;
+  const p = list[S.seatI], td = seatToday(), ti = td.m === m ? seatFind(list, td.d) : -1;
+  const nav = ed ? `<div class="navrow st"><span class="cur">${m}月 ${esc(seatShort(p, m))} を直しています</span></div>`
+    : `<div class="navrow st"><button data-act="stprev">◀</button><span class="cur">${m}月</span><button data-act="stnext">▶</button><button data-act="sttoday">今日</button></div>
+       <div class="stpers">${list.map((q, i) => `<button type="button" data-act="stper" data-i="${i}" class="${i === S.seatI ? 'on' : ''}${i === ti ? ' td' : ''}">${esc(seatShort(q, m))}${i === ti ? '<small>今日</small>' : ''}</button>`).join('')}</div>`;
+  const opt = (r, pi, oi, name) => {
+    const on = p.rows[r].c === `${pi}-${oi}`;
+    return ed ? `<button type="button" class="so${on ? ' on' : ''}" data-act="stc" data-r="${r}" data-k="${pi}-${oi}">${name}</button>` : `<span class="so${on ? ' on' : ''}">${name}</span>`;
+  };
+  let body = '';
+  for (let r = 0; r < SEAT_NROW; r++){
+    const row = p.rows[r] || { t:'', c:'' };
+    body += `<tr><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" inputmode="numeric" placeholder="：">` : (row.t ? esc(row.t) : '<span class="nc">：</span>')}</td>${SEAT_PLACES.map((pl, pi) =>
+      `<td class="spl">${pl[0]}</td><td class="sop">${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}</td>`).join('')}</tr>`;
+  }
+  const b = p.bot || {};
+  const bf = (k, cls) => ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
+  const range = ed ? (p.f === p.t
+      ? `<span class="strg">日：<input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
+      : `<span class="strg">日：<input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日〜<input type="text" class="stn" id="stT" inputmode="numeric" value="${p.t}">日</span>`)
+    : `${m}月 ${esc(seatLong(p, m))}`;
+  const ban = ed ? `<input type="text" class="stn ban" id="stBan" value="${esc(p.ban || '')}">` : `<span class="ban">${esc(p.ban || '')}</span>`;
+  const others = [];
+  for (let mm = 1; mm <= 12; mm++) (mm === m ? list : seatMonth(mm)).forEach((q, i) => { if (!(mm === m && i === S.seatI)) others.push(`<option value="${mm}-${i}">${mm}月 ${esc(seatShort(q, mm))}</option>`); });
+  const tools = ed ? `<div class="stbtn"><button type="button" class="addf" data-act="stcancel">やめる</button><button type="button" class="save" data-act="stsave">保存する</button></div>
+    <div class="sttools">
+      <div><select id="stFrom">${others.join('')}</select><button type="button" class="addf" data-act="stcopy">の中身を写す</button></div>
+      <div><input type="text" class="stn" id="stAdd" inputmode="numeric" placeholder="日">日を<button type="button" class="addf" data-act="stadd">＋ 足す</button><button type="button" class="addf stdel" data-act="stdel">この${p.f === p.t ? '日' : '期間'}を消す</button><button type="button" class="addf" data-act="stpdf">PDFの中身に戻す</button></div>
+      <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻・下の欄・番も書けます。「保存する」でこの月の分をまとめて保存します。</p>
+    </div>`
+    : `<div class="stbtn"><button type="button" class="addf" data-act="stedit">✏ 直す</button></div>`;
+  return `${nav}
+  <div class="paper stp${ed ? ' ed' : ''}">
+    <h3 class="sth">神殿奉仕着座場所控</h3>
+    <div class="stdate"><span>${rikkyoLabel(new Date().getFullYear())}　${range}</span><span class="stban">${ban}番</span></div>
+    <div class="stwrap"><table class="seat">
+      <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
+      <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead>
+      <tbody>${body}</tbody></table>
+    <table class="seatb"><tbody>
+      <tr><th>朝勤</th><td class="bt">${bf('asa')}</td><td class="bp">${bf('asaP')}</td><th>夕勤</th><td class="bt">${bf('yu')}</td><td class="bp">${bf('yuP')}</td></tr>
+      <tr><th>撤饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献饌</th><td colspan="2">${bf('ken')}</td></tr>
+    </tbody></table></div>
+    ${tools}
+    <div class="msg" id="stMsg"></div>
+  </div>`;
+}
+function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat') mn.innerHTML = seatHtml(); }
+function seatEditStart(){ S.seatDraft = seatClone(seatMonth(S.seatM)); S.seatEdit = true; seatRedraw(); }
+function seatCancel(){ S.seatEdit = false; S.seatDraft = null; seatRedraw(); }
+// 書く欄の中身を下書きに入れる（期間の日は保存のときに確かめる）
+document.addEventListener('input', e => {
+  if (S.view !== 'seat' || !S.seatEdit || !S.seatDraft) return;
+  const t = e.target, p = S.seatDraft[S.seatI]; if (!p) return;
+  if (t.matches('.stt')) p.rows[Number(t.dataset.r)].t = t.value;
+  else if (t.matches('.stb')) (p.bot = p.bot || {})[t.dataset.k] = t.value;
+  else if (t.id === 'stBan') p.ban = t.value;
+  else if (t.id === 'stF') p._f = t.value;
+  else if (t.id === 'stT') p._t = t.value;
+});
+function seatDayNum(v){ const n = Number(z2h(String(v ?? '')).replace(/[日\s]/g, '')); return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null; }
+function seatSetC(r, k){ const row = S.seatDraft[S.seatI].rows[r]; row.c = row.c === k ? '' : k; seatRedraw(); }
+async function seatSave(){
+  const m = S.seatM, list = S.seatDraft;
+  for (const p of list){
+    if (p._f !== undefined || p._t !== undefined){
+      const single = p.f === p.t, f = seatDayNum(p._f !== undefined ? p._f : p.f), t = single ? f : seatDayNum(p._t !== undefined ? p._t : p.t);
+      if (f == null || t == null) return msg('stMsg', `${seatShort(p, m)}の日が読めません（1〜31の数で書いてください）`, false);
+      if (!single && f >= t) return msg('stMsg', `${seatShort(p, m)}の日は「から」を「まで」より前にしてください`, false);
+      p.f = f; p.t = t; delete p._f; delete p._t;
+    }
+    for (const r of p.rows){
+      const v = String(r.t || '').trim();
+      if (v === '' || v === ':' || v === '：'){ r.t = ''; continue; }
+      const tm = osaTime(v); if (!tm) return msg('stMsg', `${seatShort(p, m)}の「${v}」の時刻が読めません（例 6:30）`, false);
+      r.t = tm;
+    }
+    p.ban = String(p.ban || '').trim();
+    Object.keys(p.bot || {}).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
+  }
+  const singles = list.filter(p => p.f === p.t).map(p => p.f);
+  const dup = singles.find((d, i) => singles.indexOf(d) !== i);
+  if (dup) return msg('stMsg', `${dup}日が2つあります`, false);
+  const cur = list[S.seatI];
+  seatSort(list);
+  const all = seatClone(S.seats || {}); all[m] = list;
+  const { error } = await sb.from('marusora_settings').upsert({ key: 'seats', value: JSON.stringify(all), updated_at: new Date().toISOString() });
+  if (error) return msg('stMsg', '保存できませんでした（電波を確かめてください）', false);
+  S.seats = all; S.seatEdit = false; S.seatDraft = null; S.seatI = Math.max(0, list.indexOf(cur));
+  seatRedraw(); msg('stMsg', '保存しました ✓', true);
+}
+function seatCopy(){
+  const v = (document.getElementById('stFrom') || {}).value; if (!v) return;
+  const [mm, i] = v.split('-').map(Number), src = (mm === S.seatM ? S.seatDraft : seatMonth(mm))[i]; if (!src) return;
+  const p = S.seatDraft[S.seatI];
+  if (!confirm(`この${p.f === p.t ? '日' : '期間'}の時刻・〇・下の欄・番を、${mm}月 ${seatShort(src, mm)}の中身に置きかえますか？（「保存する」を押すまでは保存されません）`)) return;
+  p.rows = seatClone(src.rows); p.bot = seatClone(src.bot || {}); p.ban = src.ban || '';
+  seatRedraw(); msg('stMsg', `${mm}月 ${seatShort(src, mm)}から写しました。よければ「保存する」を押してください`, true);
+}
+function seatAdd(){
+  const d = seatDayNum((document.getElementById('stAdd') || {}).value);
+  if (d == null) return msg('stMsg', '足す日を1〜31の数で書いてください', false);
+  if (S.seatDraft.some(p => p.f === p.t && p.f === d)) return msg('stMsg', `${d}日はもうあります`, false);
+  const p = { f: d, t: d, ...seatClone({ ban: S.seatDraft[S.seatI].ban, rows: S.seatDraft[S.seatI].rows, bot: S.seatDraft[S.seatI].bot }) };
+  S.seatDraft.push(p); seatSort(S.seatDraft); S.seatI = S.seatDraft.indexOf(p);
+  seatRedraw(); msg('stMsg', `${d}日を足しました（中身は今まで出していた期間の写し）。直して「保存する」を押してください`, true);
+}
+function seatDel(){
+  if (S.seatDraft.length <= 1) return msg('stMsg', 'いちばん最後の1つは消せません', false);
+  const p = S.seatDraft[S.seatI];
+  if (!confirm(`${S.seatM}月 ${seatShort(p, S.seatM)}を消しますか？（「保存する」を押すまでは消えません）`)) return;
+  S.seatDraft.splice(S.seatI, 1); S.seatI = 0; seatRedraw();
+}
+function seatPdf(){
+  const p = S.seatDraft[S.seatI];
+  if (!confirm('時刻・〇・下の欄を、はじめのPDFの中身に戻しますか？（「保存する」を押すまでは保存されません）')) return;
+  p.rows = seatClone(SEAT_PDF.rows); p.bot = seatClone(SEAT_PDF.bot); seatRedraw();
+}
+
 // ===== み（みかぐらうた。手帳の「み1」〜「み4」のページの写し。2026-12-03-7） =====
 // 1つの歌は [数え, 1行目, 2行目, …]。数えの無い歌は ''。行の頭の '>' は字下げ
 const MIKAGURA = [
@@ -1838,7 +2052,7 @@ function settingsHtml(){
         <button class="btn del" data-act="edel">削除</button><button class="btn pri" data-act="esave">保存</button></span></div></div>`).join('');
   return `<div class="set">
   <details open><summary>📖 使い方</summary><div class="sb"><ul>
-    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）、「他」は使用油量の表・26日〜25日の表・おさがり時刻の表です。</li>
+    <li>メニューの「月」は月の予定表、「週」は週の予定、「年」は年間計画表、「暦」はカレンダー、「祭」は本部祭典日、「勤」は本部お勤め（朝づとめ・夕づとめ）時間と出発時刻（何分前かは下の「🚶 出発時刻」で変えます）、「当」は年間当番表、「歳」は立教・西暦・年号・年齢の対照表、「み」はみかぐらうた（縦書き）、「他」は使用油量の表・26日〜25日の表・おさがり時刻の表、「座」は神殿奉仕の着座場所控（月ごとに1日・前半・後半・26日など。「✏ 直す」で直せます）です。</li>
     <li><b>他</b>：上は朝のお掃除の時間ごとの使用油量（23時30分からお掃除までの時間×係数。小数は四捨五入）です。係数は表の下の欄で変えて「保存する」を押してください（ほかのスマホやパソコンでも同じになります）。その下は26日〜翌月25日の表です。見出しの「○日」は前の月の末日で、「自動（○日）」か31日・30日・29日・28日から選べます（「自動」は今日に当たる日で、日が変わると自動で変わります。1日〜25日は前の月の末日、26日〜月末は今月の末日。開いたときは「自動」）。今日に当たるところを赤い枠で囲みます。いちばん下は「おさがり 時刻」の表です（今日に当たる行は赤い枠。「✏ 直す」で月・日・時刻を直し、行を足したり消したりできます。どの端末でも同じになります）。</li>
     <li><b>み</b>：みかぐらうたです。上の欄で下り（はじめ・よろづよ・一下り目〜十二下り目）を選ぶか、両はしの ◀ ▶ で前・次の下りへ移ります。スマホは一下りずつ出し（紙の下の ◀ ▶ でも移れます。最後に見た下りをこの端末に覚えます）、パソコンは全部を続けて出してその下りへ送ります。</li>
     <li><b>歳</b>：手帳の「立教・西暦・年号・年齢 対照表」と同じ表です。「立教○年現在」の年は ◀ ▶ か数字を入れて変えられます（変えた年はこの端末に覚えます）。</li>
@@ -2032,6 +2246,18 @@ document.addEventListener('click', async ev => {
       case 'osaadd': { const last = [...document.querySelectorAll('#osaRows .oem')].pop(); document.getElementById('osaRows').insertAdjacentHTML('beforeend', osaRowEdit({ m: last ? Number(last.value) : 1, d: '', t: '' })); const r = [...document.querySelectorAll('#osaRows .oed')].pop(); if (r) r.focus(); return; }
       case 'osadel': return a.closest('.orow').remove();
       case 'osasave': return osaSaveEdit();
+      case 'stprev': S.seatM = S.seatM === 1 ? 12 : S.seatM - 1; S.seatI = 0; return seatRedraw();
+      case 'stnext': S.seatM = S.seatM === 12 ? 1 : S.seatM + 1; S.seatI = 0; return seatRedraw();
+      case 'sttoday': seatOpen(); return seatRedraw();
+      case 'stper': S.seatI = Number(a.dataset.i); return seatRedraw();
+      case 'stedit': return seatEditStart();
+      case 'stcancel': return seatCancel();
+      case 'stsave': return seatSave();
+      case 'stc': return seatSetC(Number(a.dataset.r), a.dataset.k);
+      case 'stcopy': return seatCopy();
+      case 'stadd': return seatAdd();
+      case 'stdel': return seatDel();
+      case 'stpdf': return seatPdf();
       case 'osareset': if (confirm('おさがり時刻を、はじめのPDFの中身に戻しますか？')) return osaSave(OSAGARI_DEFAULT.map(r => ({ ...r }))); return;
       case 'esave': return evSave(card);
       case 'edel': return delRow('marusora_events', card, 'evMsg', 2);
@@ -2073,7 +2299,7 @@ document.addEventListener('keydown', ev => {
 // 左右に指でなでて前・次へ（書く欄の上では動かさない）
 let tx = null, ty = null;
 document.addEventListener('touchstart', ev => {
-  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'cho' || S.view === 'age' || S.view === 'mi' || S.view === 'other'){ tx = null; return; }
+  if (ev.touches.length !== 1 || ev.target.closest('textarea,input,select,[contenteditable],.ov,.ywrap') || S.view === 'settings' || S.view === 'honbu' || S.view === 'cho' || S.view === 'age' || S.view === 'mi' || S.view === 'other' || S.view === 'seat'){ tx = null; return; }
   tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
 }, { passive: true });
 document.addEventListener('touchend', async ev => {
@@ -2133,7 +2359,7 @@ async function showApp(toToday){
   setHdrH();
   try { await loadMasters(); } catch(e){ return handleErr(e, '読み込み'); }
   let v = 'month'; try { v = (LS && LS.getItem('marusora-yotei-view')) || 'month'; } catch(e){}
-  if (!['month','week','year','cal','honbu','cho','duty','age','mi','other','settings'].includes(v)) v = 'month';
+  if (!['month','week','year','cal','honbu','cho','duty','age','mi','other','seat','settings'].includes(v)) v = 'month';
   if (toToday) v = 'month';
   const t = new Date();
   S.y = t.getFullYear(); S.m = t.getMonth()+1; S.weekStart = mondayOf(todayStr()); S.yy = t.getFullYear(); S.half = S.m <= 6 ? 0 : 1; S.cy = t.getFullYear();
