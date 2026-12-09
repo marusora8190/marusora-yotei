@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-33';
+const APP_VERSION = '2026-12-09-34';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1167,6 +1167,59 @@ async function pushSeatExtra(token){
     const r = await fetch(PUSH_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body });
     if (r.ok){ try { localStorage.setItem('marusora-yotei-pushed', body); } catch(e){} }
   } catch (e) { console.warn('[①へ送る]', e); }
+}
+// ①と「その日だけの表」をそろえる（marusora-seat。2026-12-09-34。利用者の希望）
+// ①の当番表で青木年朗さんが当番の日（今日から2か月前より後）は、①の seat_days と⑧の marusora_seat_days を同じにする。
+//  ・⑧で保存・消したとき：すぐ①へも送る（電波が無くて送れなかった日は覚えておき、次に開いたときに送り直す）
+//  ・開いたとき：①の中身を見て、違う日は①のとおりに⑧を直す（①の詰員・管理者が直した・元に戻した分が⑧に入る）
+//  ・それより前の日（①が消した日）と、青木さんの当番日でない日の記録は⑧だけに残り、そのまま使う
+const SEAT1_URL = 'https://thwlerletbndqqtrodub.supabase.co/functions/v1/marusora-seat';
+const SEAT_PEND = 'marusora-yotei-seatpend';
+function seatPendGet(){ try { return JSON.parse(localStorage.getItem(SEAT_PEND) || '{}') || {}; } catch(e){ return {}; } }
+function seatPendSet(day, op){ const p = seatPendGet(); if (op) p[day] = op; else delete p[day]; try { localStorage.setItem(SEAT_PEND, JSON.stringify(p)); } catch(e){} }
+async function seat1Call(body, token){
+  try {
+    if (!token){ const { data: ses } = await sb.auth.getSession(); token = ses && ses.session && ses.session.access_token; }
+    if (!token) return null;
+    const r = await fetch(SEAT1_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+async function seat1Send(day, op, data, token){
+  seatPendSet(day, op);
+  const r = await seat1Call(op === 'save' ? { op, d: day, data } : { op, d: day }, token);
+  if (r && r.ok) seatPendSet(day, null);
+  return !!(r && r.ok);
+}
+function seatCanon(v){ return JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x); }
+async function seatSync1(token){
+  // 送れていなかった分を先に送る
+  for (const [day, op] of Object.entries(seatPendGet())){
+    if (op === 'save'){
+      const { data, error } = await sb.from('marusora_seat_days').select('data').eq('day', day).maybeSingle();
+      if (error) continue;
+      if (data && data.data) await seat1Send(day, 'save', data.data, token); else await seat1Send(day, 'del', null, token);
+    } else await seat1Send(day, 'del', null, token);
+  }
+  const got = await seat1Call({ op: 'list' }, token);
+  if (!got || !Array.isArray(got.dates) || !/^\d{4}-\d{2}-\d{2}$/.test(got.cutoff || '')) return '';
+  const pend = seatPendGet();
+  const one = new Map((got.days || []).filter(r => r && r.data && Array.isArray(r.data.rows)).map(r => [r.d, r.data]));
+  const { data: mineRows, error } = await sb.from('marusora_seat_days').select('day,data').gte('day', got.cutoff).range(0, 999);
+  if (error) throw error;
+  const mine = new Map((mineRows || []).map(r => [r.day, r.data]));
+  const now = new Date().toISOString(), ups = [], dels = [];
+  for (const d of got.dates){
+    if (pend[d]) continue;
+    const o = one.get(d), m = mine.get(d);
+    if (o && seatCanon(o) !== seatCanon(m)) ups.push({ day: d, data: o, updated_at: now });
+    else if (!o && m) dels.push(d);
+  }
+  if (ups.length){ const { error: e1 } = await sb.from('marusora_seat_days').upsert(ups); if (e1) throw e1; }
+  if (dels.length){ const { error: e2 } = await sb.from('marusora_seat_days').delete().in('day', dels); if (e2) throw e2; }
+  const n = ups.length + dels.length;
+  if (n) await seatLoadLog();
+  return n ? `着座表の記録 ${n}日分` : '';
 }
 // （「①から写し直す」ボタンと syncDutyFromToban は 2026-12-05-3 で外した。開くたびに autoSyncFromToban が自動で写す）
 async function saveDuty(day){
@@ -1691,6 +1744,7 @@ async function seatSaveDay(){
   const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
   if (error) return msg('stMsg', '保存できませんでした（電波を確かめてください）', false);
   (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
+  seat1Send(day, 'save', data);  // ①へも（青木さんの当番日だけ①が受け取る。2026-12-09-34）
   S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', `${seatDayFull(day)}の記録を保存しました ✓`, true);
 }
 async function seatDelDay(){
@@ -1698,7 +1752,8 @@ async function seatDelDay(){
   if (!confirm(`${seatDayFull(day)}の記録を消しますか？`)) return;
   const { error } = await sb.from('marusora_seat_days').delete().eq('day', day);
   if (error) return msg('stMsg', '消せませんでした（電波を確かめてください）', false);
-  S.seatLog.delete(day); S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', '記録を消しました', true);
+  S.seatLog.delete(day); seat1Send(day, 'del');  // ①からも（2026-12-09-34）
+  S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', '記録を消しました', true);
 }
 function seatHtml(){
   const m = S.seatM, ed = S.seatEdit, dm = !!S.seatDay, list = (ed && !dm) ? S.seatDraft : seatMonth(m);
@@ -2577,6 +2632,7 @@ async function autoSyncFromToban(){
     const [rg, hg] = await Promise.all([get(''), get('honbu')]);
     pushSeatExtra(token);  // 「他」の係数・おさがり時刻を①へ（変わっていなければ送らない。2026-12-09-32）
     const done = [];
+    try { const sn = await seatSync1(token); if (sn) done.push(sn); } catch (e) { console.warn('[①と着座表の記録をそろえる]', e); }  // 2026-12-09-34
     if (rg) { const n = await autoSyncDuty(rg); if (n) done.push(n); }
     if (hg) { const n = await autoSyncHonbu(hg); if (n) done.push(n); }
     if (!done.length) return;
