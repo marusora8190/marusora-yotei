@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-42';
+const APP_VERSION = '2026-12-09-43';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1874,7 +1874,7 @@ function seatRot(day){
   const { col, d } = rotToday(parse(day));
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
   const i = days.indexOf(d); if (i < 0) return '';
-  return `<span class="sti"><span class="stv"><b>${seatRotLong(ROT[i % 7])}</b></span></span>`;  // 前の「○日」は 2026-12-09-42 で外した（利用者の希望）
+  return `<span class="sti"><span class="stk">まなび</span><span class="stv"><b>${seatRotLong(ROT[i % 7])}</b></span></span>`;  // 前は「○日」。2026-12-09-43 で「まなび」に（利用者の希望）
 }
 // 日付の行の右（2026-12-09-20）：左に名前・右に中身の3行。「油　量　52mℓ」「お下り　19:00」「27日　よ」（26日〜25日の表の行）
 function seatRight(asaso, day){
