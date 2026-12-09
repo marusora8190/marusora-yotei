@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-34';
+const APP_VERSION = '2026-12-09-35';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1157,9 +1157,21 @@ const ROSTER_URL = 'https://thwlerletbndqqtrodub.supabase.co/functions/v1/maruso
 // ①の受け取り口（marusora-push。2026-12-09-32）：「他」の使用油量の係数とおさがり時刻の表を①の app_settings（key＝seat_extra）へ送る。
 // ①の詰員の画面の「座」で、青木年朗さんがログインしたときだけ「油量・お下り・○日」を出すため。開いたとき（変わっていれば）と、係数・おさがり時刻を保存したときに送る
 const PUSH_URL = 'https://thwlerletbndqqtrodub.supabase.co/functions/v1/marusora-push';
+// 「座」の参考の表（2026-12-09-35）：月・期間ごとに、その期間のいちばん新しい記録。記録が無い日に⑧が出すもの（seatSheetFor の 'ref'）と同じ。
+// ①へも送り、①の詰員の画面で青木さんの日に記録が無いときも⑧と同じ表を出す
+function seatRefMap(){
+  const out = {}, log = S.seatLog || new Map();
+  for (const k of [...log.keys()].sort()){
+    const [, m, d] = k.split('-').map(Number), j = seatFind(seatMonth(m), d);
+    if (j >= 0) out[m + '-' + j] = { d: k, data: log.get(k) };
+  }
+  return out;
+}
 async function pushSeatExtra(token){
   try {
-    const body = JSON.stringify({ oil_coef: S.oilCoef, osagari: osaRows().map(r => ({ m: Number(r.m), d: r.d, t: r.t })) });
+    if (!S.seatLog) await seatLoadLog();
+    if (!S.seatLog) return;  // 記録が読めないときは送らない（①の参考の表を空にしないため）
+    const body = JSON.stringify({ oil_coef: S.oilCoef, osagari: osaRows().map(r => ({ m: Number(r.m), d: r.d, t: r.t })), seat_ref: seatRefMap() });
     let last = ''; try { last = localStorage.getItem('marusora-yotei-pushed') || ''; } catch(e){}
     if (last === body) return;
     if (!token){ const { data: ses } = await sb.auth.getSession(); token = ses && ses.session && ses.session.access_token; }
@@ -1745,6 +1757,7 @@ async function seatSaveDay(){
   if (error) return msg('stMsg', '保存できませんでした（電波を確かめてください）', false);
   (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
   seat1Send(day, 'save', data);  // ①へも（青木さんの当番日だけ①が受け取る。2026-12-09-34）
+  pushSeatExtra();  // 参考の表も①へ（2026-12-09-35）
   S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', `${seatDayFull(day)}の記録を保存しました ✓`, true);
 }
 async function seatDelDay(){
@@ -1753,6 +1766,7 @@ async function seatDelDay(){
   const { error } = await sb.from('marusora_seat_days').delete().eq('day', day);
   if (error) return msg('stMsg', '消せませんでした（電波を確かめてください）', false);
   S.seatLog.delete(day); seat1Send(day, 'del');  // ①からも（2026-12-09-34）
+  pushSeatExtra();  // 参考の表も①へ（2026-12-09-35）
   S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', '記録を消しました', true);
 }
 function seatHtml(){
@@ -2630,9 +2644,9 @@ async function autoSyncFromToban(){
     const get = what => fetch(ROSTER_URL + (what ? '?what=' + what : ''), { method: 'POST', headers: { Authorization: 'Bearer ' + token } })
       .then(r => r.ok ? r.json() : null).catch(() => null);
     const [rg, hg] = await Promise.all([get(''), get('honbu')]);
-    pushSeatExtra(token);  // 「他」の係数・おさがり時刻を①へ（変わっていなければ送らない。2026-12-09-32）
     const done = [];
     try { const sn = await seatSync1(token); if (sn) done.push(sn); } catch (e) { console.warn('[①と着座表の記録をそろえる]', e); }  // 2026-12-09-34
+    pushSeatExtra(token);  // 「他」の係数・おさがり時刻と「座」の参考の表を①へ（変わっていなければ送らない。2026-12-09-32・35）
     if (rg) { const n = await autoSyncDuty(rg); if (n) done.push(n); }
     if (hg) { const n = await autoSyncHonbu(hg); if (n) done.push(n); }
     if (!done.length) return;
