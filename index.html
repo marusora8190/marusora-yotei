@@ -752,7 +752,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-12';
+const APP_VERSION = '2026-12-09-13';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1732,10 +1732,10 @@ function seatHtml(){
   </div>`;
 }
 // 使用油量（2026-12-09-11。利用者の希望）：下の「朝のお掃除」の時刻から、「他」の使用油量の表と同じ計算（23時30分からお掃除までの時間×係数 S.oilCoef を四捨五入）
-function seatOil(v){
+function seatOil(v){  // 「使用油量」の字は 2026-12-09-13 で外した（利用者の希望。数字と mℓ だけ）
   const t = osaTime(String(v || '').trim()); if (!t) return '';
   const [h, m] = t.split(':').map(Number); if (h >= 12) return '';
-  return `<span class="stoil">使用油量 <b>${Math.round(oilHours(h, m) * S.oilCoef)}</b>mℓ</span>`;
+  return `<span class="stoil"><b>${Math.round(oilHours(h, m) * S.oilCoef)}</b>mℓ</span>`;
 }
 // 朝勤・夕勤・献饌の自動（2026-12-09-12。利用者の希望）：その日の月の「勤」の時刻（1日〜15日は前半、16日〜末日は後半）。夕勤は24時間の書き方、献饌は朝勤の30分前。
 // 「勤」に時刻が無いときは、今までどおり書いた中身を出す
