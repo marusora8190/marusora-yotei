@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-37';
+const APP_VERSION = '2026-12-09-38';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1862,12 +1862,18 @@ function seatOsa(day){
   return ts.length ? `<span class="sti"><span class="stk">お下り</span><span class="stv"><b>${[...new Set(ts)].map(esc).join('・')}</b></span></span>` : '';  // 同じ時刻は1つだけ
 }
 // 「他」の2つ目（26日〜翌月25日の表）の、その日の行（2026-12-09-20。利用者の希望）：「27日 よ」の形
+// 「座」では「1·2」を「一下り目、二下り目」のように出す（2026-12-09-38。利用者の希望。「よ」はそのまま。「他」の表は今までどおり）
+function seatRotLong(v){
+  const K = ['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+  const n = String(v).split('·').map(Number);
+  return (n.length === 2 && n.every(x => x >= 1 && x <= 12)) ? n.map(x => K[x] + '下り目').join('、') : v;
+}
 function seatRot(day){
   if (!day) return '';
   const { col, d } = rotToday(parse(day));
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
   const i = days.indexOf(d); if (i < 0) return '';
-  return `<span class="sti"><span class="stk">${d}日</span><span class="stv"><b>${ROT[i % 7]}</b></span></span>`;
+  return `<span class="sti"><span class="stk">${d}日</span><span class="stv"><b>${seatRotLong(ROT[i % 7])}</b></span></span>`;
 }
 // 日付の行の右（2026-12-09-20）：左に名前・右に中身の3行。「油　量　52mℓ」「お下り　19:00」「27日　よ」（26日〜25日の表の行）
 function seatRight(asaso, day){
