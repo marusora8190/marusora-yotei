@@ -648,6 +648,7 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stdays select, .stdays input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text);max-width:100%}
 .stp .stsrc{font-size:12.5px;color:var(--sub);margin:-2px 2px 6px} .stp .stsrc.rec{color:var(--mine);font-weight:700}
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
+.stp .stauto{color:var(--mine);font-weight:700} .stp.ed .stauto{font-size:16px;color:#5b6b8c}
 .stp .stoil{color:var(--text);font-size:14px;white-space:nowrap} .stp .stoil b{color:var(--mine);font-size:20px;font-weight:900;margin-left:2px}
 .stp .stdate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
 .stwrap{overflow-x:auto}
@@ -751,7 +752,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-11';
+const APP_VERSION = '2026-12-09-12';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1689,7 +1690,8 @@ function seatHtml(){
       `<td class="spl">${pl[0]}</td><td class="sop">${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
-  const bf = (k, cls) => ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
+  const au = seatAuto(S.seatDay);  // 朝勤・夕勤は「勤」の時刻、献饌は朝勤の30分前を自動で（2026-12-09-12）
+  const bf = (k, cls) => (au && au[k]) ? `<span class="stauto">${au[k]}</span>` : ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
   const range = dm ? `${m}月${dd}日（${WD[parse(S.seatDay).getDay()]}）` : ed ? (p.f === p.t
       ? `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
       : `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日〜<input type="text" class="stn" id="stT" inputmode="numeric" value="${p.t}">日</span>`)
@@ -1702,7 +1704,7 @@ function seatHtml(){
     <div class="sttools">
       <div><select id="stFrom">${others.join('')}</select><button type="button" class="addf" data-act="stcopy">の中身を写す</button></div>
       ${log.has(S.seatDay) ? '<div><button type="button" class="addf stdel" data-act="stdelday">この日の記録を消す</button></div>' : ''}
-      <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻（「朝礼後」などの字も可）・下の欄も書けます。「保存する」でこの日の記録として保存します（期間の表は変わりません）。</p>
+      <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻（「朝礼後」などの字も可）・下の欄も書けます（朝勤・夕勤の時刻は「勤」から、献饌は朝勤の30分前で自動）。「保存する」でこの日の記録として保存します（期間の表は変わりません）。</p>
     </div>`
     : (!ed && dm) ? `<div class="stbtn"><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '✏ 直す' : '✏ この日の記録を書く'}</button></div>`
     : ed ? `<div class="stbtn"><button type="button" class="addf" data-act="stcancel">やめる</button><button type="button" class="save" data-act="stsave">保存する</button></div>
@@ -1734,6 +1736,16 @@ function seatOil(v){
   const t = osaTime(String(v || '').trim()); if (!t) return '';
   const [h, m] = t.split(':').map(Number); if (h >= 12) return '';
   return `<span class="stoil">使用油量 <b>${Math.round(oilHours(h, m) * S.oilCoef)}</b>mℓ</span>`;
+}
+// 朝勤・夕勤・献饌の自動（2026-12-09-12。利用者の希望）：その日の月の「勤」の時刻（1日〜15日は前半、16日〜末日は後半）。夕勤は24時間の書き方、献饌は朝勤の30分前。
+// 「勤」に時刻が無いときは、今までどおり書いた中身を出す
+function seatAuto(day){
+  if (!day) return null;
+  const m = Number(day.slice(5, 7)), d = Number(day.slice(8)), c = S.chotome[m]; if (!c) return null;
+  const asa = osaTime(String((d <= 15 ? c.am_first : c.am_second) || '').trim()), yu = osaTime(pm24((d <= 15 ? c.pm_first : c.pm_second) || ''));
+  let ken = '';
+  if (asa){ const [h, mi] = asa.split(':').map(Number); let x = h * 60 + mi - 30; if (x < 0) x += 24 * 60; ken = Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
+  return { asa: asa || '', yu: yu || '', ken };
 }
 function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat') mn.innerHTML = seatHtml(); }
 function seatEditStart(){
