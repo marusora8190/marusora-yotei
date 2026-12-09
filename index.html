@@ -648,7 +648,7 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stdays select, .stdays input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text);max-width:100%}
 .stp .stsrc{font-size:12.5px;color:var(--sub);margin:-2px 2px 6px} .stp .stsrc.rec{color:var(--mine);font-weight:700}
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
-.stp table.seat td.semp{padding:0}
+.stp table.seat tr.semp td.spl, .stp table.seat tr.semp td.sop, .stp table.seat tr.semp .sd, .stp table.seat tr.semp .so{color:transparent}  /* 字だけ見えなくして行の高さはそのまま（2026-12-09-15） */
 .stp .stauto{color:var(--mine);font-weight:700} .stp.ed .stauto{font-size:16px;color:#5b6b8c}
 .stp .stoil{color:var(--text);font-size:14px;white-space:nowrap} .stp .stoil b{color:var(--mine);font-size:20px;font-weight:900;margin-left:2px}
 .stp .stdate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
@@ -753,7 +753,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-14';
+const APP_VERSION = '2026-12-09-15';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1689,7 +1689,7 @@ function seatHtml(){
     const row = p.rows[r] || { t:'', c:'' };
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !S.seatShowEmpty && !String(row.t || '').trim() && !row.c;
-    body += `<tr><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${row.t.length > 3 ? ' l' : ''}">${esc(row.t)}</span>`)}</td>${hide ? '<td colspan="8" class="semp"></td>' : SEAT_PLACES.map((pl, pi) =>
+    body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${row.t.length > 3 ? ' l' : ''}">${esc(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop">${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
