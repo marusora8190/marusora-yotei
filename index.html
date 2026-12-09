@@ -645,7 +645,22 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ横幅（2026-12-09-2。利用者の希望） */
 .navrow.st .cur{min-width:64px}
 .stdays{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 0 10px;flex-wrap:nowrap}  /* 選ぶ欄と日付の欄を1行に（2026-12-09-16） */
-.stdays select{flex:1 1 auto;min-width:0;max-width:16em} .stdays input{flex:0 0 auto;width:8.6em}
+.stdays .stdbtn{border:1px solid #d9dde3;border-radius:8px;padding:6px 12px;font-size:15px;background:#fff;color:var(--text);display:inline-flex;gap:8px;align-items:center}
+.stdays .stdbtn .car{font-size:11px;color:var(--sub)}
+.stcal{max-width:330px;margin:0 auto 10px;background:#fff;border:1px solid #d9dde3;border-radius:10px;padding:8px}
+.stcal .stch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px} .stcal .stch b{font-size:16px}
+.stcal .stch button{border:1px solid #d9dde3;background:#fff;border-radius:6px;padding:3px 12px;color:var(--ink)}
+.stcal .stcg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.stcal .stcg .wd{font-size:12px;color:var(--sub)} .stcal .stcg .wd.r{color:var(--red)}
+.stcal .stcg button{border:2px solid transparent;background:none;border-radius:50%;width:36px;height:36px;margin:0 auto;font-size:15px;color:var(--text);padding:0;font-variant-numeric:tabular-nums}
+.stcal .stcg button.r{color:var(--red)}
+.stcal .stcg button.du{background:#cfe0f5;font-weight:700}
+.stcal .stcg button.rec{border-color:var(--mine);color:var(--mine);font-weight:900}
+.stcal .stcg button.td{box-shadow:0 0 0 1px var(--red) inset}
+.stcal .stcg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stcal .stcl{font-size:12px;color:var(--sub);margin-top:6px;text-align:center}
+.stcal .stcl .du{display:inline-block;width:14px;height:14px;border-radius:50%;background:#cfe0f5;vertical-align:-2px}
+.stcal .stcl .rec{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--mine);color:transparent;line-height:10px;vertical-align:-2px;margin-left:6px}
 .stdays select, .stdays input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text);max-width:100%}
 .stp .stsrcrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px;row-gap:2px;margin:-2px 2px 6px} .stp .stsrcrow .stright{margin-left:auto;flex:0 0 auto}
 .stp .stsrc{font-size:12.5px;color:var(--sub)} .stp .stsrc.rec{color:var(--mine);font-weight:700}
@@ -760,7 +775,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-25';
+const APP_VERSION = '2026-12-09-26';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -807,7 +822,7 @@ document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null, osagari: null, osaEdit: false, seats: null, seatY: 0, seatM: 1, seatI: 0, seatDuty: null, seatMoved: false, seatShowEmpty: false, seatPast: [], seatDay: null, seatDayDraft: null, seatLog: null, seatEdit: false, seatDraft: null,
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null, osagari: null, osaEdit: false, seats: null, seatY: 0, seatM: 1, seatI: 0, seatDuty: null, seatMoved: false, seatShowEmpty: false, seatCal: null, seatDutySet: null, seatPast: [], seatDay: null, seatDayDraft: null, seatLog: null, seatEdit: false, seatDraft: null,
 };
 let loggedIn = false;
 
@@ -1612,13 +1627,13 @@ function seatOpenView(){
   if (S.seatDuty && S.seatDuty >= todayStr()){ seatGo(S.seatDuty); S.seatDay = S.seatDuty; }
   seatLoadDuty(); seatLoadLog();
 }
-// 当番日は今日から400日前〜（過去の当番日も選べるように。2026-12-09-7）。今日か次の当番日＝S.seatDuty、過去の当番日＝S.seatPast（新しい順）
+// 青木の当番日は全部の年（名前に「青木」が入る日だけ読む。2026-12-09 時点で131日。2026-12-09-26〜。-7〜-25 は今日から400日前〜の全部の名前）。今日か次の当番日＝S.seatDuty、過去の当番日＝S.seatPast（新しい順）、全部＝S.seatDutySet
 async function seatLoadDuty(){
   try {
-    const from = fmt(new Date(Date.now() - 400 * 864e5));
-    const { data, error } = await sb.from('marusora_duty').select('day,name').gte('day', from).order('day').range(0, 999);
+    const { data, error } = await sb.from('marusora_duty').select('day,name').ilike('name', '%青木%').order('day').range(0, 999);
     if (error) throw error;
     const mine = (data || []).filter(x => String(x.name || '').replace(/\s/g, '') === MY_DUTY_NAME).map(x => x.day), td = todayStr();
+    S.seatDutySet = new Set(mine);
     const old = S.seatDuty; S.seatDuty = mine.find(d => d >= td) || null; S.seatPast = mine.filter(d => d < td).reverse();
     if (S.view !== 'seat' || S.seatEdit) return;
     if (!S.seatMoved){ if (S.seatDuty){ seatGo(S.seatDuty); S.seatDay = S.seatDuty; } else if (old) seatOpen(); }
@@ -1672,19 +1687,15 @@ async function seatDelDay(){
   if (error) return msg('stMsg', '消せませんでした（電波を確かめてください）', false);
   S.seatLog.delete(day); S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', '記録を消しました', true);
 }
-document.addEventListener('change', e => {
-  if (S.view !== 'seat') return;
-  const t = e.target;
-  if (t.id === 'stDaySel' || t.id === 'stDayIn') seatGoDay(t.value);
-});
 function seatHtml(){
   const m = S.seatM, ed = S.seatEdit, dm = !!S.seatDay, list = (ed && !dm) ? S.seatDraft : seatMonth(m);
   if (S.seatI >= list.length) S.seatI = 0;
   const sf = dm ? seatSheetFor(S.seatDay) : null, dd = dm ? Number(S.seatDay.slice(8)) : 0;
   const p = ed ? seatEdP() : (dm ? sf.sheet : list[S.seatI]), per = list[S.seatI];
-  const log = S.seatLog || new Map(), opts = new Set([S.seatDuty, ...(S.seatPast || []), ...log.keys()].filter(Boolean));
-  const dayOpt = d => `<option value="${d}"${d === S.seatDay ? ' selected' : ''}>${d.slice(0, 4)}/${Number(d.slice(5, 7))}/${Number(d.slice(8))}（${WD[parse(d).getDay()]}）${d === S.seatDuty ? ' 当番日' : ''}${log.has(d) ? ' 記録あり' : ''}</option>`;  // 1行に収まるよう短く（2026-12-09-16）
-  const dayRow = `<div class="stdays"><select id="stDaySel"><option value="">当番日の記録を見る・書く…</option>${[...opts].sort().reverse().map(dayOpt).join('')}</select><input type="date" id="stDayIn" value="${S.seatDay || ''}" title="ほかの日"></div>`;
+  const log = S.seatLog || new Map();
+  // 日の選び方（2026-12-09-26。利用者の希望）：日付のボタンを押すとカレンダー。当番日は薄い青で塗り、記録のある日は青い丸。-7〜-25 は選ぶ欄と日付の欄
+  const sd = S.seatDay || todayStr();
+  const dayRow = `<div class="stdays"><button type="button" class="stdbtn" data-act="stcal">${sd.slice(0, 4)}/${Number(sd.slice(5, 7))}/${Number(sd.slice(8))}(${WD[parse(sd).getDay()]})${(S.seatDutySet && S.seatDutySet.has(sd)) ? ' 当番日' : ''}${log.has(sd) ? ' 記録あり' : ''}<span class="car">${S.seatCal ? '▲' : '▼'}</span></button></div>${S.seatCal ? seatCalHtml(log) : ''}`;
   const nav = ed ? `<div class="navrow st"><span class="cur">${dm ? `${m}月${dd}日の記録を書いています` : `${m}月 ${esc(seatShort(per, m))} を直しています`}</span></div>`
     : dayRow;  // 上の ◀ ○月 ▶・今日・当番日、期間のボタン、「青木の当番日」の行は 2026-12-09-8 で外した（利用者の希望。当番日は選ぶ欄に「当番日」と出る）
   const opt = (r, pi, oi, name) => {
@@ -1785,6 +1796,26 @@ function seatTxLines(t){
   const out = [esc(a.slice(0, 2).join(''))];
   for (let i = 2; i < a.length; i += 3) out.push(esc(a.slice(i, i + 3).join('')));
   return out.join('<br>');
+}
+// 「座」の日を選ぶカレンダー（2026-12-09-26）。S.seatCal＝[年, 月]（開いていないときは null）
+function seatCalHtml(log){
+  const [y, m] = S.seatCal, first = new Date(y, m - 1, 1).getDay(), n = daysIn(y, m), td = todayStr(), du = S.seatDutySet || new Set();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<span></span>';
+  for (let d = 1; d <= n; d++){
+    const k = ds(y, m, d), w = (first + d - 1) % 7;
+    const c = [du.has(k) ? 'du' : '', log.has(k) ? 'rec' : '', k === S.seatDay ? 'on' : '', k === td ? 'td' : '', w === 0 || S.holidays.has(k) ? 'r' : ''].filter(Boolean).join(' ');
+    cells += `<button type="button" class="${c}" data-act="stcalday" data-d="${k}">${d}</button>`;
+  }
+  return `<div class="stcal"><div class="stch"><button type="button" data-act="stcalmv" data-n="-1">◀</button><b>${y}年${m}月</b><button type="button" data-act="stcalmv" data-n="1">▶</button></div>
+    <div class="stcg">${WD.map((w, i) => `<span class="wd${i === 0 ? ' r' : ''}">${w}</span>`).join('')}${cells}</div>
+    <div class="stcl"><span class="du">　</span>当番日　<span class="rec">○</span>記録あり</div></div>`;
+}
+async function seatCalMove(n){ let [y, m] = S.seatCal; m += n; if (m < 1){ m = 12; y--; } if (m > 12){ m = 1; y++; } S.seatCal = [y, m]; seatRedraw(); try { await loadYear(y); seatRedraw(); } catch(e){} }
+async function seatCalToggle(){
+  if (S.seatCal){ S.seatCal = null; return seatRedraw(); }
+  const d = S.seatDay || todayStr(); S.seatCal = [Number(d.slice(0, 4)), Number(d.slice(5, 7))];
+  try { await loadYear(S.seatCal[0]); } catch(e){}  // 祝日を赤くするため
+  seatRedraw();
 }
 function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat') mn.innerHTML = seatHtml(); }
 function seatEditStart(){
@@ -2396,6 +2427,9 @@ document.addEventListener('click', async ev => {
       case 'osasave': return osaSaveEdit();
       case 'stdelday': return seatDelDay();
       case 'stedit': return seatEditStart();
+      case 'stcal': return seatCalToggle();
+      case 'stcalmv': return seatCalMove(Number(a.dataset.n));
+      case 'stcalday': S.seatCal = null; return seatGoDay(a.dataset.d);
       case 'stempty': S.seatShowEmpty = !S.seatShowEmpty; return seatRedraw();
       case 'stcancel': return seatCancel();
       case 'stsave': return seatSave();
