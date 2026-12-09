@@ -769,7 +769,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-28';
+const APP_VERSION = '2026-12-09-29';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1739,9 +1739,9 @@ function seatHtml(){
       <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead>
       <tbody>${body}</tbody></table>
     <table class="seatb"><tbody>
-      <tr><th>朝勤</th><td class="bt">${bf('asa')}</td><td class="bp">${bf('asaP')}</td><th>夕勤</th><td class="bt">${bf('yu')}</td><td class="bp">${bf('yuP')}</td></tr>
-      <tr><th>撤饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献饌</th><td colspan="2">${bf('ken')}</td></tr>
+      <tr><th>朝　勤</th><td class="bt">${bf('asa')}</td><td class="bp">${bf('asaP')}</td><th>夕　勤</th><td class="bt">${bf('yu')}</td><td class="bp">${bf('yuP')}</td></tr>
+      <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献　饌</th><td colspan="2">${bf('ken')}</td></tr>
     </tbody></table></div>
     ${tools}
     <div class="msg" id="stMsg"></div>
