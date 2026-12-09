@@ -652,7 +652,7 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stp table.seat tr.semp td.spl, .stp table.seat tr.semp td.sop, .stp table.seat tr.semp .sd, .stp table.seat tr.semp .so, .stp table.seat tr.semp .nc{color:transparent}  /* 空いた行の「：」も見えなく（2026-12-09-17） */  /* 字だけ見えなくして行の高さはそのまま（2026-12-09-15） */
 .stp .stauto{color:var(--mine);font-weight:700} .stp.ed .stauto{font-size:16px;color:#5b6b8c}
 .stp .stright{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15} .stp .stosa{color:var(--mine);font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
-.stp .stoil{color:var(--text);font-size:14px;white-space:nowrap} .stp .stoil b{color:var(--mine);font-size:20px;font-weight:900;margin-left:2px}
+.stp .stoil{color:var(--mine);font-weight:700;font-size:14px;white-space:nowrap} .stp .stoil b{color:var(--mine);font-size:20px;font-weight:900;margin-left:2px}
 .stp .stdate{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
 .stwrap{overflow-x:auto}
 table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58}
@@ -755,7 +755,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-18';
+const APP_VERSION = '2026-12-09-19';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
