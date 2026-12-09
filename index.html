@@ -657,7 +657,8 @@ table.seat th.sbig{letter-spacing:.3em}
 table.seat th.sdg{position:relative;width:4.2em;min-width:4.2em;height:2.6em;background:linear-gradient(to top right, transparent calc(50% - .6px), #4a4f58 50%, transparent calc(50% + .6px))}
 table.seat th.sdg .a{position:absolute;right:3px;top:1px;font-size:12px} table.seat th.sdg .b{position:absolute;left:3px;bottom:1px;font-size:12px}
 table.seat td{padding:2px 2px;line-height:1.5}
-table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700}
+table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700;white-space:normal;max-width:4.6em;line-height:1.25;word-break:break-all}  /* 「朝礼後」などの字も入る（2026-12-09-9） */
+table.seat td.stm .tx{font-size:.8em;white-space:nowrap;letter-spacing:-.03em} table.seat td.stm .tx.l{white-space:normal}
 table.seat td.stm .nc{color:var(--sub);font-weight:normal}
 table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
 table.seat td.sop{border-left:0;padding-right:4px}
@@ -749,7 +750,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-8';
+const APP_VERSION = '2026-12-09-9';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1645,8 +1646,7 @@ async function seatSaveDay(){
   for (const r of p.rows){
     const v = String(r.t || '').trim();
     if (v === '' || v === ':' || v === '：'){ r.t = ''; continue; }
-    const tm = osaTime(v); if (!tm) return msg('stMsg', `「${v}」の時刻が読めません（例 6:30）`, false);
-    r.t = tm;
+    r.t = osaTime(v) || v;  // 時刻なら「6:30」の形に。「朝礼後」などの字はそのまま（2026-12-09-9。利用者の希望）
   }
   p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
   const data = { rows: p.rows, bot: p.bot };
@@ -1684,7 +1684,7 @@ function seatHtml(){
   let body = '';
   for (let r = 0; r < SEAT_NROW; r++){
     const row = p.rows[r] || { t:'', c:'' };
-    body += `<tr><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" inputmode="numeric" placeholder="：">` : (row.t ? esc(row.t) : '<span class="nc">：</span>')}</td>${SEAT_PLACES.map((pl, pi) =>
+    body += `<tr><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${row.t.length > 3 ? ' l' : ''}">${esc(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop">${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
@@ -1701,7 +1701,7 @@ function seatHtml(){
     <div class="sttools">
       <div><select id="stFrom">${others.join('')}</select><button type="button" class="addf" data-act="stcopy">の中身を写す</button></div>
       ${log.has(S.seatDay) ? '<div><button type="button" class="addf stdel" data-act="stdelday">この日の記録を消す</button></div>' : ''}
-      <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻・下の欄も書けます。「保存する」でこの日の記録として保存します（期間の表は変わりません）。</p>
+      <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻（「朝礼後」などの字も可）・下の欄も書けます。「保存する」でこの日の記録として保存します（期間の表は変わりません）。</p>
     </div>`
     : (!ed && dm) ? `<div class="stbtn"><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '✏ 直す' : '✏ この日の記録を書く'}</button></div>`
     : ed ? `<div class="stbtn"><button type="button" class="addf" data-act="stcancel">やめる</button><button type="button" class="save" data-act="stsave">保存する</button></div>
@@ -1759,8 +1759,7 @@ async function seatSave(){
     for (const r of p.rows){
       const v = String(r.t || '').trim();
       if (v === '' || v === ':' || v === '：'){ r.t = ''; continue; }
-      const tm = osaTime(v); if (!tm) return msg('stMsg', `${seatShort(p, m)}の「${v}」の時刻が読めません（例 6:30）`, false);
-      r.t = tm;
+      r.t = osaTime(v) || v;  // 時刻でない字（朝礼後など）はそのまま（2026-12-09-9）
     }
     delete p.ban;
     Object.keys(p.bot || {}).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
