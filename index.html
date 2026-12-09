@@ -649,6 +649,9 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stpers button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .stpers button.td{color:var(--red);border-color:var(--red)} .stpers button.on.td{background:var(--red);color:#fff}
 .stpers button small{font-size:11px;font-weight:normal}
+.stpers button.du:not(.on){border-color:var(--mine);color:var(--mine)}
+.stduty{text-align:center;font-size:14px;margin:-4px 0 8px;color:var(--text)} .stduty b{color:var(--mine)}
+.navrow.st .stdb{color:var(--mine);font-weight:bold}
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
 .stp .stdate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
 .stwrap{overflow-x:auto}
@@ -752,7 +755,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-5';
+const APP_VERSION = '2026-12-09-6';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -799,7 +802,7 @@ document.querySelectorAll('.umebachi').forEach(el => el.innerHTML = UMEBACHI_SVG
 const S = {
   view: 'month', y: 0, m: 0, weekStart: '', yy: 0, half: 0, cy: 0,
   entries: new Map(), loadedYears: new Set(), holidays: new Map(), holYears: new Set(),
-  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null, osagari: null, osaEdit: false, seats: null, seatM: 1, seatI: 0, seatEdit: false, seatDraft: null,
+  memos: new Map(), duty: new Map(), dutyYears: new Set(), dutyNames: null, chotome: {}, festivals: [], events: [], depBefore: 70, depHalf: null, oilCoef: 13, rotCol: null, osagari: null, osaEdit: false, seats: null, seatY: 0, seatM: 1, seatI: 0, seatDuty: null, seatMoved: false, seatEdit: false, seatDraft: null,
 };
 let loggedIn = false;
 
@@ -910,7 +913,7 @@ const lbHtml = (labels) => labels.map(l => `<span class="lb${l.r?' r':''}">（${
 // ===== 画面の切り替え =====
 function setView(v){
   if (v === 'cho' && S.view !== 'cho') S.depHalf = null;
-  if (v === 'seat' && S.view !== 'seat') seatOpen();  // 「座」を開いたら今日の月・今日に当たる日（期間）を出す（2026-12-09-1）
+  if (v === 'seat' && S.view !== 'seat') seatOpenView();  // 「座」を開いたら青木の当番日（今日か次）の期間を出す。当番日が無いときは今日の期間（2026-12-09-6。-1〜-5 は今日の期間）
   if (v === 'other' && S.view !== 'other'){ S.rotCol = null; S.osaEdit = false; }  // 「他」を開き直したら26日〜25日の表は今日の列に戻す（2026-12-07-7）  // 「勤」を開き直したら出発時刻は今日の方に戻す
   S.view = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -1580,7 +1583,7 @@ function seatDefault(m){
   return seatSort(P.map(([f, t]) => ({ f, t, ...seatClone(SEAT_PDF) })));
 }
 const seatMonth = m => (S.seats && Array.isArray(S.seats[m]) && S.seats[m].length) ? S.seats[m] : seatDefault(m);
-function seatEnd(m, t){ return Math.min(t, daysIn(new Date().getFullYear(), m)); }
+function seatEnd(m, t){ return Math.min(t, daysIn(S.seatY || new Date().getFullYear(), m)); }
 function seatShort(p, m){ return p.f === p.t ? `${p.f}日` : (p.t <= 15 ? '前半' : p.f >= 16 ? '後半' : `${p.f}〜${seatEnd(m, p.t)}日`); }
 function seatLong(p, m){ return p.f === p.t ? `${p.f}日` : `${seatShort(p, m)}（${p.f}日〜${seatEnd(m, p.t)}日）`.replace(/^(\d+〜\d+日)（.*）$/, '$1'); }
 // その日に当たる期間（1日だけの期間が先、なければ前半・後半）
@@ -1591,15 +1594,40 @@ function seatFind(list, d){
 }
 function seatToday(){ const t = new Date(); return { m: t.getMonth() + 1, d: t.getDate() }; }
 function seatOpen(){
-  const td = seatToday(); S.seatM = td.m; S.seatI = Math.max(0, seatFind(seatMonth(td.m), td.d)); S.seatEdit = false; S.seatDraft = null;
+  const td = seatToday(); S.seatY = new Date().getFullYear(); S.seatM = td.m; S.seatI = Math.max(0, seatFind(seatMonth(td.m), td.d)); S.seatEdit = false; S.seatDraft = null;
 }
+// 青木の当番日（今日か、今日より後でいちばん近い日。2026-12-09-6。利用者の希望）：「座」を開いたらその日の期間の着座表を出す。
+// 当番は「当」と同じ marusora_duty（①から自動で写したもの）から。名前は MY_DUTY_NAME（空白は無視）
+function seatGo(day){
+  const [y, m, d] = day.split('-').map(Number);
+  S.seatY = y; S.seatM = m; S.seatI = Math.max(0, seatFind(seatMonth(m), d));
+}
+function seatOpenView(){
+  seatOpen(); S.seatMoved = false;
+  if (S.seatDuty && S.seatDuty >= todayStr()) seatGo(S.seatDuty);
+  seatLoadDuty();
+}
+async function seatLoadDuty(){
+  try {
+    const { data, error } = await sb.from('marusora_duty').select('day,name').gte('day', todayStr()).order('day').range(0, 399);
+    if (error) throw error;
+    const r = (data || []).find(x => String(x.name || '').replace(/\s/g, '') === MY_DUTY_NAME);
+    const old = S.seatDuty; S.seatDuty = r ? r.day : null;
+    if (S.view !== 'seat' || S.seatEdit || S.seatMoved) { if (old !== S.seatDuty && S.view === 'seat' && !S.seatEdit) seatRedraw(); return; }
+    if (S.seatDuty) seatGo(S.seatDuty); else seatOpen();
+    seatRedraw();
+  } catch(e){}
+}
+function seatDutyLabel(day){ const [y, m, d] = day.split('-').map(Number); return `${m}月${d}日（${WD[parse(day).getDay()]}）`; }
 function seatHtml(){
   const m = S.seatM, ed = S.seatEdit, list = ed ? S.seatDraft : seatMonth(m);
   if (S.seatI >= list.length) S.seatI = 0;
-  const p = list[S.seatI], td = seatToday(), ti = td.m === m ? seatFind(list, td.d) : -1;
+  const p = list[S.seatI], td = seatToday(), ti = (td.m === m && S.seatY === new Date().getFullYear()) ? seatFind(list, td.d) : -1;
+  const du = S.seatDuty ? S.seatDuty.split('-').map(Number) : null, di = (du && du[0] === S.seatY && du[1] === m) ? seatFind(list, du[2]) : -1;
   const nav = ed ? `<div class="navrow st"><span class="cur">${m}月 ${esc(seatShort(p, m))} を直しています</span></div>`
-    : `<div class="navrow st"><button data-act="stprev">◀</button><span class="cur">${m}月</span><button data-act="stnext">▶</button><button data-act="sttoday">今日</button></div>
-       <div class="stpers">${list.map((q, i) => `<button type="button" data-act="stper" data-i="${i}" class="${i === S.seatI ? 'on' : ''}${i === ti ? ' td' : ''}">${esc(seatShort(q, m))}${i === ti ? '<small>今日</small>' : ''}</button>`).join('')}</div>`;
+    : `<div class="navrow st"><button data-act="stprev">◀</button><span class="cur">${m}月</span><button data-act="stnext">▶</button><button data-act="sttoday">今日</button>${S.seatDuty ? '<button data-act="stduty" class="stdb">当番日</button>' : ''}</div>
+       <div class="stpers">${list.map((q, i) => `<button type="button" data-act="stper" data-i="${i}" class="${i === S.seatI ? 'on' : ''}${i === ti ? ' td' : ''}${i === di ? ' du' : ''}">${esc(seatShort(q, m))}${i === ti ? '<small>今日</small>' : ''}${i === di ? '<small>当番</small>' : ''}</button>`).join('')}</div>
+       ${S.seatDuty ? `<div class="stduty">青木の当番日　<b>${seatDutyLabel(S.seatDuty)}</b></div>` : ''}`;
   const opt = (r, pi, oi, name) => {
     const on = p.rows[r].c === `${pi}-${oi}`;
     return ed ? `<button type="button" class="so${on ? ' on' : ''}" data-act="stc" data-r="${r}" data-k="${pi}-${oi}">${name}</button>` : `<span class="so${on ? ' on' : ''}">${name}</span>`;
@@ -1628,7 +1656,7 @@ function seatHtml(){
   return `${nav}
   <div class="paper stp${ed ? ' ed' : ''}">
     <h3 class="sth">神殿奉仕着座場所控</h3>
-    <div class="stdate"><span>${rikkyoLabel(new Date().getFullYear())}　${range}</span></div>
+    <div class="stdate"><span>${rikkyoLabel(S.seatY || new Date().getFullYear())}　${range}</span></div>
     <div class="stwrap"><table class="seat">
       <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
       <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead>
@@ -2243,10 +2271,11 @@ document.addEventListener('click', async ev => {
       case 'osaadd': { const last = [...document.querySelectorAll('#osaRows .oem')].pop(); document.getElementById('osaRows').insertAdjacentHTML('beforeend', osaRowEdit({ m: last ? Number(last.value) : 1, d: '', t: '' })); const r = [...document.querySelectorAll('#osaRows .oed')].pop(); if (r) r.focus(); return; }
       case 'osadel': return a.closest('.orow').remove();
       case 'osasave': return osaSaveEdit();
-      case 'stprev': S.seatM = S.seatM === 1 ? 12 : S.seatM - 1; S.seatI = 0; return seatRedraw();
-      case 'stnext': S.seatM = S.seatM === 12 ? 1 : S.seatM + 1; S.seatI = 0; return seatRedraw();
-      case 'sttoday': seatOpen(); return seatRedraw();
-      case 'stper': S.seatI = Number(a.dataset.i); return seatRedraw();
+      case 'stprev': S.seatMoved = true; if (S.seatM === 1){ S.seatM = 12; S.seatY--; } else S.seatM--; S.seatI = 0; return seatRedraw();
+      case 'stnext': S.seatMoved = true; if (S.seatM === 12){ S.seatM = 1; S.seatY++; } else S.seatM++; S.seatI = 0; return seatRedraw();
+      case 'sttoday': seatOpen(); S.seatMoved = true; return seatRedraw();
+      case 'stduty': S.seatMoved = true; if (S.seatDuty) seatGo(S.seatDuty); return seatRedraw();
+      case 'stper': S.seatMoved = true; S.seatI = Number(a.dataset.i); return seatRedraw();
       case 'stedit': return seatEditStart();
       case 'stcancel': return seatCancel();
       case 'stsave': return seatSave();
@@ -2383,6 +2412,7 @@ async function autoSyncFromToban(){
     if (!done.length) return;
     S.duty.clear(); S.dutyYears.clear(); S.dutyNames = null;
     await loadMasters();
+    if (S.view === 'seat') seatLoadDuty();  // 「座」の青木の当番日も①の新しい当番表で出し直す（2026-12-09-6）
     // 書いている途中は画面を描き直さない（書き終えて画面を変えたときに新しい中身が出る）
     if (loggedIn && !dlgDay && !timers.size && !(document.activeElement && document.activeElement.matches('textarea,input,select,[contenteditable]'))) await render();
     toast('①から更新しました（' + done.join('・') + '）');
