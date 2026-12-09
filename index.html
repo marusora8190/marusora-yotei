@@ -684,12 +684,12 @@ table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
 table.seat td.sop{border-left:0;padding-right:4px}
 table.seat .sd{color:var(--text)}
 table.seat .so{display:inline-block;width:1.55em;height:1.55em;line-height:calc(1.55em - 3px);border:1.5px solid transparent;border-radius:50%;text-align:center;font:inherit;color:var(--text);background:none;padding:0;margin:0}
-table.seat .so.on{border-color:var(--mine);color:var(--mine);font-weight:900;background:#bfe6fa}  /* 〇の中は水色（2026-12-09-31） */
+table.seat .so.on{border-color:var(--mine);color:#fff;font-weight:900;background:#2b8ad6}  /* 文字は白、塗りは濃い水色（①と同じ。2026-12-09-33） */
 table.seatb{margin-top:6px}
 table.seatb th{font-weight:bold;padding:4px 4px;font-size:14px;background:#f5f6f8}
 table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-numeric:tabular-nums}
 .stp.ed table.seat button.so{cursor:pointer;border-color:#c9ced8;border-style:dashed}
-.stp.ed table.seat button.so.on{border-style:solid;border-color:var(--mine);background:#bfe6fa}
+.stp.ed table.seat button.so.on{border-style:solid;border-color:var(--mine);color:#fff;background:#2b8ad6}
 .stp.ed input{border:1px solid #d9dde3;border-radius:6px;padding:3px 4px;font-size:16px;background:#fff;color:var(--mine);font-weight:700;text-align:center}
 .stp.ed input.stt{width:4.2em} .stp.ed input.stb{width:100%;min-width:0;box-sizing:border-box} .stp.ed table.seatb{table-layout:fixed} .stp.ed table.seatb td.bp input{font-size:13px;padding:3px 1px} .stp.ed table.seatb th{white-space:normal;line-height:1.2} .stp.ed input.stn{width:3em}
 .stp .stbtn{display:flex;gap:6px 8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-32';
+const APP_VERSION = '2026-12-09-33';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
