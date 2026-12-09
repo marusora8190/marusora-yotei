@@ -644,7 +644,8 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 /* 「座」（神殿奉仕着座場所控。2026-12-09-1）：PDFと同じく、時刻×4つの礼拝場の表。〇は選んだ字を丸で囲む。罫線はくっきりした実線 */
 body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ横幅（2026-12-09-2。利用者の希望） */
 .navrow.st .cur{min-width:64px}
-.stdays{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.stdays{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 0 10px;flex-wrap:nowrap}  /* 選ぶ欄と日付の欄を1行に（2026-12-09-16） */
+.stdays select{flex:1 1 auto;min-width:0;max-width:16em} .stdays input{flex:0 0 auto;width:8.6em}
 .stdays select, .stdays input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text);max-width:100%}
 .stp .stsrc{font-size:12.5px;color:var(--sub);margin:-2px 2px 6px} .stp .stsrc.rec{color:var(--mine);font-weight:700}
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
@@ -753,7 +754,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-15';
+const APP_VERSION = '2026-12-09-16';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1676,7 +1677,7 @@ function seatHtml(){
   const sf = dm ? seatSheetFor(S.seatDay) : null, dd = dm ? Number(S.seatDay.slice(8)) : 0;
   const p = ed ? seatEdP() : (dm ? sf.sheet : list[S.seatI]), per = list[S.seatI];
   const log = S.seatLog || new Map(), opts = new Set([S.seatDuty, ...(S.seatPast || []), ...log.keys()].filter(Boolean));
-  const dayOpt = d => `<option value="${d}"${d === S.seatDay ? ' selected' : ''}>${seatDayFull(d)}${d === S.seatDuty ? ' 当番日' : ''}${log.has(d) ? '・記録あり' : ''}</option>`;
+  const dayOpt = d => `<option value="${d}"${d === S.seatDay ? ' selected' : ''}>${d.slice(0, 4)}/${Number(d.slice(5, 7))}/${Number(d.slice(8))}（${WD[parse(d).getDay()]}）${d === S.seatDuty ? ' 当番日' : ''}${log.has(d) ? ' 記録あり' : ''}</option>`;  // 1行に収まるよう短く（2026-12-09-16）
   const dayRow = `<div class="stdays"><select id="stDaySel"><option value="">当番日の記録を見る・書く…</option>${[...opts].sort().reverse().map(dayOpt).join('')}</select><input type="date" id="stDayIn" value="${S.seatDay || ''}" title="ほかの日"></div>`;
   const nav = ed ? `<div class="navrow st"><span class="cur">${dm ? `${m}月${dd}日の記録を書いています` : `${m}月 ${esc(seatShort(per, m))} を直しています`}</span></div>`
     : dayRow;  // 上の ◀ ○月 ▶・今日・当番日、期間のボタン、「青木の当番日」の行は 2026-12-09-8 で外した（利用者の希望。当番日は選ぶ欄に「当番日」と出る）
