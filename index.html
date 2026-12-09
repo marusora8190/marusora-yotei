@@ -647,11 +647,11 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stdays{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 0 10px;flex-wrap:nowrap}  /* 選ぶ欄と日付の欄を1行に（2026-12-09-16） */
 .stdays select{flex:1 1 auto;min-width:0;max-width:16em} .stdays input{flex:0 0 auto;width:8.6em}
 .stdays select, .stdays input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text);max-width:100%}
-.stp .stsrc{font-size:12.5px;color:var(--sub);margin:-2px 2px 6px} .stp .stsrc.rec{color:var(--mine);font-weight:700}
+.stp .stsrcrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px;row-gap:2px;margin:-2px 2px 6px} .stp .stsrcrow .stright{margin-left:auto;flex:0 0 auto}
+.stp .stsrc{font-size:12.5px;color:var(--sub)} .stp .stsrc.rec{color:var(--mine);font-weight:700}
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
 .stp table.seat tr.semp td.spl, .stp table.seat tr.semp td.sop, .stp table.seat tr.semp .sd, .stp table.seat tr.semp .so, .stp table.seat tr.semp .nc{color:transparent}  /* 空いた行の「：」も見えなく（2026-12-09-17） */  /* 字だけ見えなくして行の高さはそのまま（2026-12-09-15） */
 .stp .stauto{color:var(--mine);font-weight:700} .stp.ed .stauto{font-size:16px;color:#5b6b8c}
-.stp table.seat tr.sinfo td{text-align:right;padding:1px 6px;white-space:nowrap} .stp table.seat tr.sinfo b{line-height:1}  /* 行の高さはほかの行と同じ */  /* 表のいちばん下の行に右詰めで1列（2026-12-09-21） */
 .stp .stright{display:inline-flex;gap:14px;align-items:baseline;justify-content:flex-end}
 .stp .stright .sti{display:inline-flex;gap:5px;align-items:baseline}
 .stp .stright .stk{font-size:12.5px;color:var(--text)}
@@ -758,7 +758,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-21';
+const APP_VERSION = '2026-12-09-22';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1690,22 +1690,17 @@ function seatHtml(){
     return ed ? `<button type="button" class="so${on ? ' on' : ''}" data-act="stc" data-r="${r}" data-k="${pi}-${oi}">${name}</button>` : `<span class="so${on ? ' on' : ''}">${name}</span>`;
   };
   let body = '';
-  let lastFree = null;
   for (let r = 0; r < SEAT_NROW; r++){
     const row = p.rows[r] || { t:'', c:'' };
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !S.seatShowEmpty && !String(row.t || '').trim() && !row.c;
-    // いちばん下の行が空なら、そこに油量・お下り・26日〜25日の表の行を出す（下の info。2026-12-09-21）
-    if (r === SEAT_NROW - 1 && !ed && !String(row.t || '').trim() && !row.c){ lastFree = hide ? 'semp' : ''; break; }
     body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${row.t.length > 3 ? ' l' : ''}">${esc(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop">${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
   const au = seatAuto(S.seatDay);  // 朝勤・夕勤は「勤」の時刻、献饌は朝勤の30分前を自動で（2026-12-09-12）
-  // 油量・お下り・26日〜25日の表の行を、表のいちばん下の行に右詰めで1列に（縦の罫線なし。2026-12-09-21。利用者の希望。それまでは日付の行の右に3行）
+  // 油量・お下り・26日〜25日の表の行は、「この日の記録」などの行の右に右詰めで1列に（2026-12-09-22。利用者の希望。-21 は表のいちばん下の行、-18〜-20 は日付の行の右）
   const info = ed ? '' : seatRight(b.asaso, S.seatDay);
-  if (info) body += `<tr class="sinfo"><td colspan="9">${info}</td></tr>`;
-  else if (lastFree !== null) body += `<tr${lastFree ? ' class="semp"' : ''}><td class="stm"><span class="nc">：</span></td>${SEAT_PLACES.map((pl, pi) => `<td class="spl">${pl[0]}</td><td class="sop">${opt(SEAT_NROW - 1, pi, 0, pl[1])}<span class="sd">・</span>${opt(SEAT_NROW - 1, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   const bf = (k, cls) => (au && au[k]) ? `<span class="stauto">${au[k]}</span>` : ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
   const range = dm ? `${m}月${dd}日（${WD[parse(S.seatDay).getDay()]}）` : ed ? (p.f === p.t
       ? `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
@@ -1732,7 +1727,7 @@ function seatHtml(){
   return `${nav}
   <div class="paper stp${ed ? ' ed' : ''}">
     <h3 class="sth">神殿奉仕着座場所控</h3>
-    <div class="stdate"><span>${rikkyoLabel(S.seatY || new Date().getFullYear())}　${range}</span></div>${src ? `<div class="stsrc${sf.src === 'rec' ? ' rec' : ''}">${src}</div>` : ''}
+    <div class="stdate"><span>${rikkyoLabel(S.seatY || new Date().getFullYear())}　${range}</span></div>${(src || info) ? `<div class="stsrcrow"><span class="stsrc${sf && sf.src === 'rec' ? ' rec' : ''}">${src}</span>${info}</div>` : ''}
     <div class="stwrap"><table class="seat">
       <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
       <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead>
