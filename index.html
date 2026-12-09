@@ -642,7 +642,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 @media (min-width:900px){#toast{bottom:24px}}
 .loading{color:var(--sub);text-align:center;padding:30px}
 /* 「座」（神殿奉仕着座場所控。2026-12-09-1）：PDFと同じく、時刻×4つの礼拝場の表。〇は選んだ字を丸で囲む。罫線はくっきりした実線 */
-body[data-view=seat] main{max-width:760px}
+body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ横幅（2026-12-09-2。利用者の希望） */
 .navrow.st .cur{min-width:64px}
 .stpers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
 .stpers button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:5px 14px;font-size:15px;font-weight:bold;display:inline-flex;align-items:center;gap:4px}
@@ -683,7 +683,8 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 .stp .sttools select{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text)}
 .stp .osanote{font-size:13px;color:var(--sub);margin:0;text-align:center}
 .stp .msg{text-align:center;min-height:20px;font-size:13px;margin-top:8px} .stp .msg.ok{color:var(--ok)} .stp .msg.ng{color:var(--red)}
-@media (max-width:520px){
+/* 下はスマホの大きさ。パソコンも同じ横幅なので、いつも使う（2026-12-09-2） */
+@media all{
   .stp{padding:10px 4px}
   table.seat{font-size:13px} table.seat th{font-size:11.5px;padding:2px 0;letter-spacing:-.5px} table.seat th.sbig{letter-spacing:.15em}
   table.seat th.sdg{width:3.4em;min-width:3.4em} table.seat th.sdg .a, table.seat th.sdg .b{font-size:10px}
@@ -752,7 +753,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-1';
+const APP_VERSION = '2026-12-09-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
