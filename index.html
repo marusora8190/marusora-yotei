@@ -651,9 +651,11 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
 .stp table.seat tr.semp td.spl, .stp table.seat tr.semp td.sop, .stp table.seat tr.semp .sd, .stp table.seat tr.semp .so, .stp table.seat tr.semp .nc{color:transparent}  /* 空いた行の「：」も見えなく（2026-12-09-17） */  /* 字だけ見えなくして行の高さはそのまま（2026-12-09-15） */
 .stp .stauto{color:var(--mine);font-weight:700} .stp.ed .stauto{font-size:16px;color:#5b6b8c}
-.stp .stright{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:baseline;line-height:1.2;white-space:nowrap}
-.stp .stright .stk{font-size:14px;color:var(--text);text-align:right}
-.stp .stright .stv{color:var(--mine);font-weight:700;font-size:14px;text-align:right;font-variant-numeric:tabular-nums} .stp .stright .stv b{font-size:20px;font-weight:900}
+.stp table.seat tr.sinfo td{text-align:right;padding:1px 6px;white-space:nowrap} .stp table.seat tr.sinfo b{line-height:1}  /* 行の高さはほかの行と同じ */  /* 表のいちばん下の行に右詰めで1列（2026-12-09-21） */
+.stp .stright{display:inline-flex;gap:14px;align-items:baseline;justify-content:flex-end}
+.stp .stright .sti{display:inline-flex;gap:5px;align-items:baseline}
+.stp .stright .stk{font-size:12.5px;color:var(--text)}
+.stp .stright .stv{color:var(--mine);font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums} .stp .stright .stv b{font-size:15px;font-weight:900}
 .stp .stdate{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
 .stwrap{overflow-x:auto}
 table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58}
@@ -756,7 +758,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-20';
+const APP_VERSION = '2026-12-09-21';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1688,15 +1690,22 @@ function seatHtml(){
     return ed ? `<button type="button" class="so${on ? ' on' : ''}" data-act="stc" data-r="${r}" data-k="${pi}-${oi}">${name}</button>` : `<span class="so${on ? ' on' : ''}">${name}</span>`;
   };
   let body = '';
+  let lastFree = null;
   for (let r = 0; r < SEAT_NROW; r++){
     const row = p.rows[r] || { t:'', c:'' };
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !S.seatShowEmpty && !String(row.t || '').trim() && !row.c;
+    // いちばん下の行が空なら、そこに油量・お下り・26日〜25日の表の行を出す（下の info。2026-12-09-21）
+    if (r === SEAT_NROW - 1 && !ed && !String(row.t || '').trim() && !row.c){ lastFree = hide ? 'semp' : ''; break; }
     body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${row.t.length > 3 ? ' l' : ''}">${esc(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop">${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
   const au = seatAuto(S.seatDay);  // 朝勤・夕勤は「勤」の時刻、献饌は朝勤の30分前を自動で（2026-12-09-12）
+  // 油量・お下り・26日〜25日の表の行を、表のいちばん下の行に右詰めで1列に（縦の罫線なし。2026-12-09-21。利用者の希望。それまでは日付の行の右に3行）
+  const info = ed ? '' : seatRight(b.asaso, S.seatDay);
+  if (info) body += `<tr class="sinfo"><td colspan="9">${info}</td></tr>`;
+  else if (lastFree !== null) body += `<tr${lastFree ? ' class="semp"' : ''}><td class="stm"><span class="nc">：</span></td>${SEAT_PLACES.map((pl, pi) => `<td class="spl">${pl[0]}</td><td class="sop">${opt(SEAT_NROW - 1, pi, 0, pl[1])}<span class="sd">・</span>${opt(SEAT_NROW - 1, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   const bf = (k, cls) => (au && au[k]) ? `<span class="stauto">${au[k]}</span>` : ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
   const range = dm ? `${m}月${dd}日（${WD[parse(S.seatDay).getDay()]}）` : ed ? (p.f === p.t
       ? `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
@@ -1723,7 +1732,7 @@ function seatHtml(){
   return `${nav}
   <div class="paper stp${ed ? ' ed' : ''}">
     <h3 class="sth">神殿奉仕着座場所控</h3>
-    <div class="stdate"><span>${rikkyoLabel(S.seatY || new Date().getFullYear())}　${range}</span>${seatRight(b.asaso, S.seatDay)}</div>${src ? `<div class="stsrc${sf.src === 'rec' ? ' rec' : ''}">${src}</div>` : ''}
+    <div class="stdate"><span>${rikkyoLabel(S.seatY || new Date().getFullYear())}　${range}</span></div>${src ? `<div class="stsrc${sf.src === 'rec' ? ' rec' : ''}">${src}</div>` : ''}
     <div class="stwrap"><table class="seat">
       <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
       <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead>
@@ -1741,7 +1750,7 @@ function seatHtml(){
 function seatOil(v){  // 「使用油量」の字は 2026-12-09-13 で外した（利用者の希望。数字と mℓ だけ）
   const t = osaTime(String(v || '').trim()); if (!t) return '';
   const [h, m] = t.split(':').map(Number); if (h >= 12) return '';
-  return `<span class="stk">油　量</span><span class="stv"><b>${Math.round(oilHours(h, m) * S.oilCoef)}</b>mℓ</span>`;  // 左に「油　量」（2026-12-09-20）
+  return `<span class="sti"><span class="stk">油　量</span><span class="stv"><b>${Math.round(oilHours(h, m) * S.oilCoef)}</b>mℓ</span></span>`;  // 左に「油　量」（2026-12-09-20）
 }
 // 朝勤・夕勤・献饌の自動（2026-12-09-12。利用者の希望）：その日の月の「勤」の時刻（1日〜15日は前半、16日〜末日は後半）。夕勤は24時間の書き方、献饌は朝勤の30分前。
 // 「勤」に時刻が無いときは、今までどおり書いた中身を出す
@@ -1758,7 +1767,7 @@ function seatOsa(day){
   if (!day) return '';
   const m = Number(day.slice(5, 7)), d = Number(day.slice(8));
   const ts = osaRows().filter(r => { const g = osaRange(r.d); return Number(r.m) === m && g && d >= g[0] && d <= g[1]; }).map(r => r.t).filter(Boolean);
-  return ts.length ? `<span class="stk">お下り</span><span class="stv"><b>${[...new Set(ts)].map(esc).join('・')}</b></span>` : '';  // 同じ時刻は1つだけ
+  return ts.length ? `<span class="sti"><span class="stk">お下り</span><span class="stv"><b>${[...new Set(ts)].map(esc).join('・')}</b></span></span>` : '';  // 同じ時刻は1つだけ
 }
 // 「他」の2つ目（26日〜翌月25日の表）の、その日の行（2026-12-09-20。利用者の希望）：「27日 よ」の形
 function seatRot(day){
@@ -1766,7 +1775,7 @@ function seatRot(day){
   const { col, d } = rotToday(parse(day));
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
   const i = days.indexOf(d); if (i < 0) return '';
-  return `<span class="stk">${d}日</span><span class="stv"><b>${ROT[i % 7]}</b></span>`;
+  return `<span class="sti"><span class="stk">${d}日</span><span class="stv"><b>${ROT[i % 7]}</b></span></span>`;
 }
 // 日付の行の右（2026-12-09-20）：左に名前・右に中身の3行。「油　量　52mℓ」「お下り　19:00」「27日　よ」（26日〜25日の表の行）
 function seatRight(asaso, day){
