@@ -644,14 +644,6 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 /* 「座」（神殿奉仕着座場所控。2026-12-09-1）：PDFと同じく、時刻×4つの礼拝場の表。〇は選んだ字を丸で囲む。罫線はくっきりした実線 */
 body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ横幅（2026-12-09-2。利用者の希望） */
 .navrow.st .cur{min-width:64px}
-.stpers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
-.stpers button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:5px 14px;font-size:15px;font-weight:bold;display:inline-flex;align-items:center;gap:4px}
-.stpers button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.stpers button.td{color:var(--red);border-color:var(--red)} .stpers button.on.td{background:var(--red);color:#fff}
-.stpers button small{font-size:11px;font-weight:normal}
-.stpers button.du:not(.on){border-color:var(--mine);color:var(--mine)}
-.stduty{text-align:center;font-size:14px;margin:-4px 0 8px;color:var(--text)} .stduty b{color:var(--mine)}
-.navrow.st .stdb{color:var(--mine);font-weight:bold}
 .stdays{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 0 10px;flex-wrap:wrap}
 .stdays select, .stdays input{border:1px solid #d9dde3;border-radius:8px;padding:5px 6px;font-size:15px;background:#fff;color:var(--text);max-width:100%}
 .stp .stsrc{font-size:12.5px;color:var(--sub);margin:-2px 2px 6px} .stp .stsrc.rec{color:var(--mine);font-weight:700}
@@ -697,7 +689,6 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
   table.seat .so{width:1.45em;height:1.45em;line-height:calc(1.45em - 3px)}
   table.seatb{font-size:13px} table.seatb th{font-size:12px;padding:3px 2px} table.seatb td{padding:3px 2px}
   .stp.ed input.stt{width:3.4em;font-size:14px;padding:2px 1px}
-  .stpers{gap:4px} .stpers button{padding:4px 10px;font-size:14px}
 }
 @media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} }
 </style>
@@ -758,7 +749,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-7';
+const APP_VERSION = '2026-12-09-8';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1597,7 +1588,7 @@ function seatFind(list, d){
 }
 function seatToday(){ const t = new Date(); return { m: t.getMonth() + 1, d: t.getDate() }; }
 function seatOpen(){
-  const td = seatToday(); S.seatY = new Date().getFullYear(); S.seatM = td.m; S.seatI = Math.max(0, seatFind(seatMonth(td.m), td.d)); S.seatEdit = false; S.seatDraft = null; S.seatDay = null; S.seatDayDraft = null;
+  const td = seatToday(); S.seatY = new Date().getFullYear(); S.seatM = td.m; S.seatI = Math.max(0, seatFind(seatMonth(td.m), td.d)); S.seatEdit = false; S.seatDraft = null; S.seatDay = todayStr(); S.seatDayDraft = null;  // いつも日を出す（2026-12-09-8〜。当番日が無いときは今日）
 }
 // 青木の当番日（今日か、今日より後でいちばん近い日。2026-12-09-6。利用者の希望）：「座」を開いたらその日の期間の着座表を出す。
 // 当番は「当」と同じ marusora_duty（①から自動で写したもの）から。名前は MY_DUTY_NAME（空白は無視）
@@ -1676,20 +1667,16 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'stDaySel' || t.id === 'stDayIn') seatGoDay(t.value);
 });
-function seatDutyLabel(day){ const [y, m, d] = day.split('-').map(Number); return `${m}月${d}日（${WD[parse(day).getDay()]}）`; }
 function seatHtml(){
   const m = S.seatM, ed = S.seatEdit, dm = !!S.seatDay, list = (ed && !dm) ? S.seatDraft : seatMonth(m);
   if (S.seatI >= list.length) S.seatI = 0;
   const sf = dm ? seatSheetFor(S.seatDay) : null, dd = dm ? Number(S.seatDay.slice(8)) : 0;
-  const p = ed ? seatEdP() : (dm ? sf.sheet : list[S.seatI]), per = list[S.seatI], td = seatToday(), ti = (td.m === m && S.seatY === new Date().getFullYear()) ? seatFind(list, td.d) : -1;
-  const du = S.seatDuty ? S.seatDuty.split('-').map(Number) : null, di = (du && du[0] === S.seatY && du[1] === m) ? seatFind(list, du[2]) : -1;
+  const p = ed ? seatEdP() : (dm ? sf.sheet : list[S.seatI]), per = list[S.seatI];
   const log = S.seatLog || new Map(), opts = new Set([S.seatDuty, ...(S.seatPast || []), ...log.keys()].filter(Boolean));
   const dayOpt = d => `<option value="${d}"${d === S.seatDay ? ' selected' : ''}>${seatDayFull(d)}${d === S.seatDuty ? ' 当番日' : ''}${log.has(d) ? '・記録あり' : ''}</option>`;
   const dayRow = `<div class="stdays"><select id="stDaySel"><option value="">当番日の記録を見る・書く…</option>${[...opts].sort().reverse().map(dayOpt).join('')}</select><input type="date" id="stDayIn" value="${S.seatDay || ''}" title="ほかの日"></div>`;
   const nav = ed ? `<div class="navrow st"><span class="cur">${dm ? `${m}月${dd}日の記録を書いています` : `${m}月 ${esc(seatShort(per, m))} を直しています`}</span></div>`
-    : `<div class="navrow st"><button data-act="stprev">◀</button><span class="cur">${m}月</span><button data-act="stnext">▶</button><button data-act="sttoday">今日</button>${S.seatDuty ? '<button data-act="stduty" class="stdb">当番日</button>' : ''}</div>
-       <div class="stpers">${list.map((q, i) => `<button type="button" data-act="stper" data-i="${i}" class="${(i === S.seatI && !dm) ? 'on' : ''}${i === ti ? ' td' : ''}${i === di ? ' du' : ''}">${esc(seatShort(q, m))}${i === ti ? '<small>今日</small>' : ''}${i === di ? '<small>当番</small>' : ''}</button>`).join('')}</div>
-       ${S.seatDuty ? `<div class="stduty">青木の当番日　<b>${seatDutyLabel(S.seatDuty)}</b></div>` : ''}${dayRow}`;
+    : dayRow;  // 上の ◀ ○月 ▶・今日・当番日、期間のボタン、「青木の当番日」の行は 2026-12-09-8 で外した（利用者の希望。当番日は選ぶ欄に「当番日」と出る）
   const opt = (r, pi, oi, name) => {
     const on = p.rows[r].c === `${pi}-${oi}`;
     return ed ? `<button type="button" class="so${on ? ' on' : ''}" data-act="stc" data-r="${r}" data-k="${pi}-${oi}">${name}</button>` : `<span class="so${on ? ' on' : ''}">${name}</span>`;
@@ -2350,12 +2337,7 @@ document.addEventListener('click', async ev => {
       case 'osaadd': { const last = [...document.querySelectorAll('#osaRows .oem')].pop(); document.getElementById('osaRows').insertAdjacentHTML('beforeend', osaRowEdit({ m: last ? Number(last.value) : 1, d: '', t: '' })); const r = [...document.querySelectorAll('#osaRows .oed')].pop(); if (r) r.focus(); return; }
       case 'osadel': return a.closest('.orow').remove();
       case 'osasave': return osaSaveEdit();
-      case 'stprev': S.seatMoved = true; S.seatDay = null; if (S.seatM === 1){ S.seatM = 12; S.seatY--; } else S.seatM--; S.seatI = 0; return seatRedraw();
-      case 'stnext': S.seatMoved = true; S.seatDay = null; if (S.seatM === 12){ S.seatM = 1; S.seatY++; } else S.seatM++; S.seatI = 0; return seatRedraw();
-      case 'sttoday': seatOpen(); S.seatMoved = true; return seatRedraw();
-      case 'stduty': S.seatMoved = true; if (S.seatDuty){ seatGo(S.seatDuty); S.seatDay = S.seatDuty; } return seatRedraw();
       case 'stdelday': return seatDelDay();
-      case 'stper': S.seatMoved = true; S.seatDay = null; S.seatI = Number(a.dataset.i); return seatRedraw();
       case 'stedit': return seatEditStart();
       case 'stcancel': return seatCancel();
       case 'stsave': return seatSave();
