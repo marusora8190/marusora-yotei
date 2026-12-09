@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-35';
+const APP_VERSION = '2026-12-09-36';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1792,7 +1792,7 @@ function seatHtml(){
   const b = p.bot || {};
   const au = seatAuto(S.seatDay);  // 朝勤・夕勤は「勤」の時刻、献饌は朝勤の30分前を自動で（2026-12-09-12）
   // 油量・お下り・26日〜25日の表の行は、日付の行（立教188年11月24日(月)）の右に右詰めで1列に（2026-12-09-25。利用者の希望。「この日の記録」の字は出さない。-22 は「この日の記録」の右、-21 は表のいちばん下の行、-18〜-20 は日付の行の右に3行）
-  const info = ed ? '' : seatRight(b.asaso, S.seatDay);
+  const info = ed ? '' : seatRight((au && au.asaso) || b.asaso, S.seatDay);  // 油量は自動の朝のお掃除の時刻から（2026-12-09-36）
   const bf = (k, cls) => (au && au[k]) ? `<span class="stauto">${au[k]}</span>` : ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
   const range = dm ? `${m}月${dd}日(${WD[parse(S.seatDay).getDay()]})` : ed ? (p.f === p.t
       ? `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
@@ -1805,7 +1805,7 @@ function seatHtml(){
     <div class="sttools">
       <div><select id="stFrom">${others.join('')}</select><button type="button" class="addf" data-act="stcopy">の中身を写す</button></div>
       ${log.has(S.seatDay) ? '<div><button type="button" class="addf stdel" data-act="stdelday">この日の記録を消す</button></div>' : ''}
-      <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻（「朝礼後」などの字も可）・下の欄も書けます（朝勤・夕勤の時刻は「勤」から、献饌は朝勤の30分前で自動）。「保存する」でこの日の記録として保存します（期間の表は変わりません）。</p>
+      <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻（「朝礼後」などの字も可）・下の欄も書けます（朝勤・夕勤の時刻は「勤」から、献饌は朝勤の30分前、朝のお掃除は朝勤の2時間前〔5:45のときは3:30〕で自動）。「保存する」でこの日の記録として保存します（期間の表は変わりません）。</p>
     </div>`
     : (!ed && dm) ? `<div class="stbtn"><button type="button" class="addf" data-act="stonly">${S.seatOnlyOn ? '全部の場所を表示' : '〇の場所だけ表示'}</button><button type="button" class="addf" data-act="stempty">${S.seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '✏ 直す' : '✏ この日の記録を書く'}</button></div>`
     : ed ? `<div class="stbtn"><button type="button" class="addf" data-act="stcancel">やめる</button><button type="button" class="save" data-act="stsave">保存する</button></div>
@@ -1846,7 +1846,14 @@ function seatAuto(day){
   const asa = osaTime(String((d <= 15 ? c.am_first : c.am_second) || '').trim()), yu = osaTime(pm24((d <= 15 ? c.pm_first : c.pm_second) || ''));
   let ken = '';
   if (asa){ const [h, mi] = asa.split(':').map(Number); let x = h * 60 + mi - 30; if (x < 0) x += 24 * 60; ken = Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
-  return { asa: asa || '', yu: yu || '', ken };
+  return { asa: asa || '', yu: yu || '', ken, asaso: seatAsaso(asa) };
+}
+// 朝のお掃除（2026-12-09-36。利用者の希望）：朝勤の2時間前。ただし朝勤が5:45のときは3:30
+function seatAsaso(asa){
+  if (!asa) return '';
+  if (asa === '5:45') return '3:30';
+  const [h, mi] = asa.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 24 * 60;
+  return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 }
 // おさがり時刻（2026-12-09-18。利用者の希望）：「他」のおさがり時刻の表から、出している日に当たる行の時刻だけ（同じ日に2つ当たるときは「・」でつなぐ）
 function seatOsa(day){
