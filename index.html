@@ -666,7 +666,7 @@ table.seat th.sdg{position:relative;width:4.2em;min-width:4.2em;height:2.6em;bac
 table.seat th.sdg .a{position:absolute;right:3px;top:1px;font-size:12px} table.seat th.sdg .b{position:absolute;left:3px;bottom:1px;font-size:12px}
 table.seat td{padding:2px 2px;line-height:1.5}
 table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700;line-height:1.25}  /* 時刻は折り返さない。「朝礼後」などの字も入る（2026-12-09-9・-10） */
-table.seat td.stm .tx{font-size:.8em;white-space:nowrap;letter-spacing:-.03em} table.seat td.stm .tx{display:inline-block;line-height:1.15}
+table.seat td.stm .tx{font-size:.8em;white-space:nowrap;letter-spacing:-.03em} table.seat td.stm .tx{display:inline-block;line-height:1.15} table.seat td.stm .tx.l{font-size:calc(.8em - 2.7px)}  /* 折り返すときは2pt小さく（2026-12-09-24） */
 table.seat td.stm .nc{color:var(--sub);font-weight:normal}
 table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
 table.seat td.sop{border-left:0;padding-right:4px}
@@ -758,7 +758,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-23';
+const APP_VERSION = '2026-12-09-24';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1694,7 +1694,7 @@ function seatHtml(){
     const row = p.rows[r] || { t:'', c:'' };
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !S.seatShowEmpty && !String(row.t || '').trim() && !row.c;
-    body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
+    body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop">${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
@@ -1777,11 +1777,11 @@ function seatRight(asaso, day){
   const a = seatOil(asaso), o = seatOsa(day), r = seatRot(day);
   return (a || o || r) ? `<span class="stright">${a}${o}${r}</span>` : '';
 }
-// 時間の欄の字（朝礼後など）：4文字以上は2行に分けて改行を入れる（1行3文字まで。どのブラウザーでも同じに折り返すように。2026-12-09-23）
+// 時間の欄の字（朝礼後など）：4文字以上は改行を入れて分ける。1行目は2文字、2行目からは3文字ずつ（2026-12-09-24。利用者の希望。-23 は半分ずつ）
 function seatTxLines(t){
   const a = [...String(t)]; if (a.length <= 3) return esc(t);
-  const n = Math.min(3, Math.ceil(a.length / 2)), out = [];
-  for (let i = 0; i < a.length; i += n) out.push(esc(a.slice(i, i + n).join('')));
+  const out = [esc(a.slice(0, 2).join(''))];
+  for (let i = 2; i < a.length; i += 3) out.push(esc(a.slice(i, i + 3).join('')));
   return out.join('<br>');
 }
 function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat') mn.innerHTML = seatHtml(); }
