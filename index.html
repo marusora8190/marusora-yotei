@@ -651,8 +651,9 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
 .stp table.seat tr.semp td.spl, .stp table.seat tr.semp td.sop, .stp table.seat tr.semp .sd, .stp table.seat tr.semp .so, .stp table.seat tr.semp .nc{color:transparent}  /* 空いた行の「：」も見えなく（2026-12-09-17） */  /* 字だけ見えなくして行の高さはそのまま（2026-12-09-15） */
 .stp .stauto{color:var(--mine);font-weight:700} .stp.ed .stauto{font-size:16px;color:#5b6b8c}
-.stp .stright{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15} .stp .stosa{color:var(--mine);font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
-.stp .stoil{color:var(--mine);font-weight:700;font-size:14px;white-space:nowrap} .stp .stoil b{color:var(--mine);font-size:20px;font-weight:900;margin-left:2px}
+.stp .stright{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:baseline;line-height:1.2;white-space:nowrap}
+.stp .stright .stk{font-size:14px;color:var(--text);text-align:right}
+.stp .stright .stv{color:var(--mine);font-weight:700;font-size:14px;text-align:right;font-variant-numeric:tabular-nums} .stp .stright .stv b{font-size:20px;font-weight:900}
 .stp .stdate{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px;margin:0 2px 6px;flex-wrap:wrap}
 .stwrap{overflow-x:auto}
 table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58}
@@ -755,7 +756,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-19';
+const APP_VERSION = '2026-12-09-20';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1740,7 +1741,7 @@ function seatHtml(){
 function seatOil(v){  // 「使用油量」の字は 2026-12-09-13 で外した（利用者の希望。数字と mℓ だけ）
   const t = osaTime(String(v || '').trim()); if (!t) return '';
   const [h, m] = t.split(':').map(Number); if (h >= 12) return '';
-  return `<span class="stoil"><b>${Math.round(oilHours(h, m) * S.oilCoef)}</b>mℓ</span>`;
+  return `<span class="stk">油　量</span><span class="stv"><b>${Math.round(oilHours(h, m) * S.oilCoef)}</b>mℓ</span>`;  // 左に「油　量」（2026-12-09-20）
 }
 // 朝勤・夕勤・献饌の自動（2026-12-09-12。利用者の希望）：その日の月の「勤」の時刻（1日〜15日は前半、16日〜末日は後半）。夕勤は24時間の書き方、献饌は朝勤の30分前。
 // 「勤」に時刻が無いときは、今までどおり書いた中身を出す
@@ -1757,12 +1758,20 @@ function seatOsa(day){
   if (!day) return '';
   const m = Number(day.slice(5, 7)), d = Number(day.slice(8));
   const ts = osaRows().filter(r => { const g = osaRange(r.d); return Number(r.m) === m && g && d >= g[0] && d <= g[1]; }).map(r => r.t).filter(Boolean);
-  return ts.length ? `<span class="stosa">${[...new Set(ts)].map(esc).join('・')}</span>` : '';  // 同じ時刻は1つだけ
+  return ts.length ? `<span class="stk">お下り</span><span class="stv"><b>${[...new Set(ts)].map(esc).join('・')}</b></span>` : '';  // 同じ時刻は1つだけ
 }
-// 日付の行の右：上に使用油量、下におさがり時刻
+// 「他」の2つ目（26日〜翌月25日の表）の、その日の行（2026-12-09-20。利用者の希望）：「27日 よ」の形
+function seatRot(day){
+  if (!day) return '';
+  const { col, d } = rotToday(parse(day));
+  const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
+  const i = days.indexOf(d); if (i < 0) return '';
+  return `<span class="stk">${d}日</span><span class="stv"><b>${ROT[i % 7]}</b></span>`;
+}
+// 日付の行の右（2026-12-09-20）：左に名前・右に中身の3行。「油　量　52mℓ」「お下り　19:00」「27日　よ」（26日〜25日の表の行）
 function seatRight(asaso, day){
-  const a = seatOil(asaso), o = seatOsa(day);
-  return (a || o) ? `<span class="stright">${a}${o}</span>` : '';
+  const a = seatOil(asaso), o = seatOsa(day), r = seatRot(day);
+  return (a || o || r) ? `<span class="stright">${a}${o}${r}</span>` : '';
 }
 function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat') mn.innerHTML = seatHtml(); }
 function seatEditStart(){
