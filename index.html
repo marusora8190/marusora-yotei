@@ -699,12 +699,13 @@ body.stzopen{overflow:hidden}
 #stZoom .stzin{max-width:520px;margin:0 auto;padding:6px 10px calc(10px + env(safe-area-inset-bottom))}  /* 1画面に収まるように高さを詰めた（2026-12-10-9。利用者の希望）。それでも入らないときは seatZoomFit で全体を縮める */
 #stZoom .stzh{text-align:center;font-size:16px;font-weight:bold;border-bottom:1px solid #4a4f58;padding-bottom:2px;line-height:1.3}
 #stZoom .stzd{font-size:14px;font-weight:bold;padding:2px 2px;border-bottom:1px solid #4a4f58;line-height:1.3}
-#stZoom table.stz{width:100%;border-collapse:collapse;font-size:17px}
+#stZoom table.stz{width:100%;border-collapse:collapse;font-size:17px;table-layout:fixed}  /* 列の幅を決めて、狭い画面でも右へはみ出さない（2026-12-10-16） */
 #stZoom table.stz th{font-size:13px;font-weight:bold;border-bottom:1px solid #4a4f58;padding:1px 4px;line-height:1.3}
+#stZoom col.czt{width:96px}
 #stZoom table.stz th+th{border-left:1px solid #4a4f58}
 #stZoom tr.zr td{padding:2px 8px 0;color:var(--mine);font-weight:700;white-space:nowrap;line-height:1.15}
-#stZoom td.zt{text-align:right;width:24%;font-variant-numeric:tabular-nums;border-right:1px solid #4a4f58}
-#stZoom td.zt .zx{font-size:.8em;white-space:normal}
+#stZoom td.zt{font-size:calc(17px + 6pt);text-align:right;font-variant-numeric:tabular-nums;border-right:1px solid #4a4f58}
+#stZoom td.zt .zx{font-size:calc(17px * .8);white-space:normal}  /* 時刻の字は6pt大きく（2026-12-10-16。利用者の希望）。「朝礼後」などの字は前の大きさのまま */
 #stZoom td.zp{text-align:left;padding-left:14px}  /* 場所は左寄せ（2026-12-10-8。利用者の希望。-2〜-7 は真ん中） */
 #stZoom td.zp .zh{font-size:calc(17px + 6pt)}  /* -8 でさらに3pt大きく（ほかの字より6pt大きい） */ #stZoom td.zp .zr2{font-size:calc(17px - 2pt)}  /* 方角は3pt大きく・「礼拝場」は2pt小さく（2026-12-10-6） */
 #stZoom tr.zm td{border-bottom:1.5px dashed #4a4f58;padding:0 2px 3px}
@@ -715,7 +716,8 @@ body.stzopen{overflow:hidden}
 #stZoom .ztg button.on, #stZoom .ztg span.on{border:1px solid var(--mine);background:var(--mine);color:#fff;font-weight:bold}
 #stZoom .ztg span.on{flex:0 0 auto;border-radius:12px;padding:2px min(7px, 1.5vw);font-size:min(12.5px, 3.3vw);white-space:nowrap}
 #stZoom .ztg button.zk{flex:0 0 auto;padding:2px 10px;margin-left:min(12px, 2.5vw);border:1px solid var(--ink);color:var(--ink);font-weight:bold;border-radius:6px}  /* 「決定」「変更」は少し離して（2026-12-10-9）。右はしにそろえる（-10） */
-#stZoom .ztg button.zk{min-width:3.8em} #stZoom .ztg button.zk.k{margin-left:auto}  /* 決定を押しても「変更」が同じ右はしの場所に出る（2026-12-10-11。利用者の希望） */
+#stZoom .ztg button.zk{min-width:3.8em} #stZoom .ztg button.zk.k{margin-left:auto}
+@media (max-width:360px){ #stZoom .ztg{gap:2px} #stZoom .ztg button{padding:2px 1px} #stZoom .ztg button.zk{min-width:3.2em;padding:2px 4px;margin-left:4px} #stZoom col.czt{width:88px} }  /* 狭いスマホ（2026-12-10-16） */  /* 決定を押しても「変更」が同じ右はしの場所に出る（2026-12-10-11。利用者の希望） */
 #stZoom input.zmx{display:block;width:100%;box-sizing:border-box;margin-top:2px;border:0;border-bottom:1px solid #dfe2e8;padding:1px 2px;font-size:15px;color:var(--mine);font-weight:700;background:transparent}
 #stZoom input.zmx::placeholder{color:#c3c8d0;font-weight:normal}
 #stZoom .stze{text-align:center;color:var(--sub);margin:24px 0}
@@ -802,7 +804,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-15';
+const APP_VERSION = '2026-12-10-16';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1903,7 +1905,7 @@ function seatZoomHtml(){
   return `<div class="stzin">
     <div class="stzh">勤詰当番者</div><!-- 「（拡大）」と行ごとの「ﾒﾓ」の字は 2026-12-10-12 で外した（利用者の希望） -->
     <div class="stzd">${rikkyoLabel(y)}${m}月${d}日(${WD[parse(day).getDay()]})</div>
-    ${rows ? `<table class="stz"><thead><tr><th>時　間</th><th>場　所</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="stze">この日の表はまだありません。</p>'}
+    ${rows ? `<table class="stz"><colgroup><col class="czt"><col></colgroup><thead><tr><th>時　間</th><th>場　所</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="stze">この日の表はまだありません。</p>'}
     <div class="msg" id="stzMsg"></div>
     <div class="stbtn"><button type="button" class="addf" data-act="stzclose">閉じる</button></div>
   </div>`;
