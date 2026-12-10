@@ -819,7 +819,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-63';
+const APP_VERSION = '2026-12-10-64';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1788,7 +1788,8 @@ function seatSheetFor(day){
   const kp = (S.seatKeep && per) ? S.seatKeep[`${m}-${per.f}-${per.t}`] : null;
   const same = k => { const [, mm, dd] = k.split('-').map(Number); if (mm !== m) return false; const j = seatFind(list, dd); return j >= 0 && list[j] === per; };
   const ref = [...log.keys()].filter(k => k !== day && same(k)).sort().reverse()[0];
-  if (kp && (!ref || kp.d > ref)) return { sheet: kp.data, src: 'ref', ref: kp.d };
+  // 2026-12-10-64〜（利用者の希望）：①のサンプル（S.seatKeep）があればいつもそれ（①の詰員の画面と同じ。①の管理画面で直したサンプルも⑧に出る）。⑧の記録は①へ送ると、その期間でいちばん新しければ①のサンプルになる
+  if (kp && kp.data && Array.isArray(kp.data.rows)) return { sheet: kp.data, src: 'ref', ref: kp.d };
   if (ref) return { sheet: log.get(ref), src: 'ref', ref };
   return { sheet: { rows: per.rows, bot: per.bot }, src: 'per', per: `${m}月 ${seatShort(per, m)}` };
 }
