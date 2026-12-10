@@ -818,7 +818,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-60';
+const APP_VERSION = '2026-12-10-61';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1728,8 +1728,9 @@ function seatDefault(m){
 }
 const seatMonth = m => (S.seats && Array.isArray(S.seats[m]) && S.seats[m].length) ? S.seats[m] : seatDefault(m);
 function seatEnd(m, t){ return Math.min(t, daysIn(S.seatY || new Date().getFullYear(), m)); }
-function seatShort(p, m){ return p.f === p.t ? `${p.f}日` : (p.t <= 15 ? '前半' : p.f >= 16 ? '後半' : `${p.f}〜${seatEnd(m, p.t)}日`); }
-function seatLong(p, m){ return p.f === p.t ? `${p.f}日` : `${seatShort(p, m)}（${p.f}日〜${seatEnd(m, p.t)}日）`.replace(/^(\d+〜\d+日)（.*）$/, '$1'); }
+// 名前の付いた日（4月の「はえでづとめ」「をびやづとめ」。日は毎年変わり、①の管理画面で直す。2026-12-10-61）
+function seatShort(p, m){ if (p.nm) return `${p.nm}（${p.f}日）`; return p.f === p.t ? `${p.f}日` : (p.t <= 15 ? '前半' : p.f >= 16 ? '後半' : `${p.f}〜${seatEnd(m, p.t)}日`); }
+function seatLong(p, m){ if (p.nm) return `${p.nm}（${p.f}日）`; return p.f === p.t ? `${p.f}日` : `${seatShort(p, m)}（${p.f}日〜${seatEnd(m, p.t)}日）`.replace(/^(\d+〜\d+日)（.*）$/, '$1'); }
 // その日に当たる期間（1日だけの期間が先、なければ前半・後半）
 function seatFind(list, d){
   let i = list.findIndex(p => p.f === p.t && p.f === d);
