@@ -693,25 +693,31 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 .stp.ed input{border:1px solid #d9dde3;border-radius:6px;padding:3px 4px;font-size:16px;background:#fff;color:var(--mine);font-weight:700;text-align:center}
 .stp.ed input.stt{width:4.2em} .stp.ed input.stb{width:100%;min-width:0;box-sizing:border-box} .stp.ed table.seatb{table-layout:fixed} .stp.ed table.seatb td.bp input{font-size:13px;padding:3px 1px} .stp.ed table.seatb th{white-space:normal;line-height:1.2} .stp.ed input.stn{width:3em}
 .stp .stbtn{display:flex;gap:6px 8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
-/* 「座」の拡大（2026-12-10-2）：画面いっぱいに重ねる。字は大きく、行ごとの下に「ﾒﾓ」の空き（点線） */
+/* 「座」の拡大（2026-12-10-2。-3 で字を標準の大きさに・ﾒﾓを書ける／選べるように）：画面いっぱいに重ねる。行ごとの下に「ﾒﾓ」（点線） */
 #stZoom{position:fixed;inset:0;z-index:200;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
 body.stzopen{overflow:hidden}
-#stZoom .stzin{max-width:520px;margin:0 auto;padding:12px 10px calc(24px + env(safe-area-inset-bottom))}
-#stZoom .stzh{text-align:center;font-size:22px;font-weight:bold;border-bottom:1px solid #4a4f58;padding-bottom:4px}
-#stZoom .stzd{font-size:21px;font-weight:bold;padding:4px 2px;border-bottom:1px solid #4a4f58}
-#stZoom table.stz{width:100%;border-collapse:collapse;font-size:26px}
-#stZoom table.stz th{font-size:21px;font-weight:bold;border-bottom:1px solid #4a4f58;padding:2px 4px}
+#stZoom .stzin{max-width:520px;margin:0 auto;padding:10px 10px calc(24px + env(safe-area-inset-bottom))}
+#stZoom .stzh{text-align:center;font-size:17px;font-weight:bold;border-bottom:1px solid #4a4f58;padding-bottom:4px}
+#stZoom .stzd{font-size:15px;font-weight:bold;padding:4px 2px;border-bottom:1px solid #4a4f58}
+#stZoom table.stz{width:100%;border-collapse:collapse;font-size:17px}
+#stZoom table.stz th{font-size:14px;font-weight:bold;border-bottom:1px solid #4a4f58;padding:2px 4px}
 #stZoom table.stz th+th{border-left:1px solid #4a4f58}
-#stZoom tr.zr td{padding:10px 8px 6px;color:var(--mine);font-weight:700;white-space:nowrap}
-#stZoom td.zt{text-align:right;width:28%;font-variant-numeric:tabular-nums;border-right:1px solid #4a4f58}
-#stZoom td.zt .zx{font-size:.7em;white-space:normal}
+#stZoom tr.zr td{padding:6px 8px 3px;color:var(--mine);font-weight:700;white-space:nowrap}
+#stZoom td.zt{text-align:right;width:24%;font-variant-numeric:tabular-nums;border-right:1px solid #4a4f58}
+#stZoom td.zt .zx{font-size:.8em;white-space:normal}
 #stZoom td.zp{text-align:center;border-right:1px solid #4a4f58}
-#stZoom td.zo{text-align:center;width:22%}
-#stZoom tr.zm td{height:2.2em;border-bottom:1.5px dashed #4a4f58;vertical-align:top;padding:0 2px}
-#stZoom tr.zm span{font-size:11px;color:var(--sub)}
+#stZoom td.zo{text-align:center;width:20%}
+#stZoom tr.zm td{border-bottom:1.5px dashed #4a4f58;padding:1px 2px 6px}
+#stZoom tr.zm .zl{display:block;font-size:10px;color:var(--sub);line-height:1.2}
+#stZoom .ztg{display:flex;flex-wrap:wrap;gap:4px}
+#stZoom .ztg button{border:1px solid #c9ced8;background:#fff;border-radius:12px;padding:2px 8px;font-size:12.5px;color:var(--sub)}
+#stZoom .ztg button.on{border-color:var(--mine);background:var(--mine);color:#fff;font-weight:bold}
+#stZoom input.zmx{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:0;border-bottom:1px solid #dfe2e8;padding:3px 2px;font-size:15px;color:var(--mine);font-weight:700;background:transparent}
+#stZoom input.zmx::placeholder{color:#c3c8d0;font-weight:normal}
 #stZoom .stze{text-align:center;color:var(--sub);margin:24px 0}
-#stZoom .stbtn{display:flex;justify-content:center;margin-top:16px}
-#stZoom .stbtn button{font-size:17px;padding:8px 28px}
+#stZoom .msg{text-align:center;min-height:1.2em;margin-top:6px}
+#stZoom .stbtn{display:flex;justify-content:center;margin-top:10px}
+#stZoom .stbtn button{font-size:15px;padding:7px 26px}
 #stZoom .addf{border:1px solid #b9c0cc;background:#fff;border-radius:8px;color:var(--ink)}
 .stp .stbtn.stzb{margin-top:8px}
 .stp .stbtn .save{margin-top:0;padding:6px 18px;background:#2f3b24;color:#fff;border:0;border-radius:8px;font-size:15px;font-weight:bold}
@@ -791,7 +797,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-2';
+const APP_VERSION = '2026-12-10-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1773,7 +1779,8 @@ async function seatSaveDay(){
     r.t = osaTime(v) || v;  // 時刻なら「6:30」の形に。「朝礼後」などの字はそのまま（2026-12-09-9。利用者の希望）
   }
   p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
-  const data = { rows: p.rows, bot: p.bot };
+  const old = S.seatLog && S.seatLog.get(day);
+  const data = { rows: p.rows, bot: p.bot, ...((old && old.memo) ? { memo: seatClone(old.memo) } : {}) };  // 拡大のﾒﾓは残す（2026-12-10-3）
   const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
   if (error) return msg('stMsg', '保存できませんでした（電波を確かめてください）', false);
   (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
@@ -1855,32 +1862,79 @@ function seatHtml(){
   </div>`;
 }
 // ===== 「座」の拡大（2026-12-10-2。利用者の希望。利用者のスクショ「着座場所控（拡大）」の形） =====
-// 「座」のいちばん下の「🔍 拡大」で開く。〇の付いた行と時刻のある行だけを、時刻・「○礼拝場」・〇の字の3列で大きく出し、行ごとの下に「ﾒﾓ」の空き（点線で区切る。書く欄ではない）。
+// 「座」のいちばん下の「🔍 拡大」で開く。〇の付いた行と時刻のある行だけを、時刻・「○礼拝場」・〇の字の3列で出し、行ごとの下に「ﾒﾓ」（点線で区切る）。
 // 中身は今出している日の表と同じ（seatSheetFor：その日の記録 → 同じ期間の参考の記録 → 期間の表）。画面いっぱいに重ねて出し、「閉じる」か Esc で閉じる
+// 2026-12-10-3〜（利用者の希望）：字は標準の大きさ（-2 は大きすぎた）。ﾒﾓは自由に書けて、「食事」などを押して選べる（いくつでも）。
+// ﾒﾓはその日の記録（marusora_seat_days の data.memo＝{ "行の番号": { x: 書いた字, g: [選んだもの] } }）に入る。その日の記録が無いときは、今出している表を写してその日の記録を作る。
+// 書くと0.8秒後・選ぶとすぐ・閉じるときに保存。①へ送る記録にもﾒﾓが入る（marusora-seat version 3 で残すようにした）。①の参考の表（seat_ref）には入れない（marusora-push がﾒﾓを外す）
+const SEAT_MEMO_TAGS = ['食事', '灯明掃除', '白衣着替', '油補充', 'お掃除'];
+let stzMemo = null, stzTimer = null;
 function seatZoomHtml(){
   const day = S.seatDay; if (!day) return '';
-  const p = seatSheetFor(day).sheet, [y, m, d] = day.split('-').map(Number);
+  const p = seatSheetFor(day).sheet, [y, m, d] = day.split('-').map(Number), memo = stzMemo || {};
   let rows = '';
-  (p.rows || []).slice(0, SEAT_NROW).forEach(row => {
+  (p.rows || []).slice(0, SEAT_NROW).forEach((row, r) => {
     const t = String(row.t || '').trim(), c = String(row.c || '');
     if (!t && !c) return;
-    const [pi, oi] = c.split('-').map(Number), pl = SEAT_PLACES[pi];
+    const [pi, oi] = c.split('-').map(Number), pl = SEAT_PLACES[pi], me = memo[r] || {}, g = me.g || [];
     const tm = !t ? '' : /^\d{1,2}:\d{2}$/.test(t) ? esc(t) : `<span class="zx">${esc(t)}</span>`;
-    rows += `<tr class="zr"><td class="zt">${tm}</td><td class="zp">${pl ? pl[0] + '礼拝場' : ''}</td><td class="zo">${pl ? pl[1 + oi] || '' : ''}</td></tr><tr class="zm"><td colspan="3"><span>ﾒﾓ</span></td></tr>`;
+    rows += `<tr class="zr"><td class="zt">${tm}</td><td class="zp">${pl ? pl[0] + '礼拝場' : ''}</td><td class="zo">${pl ? pl[1 + oi] || '' : ''}</td></tr>
+      <tr class="zm"><td colspan="3"><span class="zl">ﾒﾓ</span><div class="ztg">${SEAT_MEMO_TAGS.map(x => `<button type="button" class="${g.includes(x) ? 'on' : ''}" data-act="stztag" data-r="${r}" data-g="${x}">${x}</button>`).join('')}</div>
+      <input type="text" class="zmx" data-r="${r}" value="${esc(me.x || '')}" placeholder="自由に書けます"></td></tr>`;
   });
   return `<div class="stzin">
     <div class="stzh">勤詰当番者メモ（拡大）</div>
     <div class="stzd">${rikkyoLabel(y)}${m}月${d}日(${WD[parse(day).getDay()]})</div>
     ${rows ? `<table class="stz"><thead><tr><th>時　間</th><th colspan="2">場　所</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="stze">この日の表はまだありません。</p>'}
+    <div class="msg" id="stzMsg"></div>
     <div class="stbtn"><button type="button" class="addf" data-act="stzclose">閉じる</button></div>
   </div>`;
 }
 function seatZoomOpen(){
-  seatZoomClose();
+  seatZoomClose(true);
+  const rec = S.seatLog && S.seatLog.get(S.seatDay);
+  stzMemo = seatClone((rec && rec.memo) || {});
   const el = document.createElement('div'); el.id = 'stZoom'; el.innerHTML = seatZoomHtml();
+  el.addEventListener('input', ev => {
+    const inp = ev.target.closest('input.zmx'); if (!inp) return;
+    const r = inp.dataset.r; stzMemo[r] = stzMemo[r] || {}; stzMemo[r].x = inp.value;
+    clearTimeout(stzTimer); stzTimer = setTimeout(seatZoomSave, 800);
+  });
   document.body.appendChild(el); document.body.classList.add('stzopen');
 }
-function seatZoomClose(){ const el = document.getElementById('stZoom'); if (el) el.remove(); document.body.classList.remove('stzopen'); }
+function seatZoomTag(r, g){
+  const me = stzMemo[r] = stzMemo[r] || {}, a = me.g = me.g || [];
+  const i = a.indexOf(g); if (i >= 0) a.splice(i, 1); else a.push(g);
+  me.g = SEAT_MEMO_TAGS.filter(x => a.includes(x));  // 並びはいつも同じ順に
+  const b = document.querySelector(`#stZoom .ztg button[data-r="${r}"][data-g="${g}"]`); if (b) b.classList.toggle('on', me.g.includes(g));
+  clearTimeout(stzTimer); seatZoomSave();
+}
+async function seatZoomSave(){
+  clearTimeout(stzTimer); stzTimer = null;
+  const day = S.seatDay; if (!day || !stzMemo) return true;
+  const memo = {};
+  Object.entries(stzMemo).forEach(([r, v]) => { const x = String((v && v.x) || '').trim(), g = (v && v.g) || []; if (x || g.length) memo[r] = { x, g: [...g] }; });
+  const rec = S.seatLog && S.seatLog.get(day);
+  if (seatCanon((rec && rec.memo) || {}) === seatCanon(memo)) return true;  // 変わっていなければ保存しない
+  let data;
+  if (rec) data = { ...seatClone(rec), memo };
+  else { if (!Object.keys(memo).length) return true; const sh = seatSheetFor(day).sheet; data = { rows: seatClone(sh.rows || []), bot: seatClone(sh.bot || {}), memo }; }
+  if (!Object.keys(memo).length) delete data.memo;
+  const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
+  if (error){ msg('stzMsg', 'ﾒﾓを保存できませんでした（電波を確かめてください）', false); return false; }
+  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
+  seat1Send(day, 'save', data);  // ①へも（青木さんの当番日だけ①が受け取る）
+  if (!rec) pushSeatExtra();     // 記録が増えたので参考の表も①へ（ﾒﾓは marusora-push が外す）
+  msg('stzMsg', 'ﾒﾓを保存しました ✓', true);
+  return true;
+}
+async function seatZoomClose(quiet){
+  const el = document.getElementById('stZoom');
+  if (el && stzTimer) await seatZoomSave();
+  if (el) el.remove(); document.body.classList.remove('stzopen');
+  stzMemo = null;
+  if (el && !quiet && S.view === 'seat' && !S.seatEdit) seatRedraw();
+}
 // 使用油量（2026-12-09-11。利用者の希望）：下の「朝のお掃除」の時刻から、「他」の使用油量の表と同じ計算（23時30分からお掃除までの時間×係数 S.oilCoef を四捨五入）
 function seatOil(v){  // 「使用油量」の字は 2026-12-09-13 で外した（利用者の希望。数字と mℓ だけ）
   const t = osaTime(String(v || '').trim()); if (!t) return '';
@@ -2585,6 +2639,7 @@ document.addEventListener('click', async ev => {
       case 'stonly': S.seatOnlyOn = !S.seatOnlyOn; return seatRedraw();  // 〇の付いた場所だけ出す（2026-12-09-30）
       case 'stzoom': return seatZoomOpen();  // 拡大（2026-12-10-2）
       case 'stzclose': return seatZoomClose();
+      case 'stztag': return seatZoomTag(a.dataset.r, a.dataset.g);  // ﾒﾓの「食事」など（2026-12-10-3）
       case 'stcancel': return seatCancel();
       case 'stsave': return seatSave();
       case 'stc': return seatSetC(Number(a.dataset.r), a.dataset.k);
