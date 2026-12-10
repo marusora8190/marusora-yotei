@@ -703,12 +703,12 @@ body.stzopen{overflow:hidden}
 #stZoom table.stz th{font-size:13px;font-weight:bold;border-bottom:1px solid #4a4f58;padding:1px 4px;line-height:1.3}
 #stZoom col.czt{width:96px}
 #stZoom table.stz th+th{border-left:1px solid #4a4f58}
-#stZoom tr.zr td{padding:2px 8px 0;color:var(--mine);font-weight:700;white-space:nowrap;line-height:1.15}
+#stZoom tr.zr td{padding:7px 8px 2px;color:var(--mine);font-weight:700;white-space:nowrap;line-height:1.15}
 #stZoom td.zt{font-size:calc(17px + 6pt);text-align:right;font-variant-numeric:tabular-nums;border-right:1px solid #4a4f58}
 #stZoom td.zt .zx{font-size:calc(17px * .8);white-space:normal}  /* 時刻の字は6pt大きく（2026-12-10-16。利用者の希望）。「朝礼後」などの字は前の大きさのまま */
 #stZoom td.zp{text-align:left;padding-left:14px}  /* 場所は左寄せ（2026-12-10-8。利用者の希望。-2〜-7 は真ん中） */
 #stZoom td.zp .zh{font-size:calc(17px + 6pt)}  /* -8 でさらに3pt大きく（ほかの字より6pt大きい） */ #stZoom td.zp .zr2{font-size:calc(17px - 2pt)}  /* 方角は3pt大きく・「礼拝場」は2pt小さく（2026-12-10-6） */
-#stZoom tr.zm td{border-bottom:1.5px dashed #4a4f58;padding:0 2px 3px}
+#stZoom tr.zm td{border-bottom:1.5px dashed #4a4f58;padding:3px 2px 9px}  /* 行を高く（2026-12-10-29。利用者の希望） */
 #stZoom tr.zm td.zmc{padding-left:8px;padding-right:0} #stZoom tr.zm td.zme{border-right:1px solid transparent}  /* ﾒﾓのボタンと書く欄は「北礼拝場東」の「北」の真下から（2026-12-10-14。利用者の希望。左の時刻の列の下は空ける） */
 #stZoom tr.zm .zl{display:block;font-size:9px;color:var(--sub);line-height:1}
 #stZoom .ztg{display:flex;flex-wrap:nowrap;gap:3px;align-items:center}
@@ -808,7 +808,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-28';
+const APP_VERSION = '2026-12-10-29';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
