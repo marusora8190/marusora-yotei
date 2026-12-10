@@ -814,7 +814,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-45';
+const APP_VERSION = '2026-12-10-46';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2111,7 +2111,10 @@ function seatFitSone(mn){
   const box = tb.parentElement, ones = [...tb.querySelectorAll('.sone')]; if (!box || !ones.length) return;
   let k = 1; ones.forEach(e => e.style.fontSize = '');
   const base = parseFloat(getComputedStyle(ones[0]).fontSize);
-  while (tb.getBoundingClientRect().width > box.clientWidth + 1 && k > 0.6){ k = Math.round((k - 0.04) * 100) / 100; ones.forEach(e => e.style.fontSize = (base * k) + 'px'); }
+  const hd = [...tb.querySelectorAll('thead .shd')];
+  const fitHd = () => { const fs = getComputedStyle(ones[0]).fontSize; hd.forEach(e => e.style.fontSize = fs); };  // 見出しの方角の字も「東礼拝場南」の方角の字と同じ大きさに（2026-12-10-46。利用者の希望）
+  fitHd();
+  while (tb.getBoundingClientRect().width > box.clientWidth + 1 && k > 0.6){ k = Math.round((k - 0.04) * 100) / 100; ones.forEach(e => e.style.fontSize = (base * k) + 'px'); fitHd(); }
 }
 // 表の中のﾒﾓが表の右はしからはみ出すときは、1行のまま表の右はしに右寄せ（2026-12-10-25。利用者の希望。-24 は折り返していた）
 // 4つの礼拝場の幅にも入りきらないときだけ、東礼拝場の左はしから右はしまでの幅で折り返す（2026-12-10-30）
