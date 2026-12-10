@@ -729,7 +729,7 @@ body.stzopen{overflow:hidden}
 .stp .stht{position:relative;display:inline-block} @media (max-width:360px){ .stp .stcnt{margin-left:6px;gap:3px} .stp .stcnt button{padding:2px 5px !important;font-size:12px !important} } .stp .stcnt{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;display:flex;gap:4px;letter-spacing:0;white-space:nowrap} .stp .stcnt button{text-decoration:none;border:1px solid #c9ced8;background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;color:var(--sub)} .stp .stcnt button.on{background:var(--mine);border-color:var(--mine);color:#fff;font-weight:bold}  /* 「8回」「9回」（2026-12-10-18） */
 .stp table.seat tr.smemo td, .stp table.seat tr.sund td{border-top-style:hidden} .stp table.seat tr.smemo td{height:1.35em;padding-top:0;padding-bottom:0}
 .stp:not(.ed) table.seat tbody td.spl{font-size:0;padding:0 !important;width:0} .stp table.seat td.sop .sone{font-size:calc(1em + 4pt);font-weight:900;color:#000}  /* 見るときは、〇のある礼拝場は選んだ字だけを真ん中に、4pt大きく（-36 で2pt、-37 でさらに2pt）太字の黒で（2026-12-10-36。利用者の希望。青い〇はやめた） */
-.stp:not(.ed) table.seat tbody tr:not(.sund) td.stm{height:26px} .stp:not(.ed) table.seat tbody tr.sund td.stm{height:22px}  /* 2行を1つのマスにしても、前（-33）と同じ高さに（2026-12-10-37） */
+.stp:not(.ed) table.seat tbody td.stm[rowspan]{height:48px;vertical-align:middle} .stp:not(.ed) table.seat tbody td.stm:not([rowspan]){height:26px}  /* 時刻も2行分のマスの上下の真ん中に（2026-12-10-38。利用者の希望） */  /* 2行を1つのマスにしても、前（-33）と同じ高さに（2026-12-10-37） */
 .stp:not(.ed) table.seat tbody td.sop{font-size:calc(1em + 2pt);text-align:center;vertical-align:middle;padding-left:0 !important;padding-right:0 !important}  /* 「南・北」などの字は2pt大きく、マスの真ん中に（2026-12-10-32。利用者の希望） */  /* 見るときは行ごとの礼拝場の字（東・西・南・北）を出さない（2026-12-10-31。利用者の希望。見出しの「○礼拝場」で分かるため。直す画面では出す） */
 .stp:not(.ed) table.seat tbody tr:not(.smemo):not(.sund) td{padding-top:2px;padding-bottom:1px} .stp:not(.ed) table.seat tbody tr.smemo td, .stp:not(.ed) table.seat tbody tr.sund td{height:1.45em;padding-top:0;padding-bottom:1px;vertical-align:top}  /* -33 で低くした（利用者の希望） */  /* 見るときは行を高く（2026-12-10-28。利用者の希望） */ .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{display:inline-block;white-space:nowrap;margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
 /* 「〇だけ表示」は〇のある礼拝場の字（例「北 東・西」）を残し、〇の無い礼拝場の字を見えなくする（td.pnon）。-21 だけは青い〇の字のほかを全部消していたが、-22 で元に戻した（利用者の希望） */
@@ -812,7 +812,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-37';
+const APP_VERSION = '2026-12-10-38';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1850,11 +1850,11 @@ function seatHtml(){
     const row = (r >= 0 && p.rows[r]) || { t:'', c:'' };
     // 時刻の行のすぐ下の空行は、上の行との間の横の罫線を出さない（2026-12-10-26。利用者の希望）
     const under = !ed && r < 0 && prevFull; prevFull = !ed && r >= 0;
-    if (under){ body += `<tr class="semp sund"><td class="stm"></td></tr>`; continue; }
+    if (under){ body += `<tr class="semp sund"></tr>`; continue; }  // 時刻のマスも2行分（2026-12-10-38）
     const rs = (!ed && r >= 0 && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
-    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
+    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone">${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
