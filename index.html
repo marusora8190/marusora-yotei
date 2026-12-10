@@ -801,7 +801,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-12';
+const APP_VERSION = '2026-12-10-13';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1849,7 +1849,7 @@ function seatHtml(){
     : `<div class="stbtn"><button type="button" class="addf" data-act="stedit">✏ 直す</button></div>`;
   return `${nav}
   <div class="paper stp${ed ? ' ed' : ''}">
-    <h3 class="sth">勤詰当番者メモ</h3><!-- 題は 2026-12-10-1 で「勤詰当番者メモ」に（利用者の希望） -->
+    <h3 class="sth">勤詰当番者</h3><!-- 2026-12-10-13 で「メモ」を外した（利用者の希望） --><!-- 題は 2026-12-10-1 で「勤詰当番者メモ」に（利用者の希望） -->
     <div class="stdate"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${dm ? '' : '　'}${range}</span>${info}</div>
     <div class="stwrap"><table class="seat">
       <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
@@ -1899,7 +1899,7 @@ function seatZoomHtml(){
       <input type="text" class="zmx" data-r="${r}" value="${esc(me.x || '')}" placeholder="自由に書けます"></td></tr>`;
   });
   return `<div class="stzin">
-    <div class="stzh">勤詰当番者メモ</div><!-- 「（拡大）」と行ごとの「ﾒﾓ」の字は 2026-12-10-12 で外した（利用者の希望） -->
+    <div class="stzh">勤詰当番者</div><!-- 「（拡大）」と行ごとの「ﾒﾓ」の字は 2026-12-10-12 で外した（利用者の希望） -->
     <div class="stzd">${rikkyoLabel(y)}${m}月${d}日(${WD[parse(day).getDay()]})</div>
     ${rows ? `<table class="stz"><thead><tr><th>時　間</th><th>場　所</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="stze">この日の表はまだありません。</p>'}
     <div class="msg" id="stzMsg"></div>
