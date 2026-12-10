@@ -728,8 +728,9 @@ body.stzopen{overflow:hidden}
 #stZoom .addf{border:1px solid #b9c0cc;background:#fff;border-radius:8px;color:var(--ink)}
 .stp .stht{position:relative;display:inline-block} @media (max-width:360px){ .stp .stcnt{margin-left:6px;gap:3px} .stp .stcnt button{padding:2px 5px !important;font-size:12px !important} } .stp .stcnt{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;display:flex;gap:4px;letter-spacing:0;white-space:nowrap} .stp .stcnt button{text-decoration:none;border:1px solid #c9ced8;background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;color:var(--sub)} .stp .stcnt button.on{background:var(--mine);border-color:var(--mine);color:#fff;font-weight:bold}  /* 「8回」「9回」（2026-12-10-18） */
 .stp table.seat tr.smemo td, .stp table.seat tr.sund td{border-top-style:hidden} .stp table.seat tr.smemo td{height:1.35em;padding-top:0;padding-bottom:0}
-.stp:not(.ed) table.seat tbody td.spl{font-size:0;padding:0 !important;width:0} .stp table.seat td.sop .sone{font-size:calc(1em + 2pt);font-weight:900;color:#000}  /* 見るときは、〇のある礼拝場は選んだ字だけを真ん中に、2pt大きく太字の黒で（2026-12-10-36。利用者の希望。青い〇はやめた） */
-.stp:not(.ed) table.seat tbody td.sop{font-size:calc(1em + 2pt);text-align:center;padding-left:0 !important;padding-right:0 !important}  /* 「南・北」などの字は2pt大きく、マスの真ん中に（2026-12-10-32。利用者の希望） */  /* 見るときは行ごとの礼拝場の字（東・西・南・北）を出さない（2026-12-10-31。利用者の希望。見出しの「○礼拝場」で分かるため。直す画面では出す） */
+.stp:not(.ed) table.seat tbody td.spl{font-size:0;padding:0 !important;width:0} .stp table.seat td.sop .sone{font-size:calc(1em + 4pt);font-weight:900;color:#000}  /* 見るときは、〇のある礼拝場は選んだ字だけを真ん中に、4pt大きく（-36 で2pt、-37 でさらに2pt）太字の黒で（2026-12-10-36。利用者の希望。青い〇はやめた） */
+.stp:not(.ed) table.seat tbody tr:not(.sund) td.stm{height:26px} .stp:not(.ed) table.seat tbody tr.sund td.stm{height:22px}  /* 2行を1つのマスにしても、前（-33）と同じ高さに（2026-12-10-37） */
+.stp:not(.ed) table.seat tbody td.sop{font-size:calc(1em + 2pt);text-align:center;vertical-align:middle;padding-left:0 !important;padding-right:0 !important}  /* 「南・北」などの字は2pt大きく、マスの真ん中に（2026-12-10-32。利用者の希望） */  /* 見るときは行ごとの礼拝場の字（東・西・南・北）を出さない（2026-12-10-31。利用者の希望。見出しの「○礼拝場」で分かるため。直す画面では出す） */
 .stp:not(.ed) table.seat tbody tr:not(.smemo):not(.sund) td{padding-top:2px;padding-bottom:1px} .stp:not(.ed) table.seat tbody tr.smemo td, .stp:not(.ed) table.seat tbody tr.sund td{height:1.45em;padding-top:0;padding-bottom:1px;vertical-align:top}  /* -33 で低くした（利用者の希望） */  /* 見るときは行を高く（2026-12-10-28。利用者の希望） */ .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{display:inline-block;white-space:nowrap;margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
 /* 「〇だけ表示」は〇のある礼拝場の字（例「北 東・西」）を残し、〇の無い礼拝場の字を見えなくする（td.pnon）。-21 だけは青い〇の字のほかを全部消していたが、-22 で元に戻した（利用者の希望） */
 .stp .stbtn.st1{flex-wrap:nowrap;gap:5px} .stp .stbtn.st1 .addf{white-space:nowrap;padding:6px 8px;flex:0 1 auto;min-width:0}  /* 4つのボタンを横1列に（2026-12-10-4。利用者の希望。-2・-3 は「拡大」が下の行） */
@@ -811,7 +812,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-36';
+const APP_VERSION = '2026-12-10-37';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1841,24 +1842,20 @@ function seatHtml(){
   // 「拡大」で決定したﾒﾓを、その時刻の行のすぐ下の空行に出す（2026-12-10-20。利用者の希望）。出す・出さないは「メモ表示」「メモ隠す」（端末に覚える）。
   // その日の記録のﾒﾓだけ（参考に出している別の日の記録のﾒﾓは出さない）。決定していないﾒﾓは出さない
   const memo = (!ed && dm && sf.src === 'rec' && p.memo) || null, memoOn = seatMemoOn();
-  let lastR = -1, prevFull = false;
-  for (const r of order){
+  // ﾒﾓを表に出すのは 2026-12-10-37 でやめた（利用者の希望。-20〜-36 は時刻の下の空行に出していた。ﾒﾓの記録は残っている）
+  // 時刻の行とすぐ下の空行は、礼拝場のマスを2行分の1つのマスにして、字をマスの上下左右の真ん中に出す（2026-12-10-37。利用者の希望）
+  let prevFull = false;
+  for (let oi2 = 0; oi2 < order.length; oi2++){
+    const r = order[oi2];
     const row = (r >= 0 && p.rows[r]) || { t:'', c:'' };
-    // 時刻の行のすぐ下の空行は、ﾒﾓが無くても上の行との間の横の罫線を出さない（2026-12-10-26。利用者の希望）
+    // 時刻の行のすぐ下の空行は、上の行との間の横の罫線を出さない（2026-12-10-26。利用者の希望）
     const under = !ed && r < 0 && prevFull; prevFull = !ed && r >= 0;
-    if (r >= 0){ lastR = r; }
-    else if (memo && memoOn && lastR >= 0){
-      const me = memo[lastR], prevR = lastR; lastR = -1;
-      const g = (me && me.k && Array.isArray(me.g)) ? SEAT_MEMO_TAGS.filter(x => me.g.map(y => SEAT_MEMO_OLD[y] || y).includes(x)) : [];
-      // 縦の罫線がつながるように、ﾒﾓの行もほかの行と同じ8つのマスにして、字は1つ目のマスから右へはみ出して出す（2026-12-10-22。利用者の希望）
-      // 書き始めは、上の行の〇のある礼拝場のマスから（2026-12-10-24。利用者の希望）。右へ入りきらないときは seatFitMemo で折り返す
-      const cpi = Math.max(0, Number(String((p.rows[prevR] || EMPTY).c || '').split('-')[0]) || 0);
-      if (g.length){ body += `<tr class="smemo" data-r="${prevR}"><td class="stm"></td>${SEAT_PLACES.map((pl, pi) => pi === cpi ? `<td class="spl smm"><div class="smw">${g.map(x => `<span>${SEAT_MEMO_LONG[x] || x}</span>`).join('')}</div></td><td class="sop"></td>` : '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
-    } else lastR = -1;
+    if (under){ body += `<tr class="semp sund"><td class="stm"></td></tr>`; continue; }
+    const rs = (!ed && r >= 0 && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
     body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
-      `<td class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone">${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
+      `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone">${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
   const au = seatAuto(S.seatDay);  // 朝勤・夕勤は「勤」の時刻、献饌は朝勤の30分前を自動で（2026-12-09-12）
@@ -1878,7 +1875,7 @@ function seatHtml(){
       ${log.has(S.seatDay) ? '<div><button type="button" class="addf stdel" data-act="stdelday">この日の記録を消す</button></div>' : ''}
       <p class="osanote">場所は「南」「北」などの字を押すと〇が付きます（1つの時刻に1つ。もう一度押すと外れます）。時刻（「朝礼後」などの字も可）・下の欄も書けます（朝勤・夕勤の時刻は「勤」から、献饌は朝勤の30分前、朝のお掃除は朝勤の2時間前〔:15・:45 のときはさらに15分前〕で自動）。「保存する」でこの日の記録として保存します（期間の表は変わりません）。</p>
     </div>`
-    : (!ed && dm) ? `<div class="stbtn st1"><button type="button" class="addf" data-act="stmemo">${seatMemoOn() ? 'メモ隠す' : 'メモ表示'}</button><button type="button" class="addf" data-act="stonly">${S.seatOnlyOn ? '全部表示' : '〇だけ表示'}</button><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '直す' : '記録を書く'}</button><button type="button" class="addf" data-act="stzoom">拡大</button></div>`  // ボタンの前の印（✏・🔍）は 2026-12-10-5 で外した（利用者の希望）
+    : (!ed && dm) ? `<div class="stbtn st1"><button type="button" class="addf" data-act="stonly">${S.seatOnlyOn ? '全部表示' : '〇だけ表示'}</button><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '直す' : '記録を書く'}</button></div>`  // 「メモ表示」「拡大」のボタンは 2026-12-10-37 で外した（利用者の希望）  // ボタンの前の印（✏・🔍）は 2026-12-10-5 で外した（利用者の希望）
     : ed ? `<div class="stbtn"><button type="button" class="addf" data-act="stcancel">やめる</button><button type="button" class="save" data-act="stsave">保存する</button></div>
     <div class="sttools">
       <div><select id="stFrom">${others.join('')}</select><button type="button" class="addf" data-act="stcopy">の中身を写す</button></div>
