@@ -817,7 +817,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-56';
+const APP_VERSION = '2026-12-10-57';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1866,7 +1866,8 @@ function seatHtml(){
   const b = p.bot || {};
   const au = seatAuto(S.seatDay);  // 朝勤・夕勤は「勤」の時刻、献饌は朝勤の30分前を自動で（2026-12-09-12）
   // 油量・お下り・26日〜25日の表の行は、日付の行（立教188年11月24日(月)）の右に右詰めで1列に（2026-12-09-25。利用者の希望。「この日の記録」の字は出さない。-22 は「この日の記録」の右、-21 は表のいちばん下の行、-18〜-20 は日付の行の右に3行）
-  const info = ed ? '' : seatRight((au && au.asaso) || b.asaso, S.seatDay);  // 油量は自動の朝のお掃除の時刻から（2026-12-09-36）
+  const asasoV = String(b.asasoM || '').trim() || (au && au.asaso) || b.asaso || '';  // 手で書いた朝のお掃除が先（2026-12-10-57）
+  const info = ed ? '' : seatRight(asasoV, S.seatDay);  // 油量は自動の朝のお掃除の時刻から（2026-12-09-36）
   const bf = (k, cls) => (au && au[k]) ? `<span class="stauto">${au[k]}</span>` : ed ? `<input type="text" class="stb ${cls || ''}" data-k="${k}" value="${esc(b[k] || '')}">` : esc(b[k] || '');
   const range = dm ? `${m}月${dd}日(${WD[parse(S.seatDay).getDay()]})` : ed ? (p.f === p.t
       ? `<span class="strg">${m}月 <input type="text" class="stn" id="stF" inputmode="numeric" value="${p.f}">日</span>`
@@ -1899,7 +1900,7 @@ function seatHtml(){
     <table class="seatb"><tbody>
       <tr><th>朝　勤</th><td class="bt" colspan="2">${bf('asa')}</td><th>夕　勤</th><td class="bt" colspan="2">${bf('yu')}</td></tr><!-- 朝勤・夕勤の場所（asaP・yuP）のマスは 2026-12-10-44 で外し、時刻のマスを広げた（利用者の希望。記録の中身は残す） -->
       <tr><th>撤　饌</th><td colspan="2"${(!ed && dm) ? ' data-act="stqb" data-k="tes" class="sqb"' : ''}>${bf('tes')}</td><th>お掃除</th><td colspan="2"${(!ed && dm) ? ' data-act="stqb" data-k="sou" class="sqb"' : ''}>${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献　饌</th><td colspan="2">${bf('ken')}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2"${(!ed && dm) ? ' data-act="stqb" data-k="asasoM" class="sqb"' : ''}>${ed ? `<input type="text" class="stb" data-k="asasoM" value="${esc(b.asasoM || '')}" placeholder="${esc((au && au.asaso) || b.asaso || '')}">` : esc(asasoV)}</td><th>献　饌</th><td colspan="2">${bf('ken')}</td></tr>
     </tbody></table></div>
     ${tools}
     <div class="msg" id="stMsg"></div>
@@ -1942,7 +1943,7 @@ function seatQuickT(r){
 function seatQuickB(k){
   const day = S.seatDay; if (!day) return;
   const sh = (S.seatLog && S.seatLog.get(day)) || seatSheetFor(day).sheet, cur = String((sh.bot || {})[k] || '');
-  const v = prompt(`${k === 'tes' ? '撤饌' : 'お掃除'}の時刻を書き換えてください`, cur);
+  const v = prompt(k === 'asasoM' ? '朝のお掃除の時刻を書き換えてください（空にすると自動＝朝勤の2時間前）' : `${k === 'tes' ? '撤饌' : 'お掃除'}の時刻を書き換えてください`, k === 'asasoM' ? (cur || ((seatAuto(day) || {}).asaso || '')) : cur);
   if (v == null) return;
   const t = String(v).trim();
   return seatQuickSave(d => { d.bot[k] = t ? (osaTime(t) || t) : ''; });
@@ -2085,10 +2086,10 @@ function seatAuto(day){
   if (asa){ const [h, mi] = asa.split(':').map(Number); let x = h * 60 + mi - 30; if (x < 0) x += 24 * 60; ken = Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
   return { asa: asa || '', yu: yu || '', ken, asaso: seatAsaso(asa) };
 }
-// 朝のお掃除（2026-12-09-37。利用者の希望）：朝勤の2時間前を、30分きざみの早い方にそろえる（6:45→4:30、6:15→4:00、5:45→3:30、5:15→3:00、7:00→5:00）
+// 朝のお掃除（2026-12-10。利用者の希望）：朝勤の2時間前を、30分きざみの遅い方にそろえる（5:45→4:00、6:45→5:00、6:15→4:30、5:30→3:30、7:00→5:00）。それまでは早い方（5:45→3:30、6:45→4:30）。手で書いた時刻（bot.asasoM）があればそちらを出す
 function seatAsaso(asa){
   if (!asa) return '';
-  const [h, mi] = asa.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 24 * 60; x -= x % 30;
+  const [h, mi] = asa.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 24 * 60; x = Math.ceil(x / 30) * 30 % (24 * 60);
   return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 }
 // おさがり時刻（2026-12-09-18。利用者の希望）：「他」のおさがり時刻の表から、出している日に当たる行の時刻だけ（同じ日に2つ当たるときは「・」でつなぐ）
