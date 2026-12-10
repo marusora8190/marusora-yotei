@@ -804,7 +804,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-16';
+const APP_VERSION = '2026-12-10-17';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1812,13 +1812,23 @@ function seatHtml(){
   const log = S.seatLog || new Map();
   const nav = ed ? `<div class="navrow st"><span class="cur">${dm ? `${m}月${dd}日の記録を書いています` : `${m}月 ${esc(seatShort(per, m))} を直しています`}</span></div>`
     : '';  // 日を選ぶカレンダーは 2026-12-09-27 で設定の「🪑 座の記録」へ移した。上の ◀ ○月 ▶・今日・当番日、期間のボタン、「青木の当番日」の行は 2026-12-09-8 で外した（利用者の希望。当番日は選ぶ欄に「当番日」と出る）
+  // 見るときの並べ方（2026-12-10-17。利用者の希望）：時刻か〇のある行を上から順に、間に空行を1つずつ入れて並べる（記録の中の行の位置は変えない）。
+  // 時刻の行が9行以上で空行が全部は入らない日は、上から順に入るだけ空行を入れ、足りなくなったら下は詰める。直す画面では記録の行の位置のまま
+  const EMPTY = { t: '', c: '' };
+  let order = [...Array(SEAT_NROW).keys()];
+  if (!ed){
+    const full = order.filter(r => { const x = p.rows[r] || EMPTY; return String(x.t || '').trim() || x.c; });
+    let gaps = SEAT_NROW - full.length; order = [];
+    full.forEach((r, k) => { order.push(r); if (gaps > 0 && k < full.length - 1){ order.push(-1); gaps--; } });
+    while (order.length < SEAT_NROW) order.push(-1);
+  }
   const opt = (r, pi, oi, name) => {
-    const on = p.rows[r].c === `${pi}-${oi}`;
+    const on = r >= 0 && (p.rows[r] || EMPTY).c === `${pi}-${oi}`;
     return ed ? `<button type="button" class="so${on ? ' on' : ''}" data-act="stc" data-r="${r}" data-k="${pi}-${oi}">${name}</button>` : `<span class="so${on ? ' on' : ''}">${name}</span>`;
   };
   let body = '';
-  for (let r = 0; r < SEAT_NROW; r++){
-    const row = p.rows[r] || { t:'', c:'' };
+  for (const r of order){
+    const row = (r >= 0 && p.rows[r]) || { t:'', c:'' };
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !S.seatShowEmpty && !String(row.t || '').trim() && !row.c;
     body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
