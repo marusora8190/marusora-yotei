@@ -681,6 +681,7 @@ table.seat td{padding:2px 2px;line-height:1.5}
 table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700;line-height:1.25}  /* 時刻は折り返さない。「朝礼後」などの字も入る（2026-12-09-9・-10） */
 table.seat td.stm .tx{font-size:.8em;white-space:nowrap;letter-spacing:-.03em} table.seat td.stm .tx{display:inline-block;line-height:1.15} table.seat td.stm .tx.l{font-size:calc(.8em - 2.7px)}  /* 折り返すときは2pt小さく（2026-12-09-24） */
 table.seat td.stm .nc{color:var(--sub);font-weight:normal}
+table.seat tr.sny td{border-top:2px solid #4a4f58} table.seat tr.sny .nyd{display:block;font-size:11px;color:#b3261e;font-weight:700;line-height:1.1} table.seat tr.sny input.stb{width:3.6em;text-align:center;color:var(--mine);font-weight:700}  /* 12月31日の表の「1/1」の行（2026-12-10-62） */
 table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
 table.seat td.sop{border-left:0;padding-right:4px}
 table.seat .sd{color:var(--text)}
@@ -818,7 +819,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-61';
+const APP_VERSION = '2026-12-10-62';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1806,7 +1807,7 @@ async function seatSaveDay(){
     if (v === '' || v === ':' || v === '：'){ r.t = ''; continue; }
     r.t = osaTime(v) || v;  // 時刻なら「6:30」の形に。「朝礼後」などの字はそのまま（2026-12-09-9。利用者の希望）
   }
-  p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
+  p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim()); if (p.bot.nyT) p.bot.nyT = osaTime(p.bot.nyT) || p.bot.nyT;  // 1/1の朝の時刻（2026-12-10-62）
   p.rows = p.rows.filter(r => r.t || r.c).slice(0, SEAT_NROW); while (p.rows.length < SEAT_NROW) p.rows.push({ t: '', c: '' });  // 上から詰めて15行に（2026-12-10-53）
   const old = S.seatLog && S.seatLog.get(day);
   const data = { rows: p.rows, bot: p.bot, ...((old && old.memo) ? { memo: seatClone(old.memo) } : {}) };  // 拡大のﾒﾓは残す（2026-12-10-3）
@@ -1871,6 +1872,18 @@ function seatHtml(){
     body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone${(pl[0] === '南' || pl[1 + Number(String(row.c).split('-')[1])] === '南') ? ' red' : ''}"${dm ? ` data-act="stq" data-r="${r}" data-k=""` : ''}>${pl[0]}<span class="srh">礼拝場</span>${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
+  // 12月31日の当番の人が1月1日の朝に1回だけ当たる分（2026-12-10-62。利用者の希望。①と同じ）：bot.nyT（時刻）・bot.nyC（場所）。
+  // 12月31日の記録を書くときはいつも出し、見るときは書いてあるときだけ出す（無い年もある）
+  { const nb = p.bot || {}, nyT = String(nb.nyT || '').trim(), nyC = nb.nyC || '';
+    if ((ed && dm) ? S.seatDay.slice(5) === '12-31' : (!ed && (nyT || nyC))){
+      const tmN = ed ? `<span class="nyd">1/1</span><input type="text" class="stb nyt" data-k="nyT" value="${esc(nb.nyT || '')}" placeholder="：">` : `<span class="nyd">1/1</span>${esc(nyT) || '<span class="nc">：</span>'}`;
+      body += `<tr class="sny"><td class="stm">${tmN}</td>${SEAT_PLACES.map((pl, pi) => {
+        const has = nyC.startsWith(pi + '-'), pn = (!ed && S.seatOnlyOn && !has) ? ' pnon' : '', ch = has ? pl[1 + Number(nyC.split('-')[1])] || '' : '';
+        const so = (oi, nm) => ed ? `<button type="button" class="so${nyC === pi + '-' + oi ? ' on' : ''}" data-act="stny" data-k="${pi}-${oi}">${nm}</button>` : `<span class="so${nyC === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
+        const inner = (!ed && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>` : `${so(0, pl[1])}<span class="sd">・</span>${so(1, pl[2])}`;
+        return `<td class="spl${pn}">${pl[0]}</td><td class="sop${pn}">${inner}</td>`;
+      }).join('')}</tr>`;
+    } }
   const b = p.bot || {};
   const au = seatAuto(S.seatDay);  // 朝勤・夕勤は「勤」の時刻、献饌は朝勤の30分前を自動で（2026-12-09-12）
   // 油量・お下り・26日〜25日の表の行は、日付の行（立教188年11月24日(月)）の右に右詰めで1列に（2026-12-09-25。利用者の希望。「この日の記録」の字は出さない。-22 は「この日の記録」の右、-21 は表のいちばん下の行、-18〜-20 は日付の行の右に3行）
@@ -2227,6 +2240,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'stT') p._t = t.value;
 });
 function seatDayNum(v){ const n = Number(z2h(String(v ?? '')).replace(/[日\s]/g, '')); return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null; }
+function seatSetNy(k){ seatSyncEd(); const p = seatEdP(); if (!p) return; const b = p.bot = p.bot || {}; b.nyC = b.nyC === k ? '' : k; seatRedraw(); }
 function seatSetC(r, k){ const row = seatEdP().rows[r]; row.c = row.c === k ? '' : k; seatRedraw(); }
 async function seatSave(){
   seatSyncEd();
@@ -2841,6 +2855,7 @@ document.addEventListener('click', async ev => {
       case 'stcancel': return seatCancel();
       case 'stsave': return seatSave();
       case 'stc': return seatSetC(Number(a.dataset.r), a.dataset.k);
+      case 'stny': return seatSetNy(a.dataset.k);
       case 'stcopy': return seatCopy();
       case 'stadd': return seatAdd();
       case 'stdel': return seatDel();
