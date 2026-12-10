@@ -758,7 +758,7 @@ body.stzopen{overflow:hidden}
   table.seat .so{width:1.45em;height:1.45em;line-height:calc(1.45em - 3px)}
   table.seatb{font-size:13px} table.seatb th{font-size:12px;padding:3px 2px} table.seatb td{padding:3px 2px}
   .stp.ed input.stt, .stp.ed textarea.stt{width:3.4em;font-size:14px;padding:2px 1px}
-  .stp.ed textarea.stt[rows="2"]{font-size:10.5px;line-height:1.05;padding:1px 0} .stp.ed textarea.stt[rows="3"]{font-size:8.5px;line-height:1.02;padding:0}  /* 2行・3行のときは字を小さくして行の高さをあまり変えない（2026-12-10-58。利用者の希望） */
+  .stp.ed textarea.stt[rows="2"]{font-size:10.5px;line-height:1.05;padding:1px 0} .stp.ed textarea.stt[rows="3"]{font-size:8.5px;line-height:1.02;padding:0} .stp.ed textarea.stt[rows="4"],.stp.ed textarea.stt[rows="5"],.stp.ed textarea.stt[rows="6"]{font-size:7px;line-height:1;padding:0}  /* 2行・3行のときは字を小さくして行の高さをあまり変えない（2026-12-10-58。利用者の希望） */
 }
 @media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} table.seat th.sdg{height:48.5px} }
 </style>
@@ -819,7 +819,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-62';
+const APP_VERSION = '2026-12-10-63';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1869,7 +1869,7 @@ function seatHtml(){
     const rs = (!ed && r >= 0 && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
-    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
+    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx"${seatTxSt(row.t)}>${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone${(pl[0] === '南' || pl[1 + Number(String(row.c).split('-')[1])] === '南') ? ' red' : ''}"${dm ? ` data-act="stq" data-r="${r}" data-k=""` : ''}>${pl[0]}<span class="srh">礼拝場</span>${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
   // 12月31日の当番の人が1月1日の朝に1回だけ当たる分（2026-12-10-62。利用者の希望。①と同じ）：bot.nyT（時刻）・bot.nyC（場所）。
@@ -1951,8 +1951,9 @@ function seatQuickC(r, k){ return seatQuickSave(d => { if (!d.rows[r]) return fa
 function seatQuickT(r){
   const day = S.seatDay; if (!day) return;
   const sh = (S.seatLog && S.seatLog.get(day)) || seatSheetFor(day).sheet, cur = r >= 0 ? String(((sh.rows || [])[r] || {}).t || '') : '';
-  const v = prompt(r >= 0 ? '時刻を書き換えてください（空にするとこの行を消します）' : '新しい行の時刻を書いてください（例 19:30・朝礼後）', cur);
-  if (v == null) return;
+  const v0 = prompt((r >= 0 ? '時刻を書き換えてください（空にするとこの行を消します）' : '新しい行の時刻を書いてください（例 19:30・朝礼後）') + '\n改行したい所には「／」を入れてください', cur.replace(/\n/g, '／'));
+  if (v0 == null) return;
+  const v = String(v0).replace(/\s*[／]\s*/g, '\n');  // 「／」で改行（2026-12-10-63）
   const t = String(v).trim().replace(/^[:：]$/, ''), tt = t ? (osaTime(t) || t) : '';
   if (r >= 0 && !tt && !confirm('この行（時刻と〇）を消しますか？')) return;
   return seatQuickSave(d => {
@@ -2142,12 +2143,9 @@ function seatRight(asaso, day){
   return (a || o || r) ? `<span class="stright">${a}${o}${r}</span>` : '';
 }
 // 時間の欄の字（朝礼後など）：4文字以上は改行を入れて分ける。1行目は2文字、2行目からは3文字ずつ（2026-12-09-24。利用者の希望。-23 は半分ずつ）
-function seatTxLines(t){
-  const a = [...String(t)]; if (a.length <= 3) return esc(t);
-  const out = [esc(a.slice(0, 2).join(''))];
-  for (let i = 2; i < a.length; i += 3) out.push(esc(a.slice(i, i + 3).join('')));
-  return out.join('<br>');
-}
+function seatTxLines(t) { return seatTx2(t).split('\n').map(x => esc(x)).join('<br>'); }
+// 字の大きさ：いちばん長い行の字の数と行の数に合わせて小さくする（2026-12-10。利用者の希望）
+function seatTxSt(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (n === 1 && w <= 3) return ''; const em = Math.max(.34, Math.min(.8, 1.9 / Math.max(w, 2.4), 1.9 / Math.max(n, 2.4))); return ` style="font-size:${em.toFixed(3)}em"`; }
 // 「座」の日を選ぶカレンダー（2026-12-09-26）。S.seatCal＝[年, 月]（開いていないときは null）
 function seatCalHtml(log){
   const [y, m] = S.seatCal, first = new Date(y, m - 1, 1).getDay(), n = daysIn(y, m), td = todayStr(), du = S.seatDutySet || new Set();
@@ -2173,7 +2171,7 @@ function seatPickDay(d){ S.seatPick = d; setView('seat'); }
 // 描き直す前に、画面の欄に書いてある字を下書きに読み取る（2026-12-10。日本語の変換中に〇などを押すと、書いたばかりの字が入らずに消えることがあったため）
 function seatSyncDom(box, dr){
   if (!box || !dr) return;
-  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = x.value.replace(/\n/g, ''); });
+  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = seatTx2(x.value); });
   box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = x.value; });
 }
 function seatEdKey(){ return S.seatEdit ? `${S.seatDay || ''}|${S.seatM}|${S.seatI}` : ''; }
@@ -2228,13 +2226,14 @@ function seatEditStart(){
 }
 function seatCancel(){ S.seatEdit = false; S.seatDraft = null; S.seatDayDraft = null; seatRedraw(); }
 // 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
-function seatTx2(v){ const t = String(v || '').replace(/\n/g, ''); if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
+// 字を書いたとき、Enter で好きな所で改行できる（2026-12-10。利用者の希望）。改行があればそのまま、無ければ今までどおり2文字・3文字ずつに分ける
+function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''); if (r.includes('\n')) return r; const t = r; if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
 function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
 // 書く欄の中身を下書きに入れる（期間の日は保存のときに確かめる）
 document.addEventListener('input', e => {
   if (S.view !== 'seat' || !S.seatEdit) return;
   const t = e.target, p = seatEdP(); if (!p) return;
-  if (t.matches('.stt')) p.rows[Number(t.dataset.r)].t = t.value.replace(/\n/g, '');  // 2行に分けて出している改行は入れない
+  if (t.matches('.stt')) p.rows[Number(t.dataset.r)].t = t.value;  // 改行も入れる（2026-12-10-63。好きな所で改行）
   else if (t.matches('.stb')) (p.bot = p.bot || {})[t.dataset.k] = t.value;
   else if (t.id === 'stF') p._f = t.value;
   else if (t.id === 'stT') p._t = t.value;
