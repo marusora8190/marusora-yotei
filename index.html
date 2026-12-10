@@ -807,7 +807,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-23';
+const APP_VERSION = '2026-12-10-24';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1006,7 +1006,7 @@ async function render(){
     else if (S.view === 'age'){ main.innerHTML = ageHtml(); }
     else if (S.view === 'mi'){ main.innerHTML = miHtml(); }
     else if (S.view === 'other'){ main.innerHTML = otherHtml(); }  // 「他」（2026-12-07-1）
-    else if (S.view === 'seat'){ main.innerHTML = seatHtml(); seatFitRight(main); }  // 「座」（2026-12-09-1）
+    else if (S.view === 'seat'){ main.innerHTML = seatHtml(); seatFitRight(main); seatFitMemo(main); }  // 「座」（2026-12-09-1）
     else if (S.view === 'cal'){ await Promise.all([loadYear(S.cy), loadYear(S.cy+1), loadYear(S.cy+2)]); main.innerHTML = calHtml(); }
     else main.innerHTML = settingsHtml();
   } catch(e){ await handleErr(e, '読み込み'); }
@@ -1845,7 +1845,9 @@ function seatHtml(){
       const me = memo[lastR], prevR = lastR; lastR = -1;
       const g = (me && me.k && Array.isArray(me.g)) ? SEAT_MEMO_TAGS.filter(x => me.g.map(y => SEAT_MEMO_OLD[y] || y).includes(x)) : [];
       // 縦の罫線がつながるように、ﾒﾓの行もほかの行と同じ8つのマスにして、字は1つ目のマスから右へはみ出して出す（2026-12-10-22。利用者の希望）
-      if (g.length){ body += `<tr class="smemo" data-r="${prevR}"><td class="stm"></td><td class="spl smm"><div class="smw">${g.map(x => `<span>${x}</span>`).join('')}</div></td><td class="sop"></td>${'<td class="spl"></td><td class="sop"></td>'.repeat(3)}</tr>`; continue; }
+      // 書き始めは、上の行の〇のある礼拝場のマスから（2026-12-10-24。利用者の希望）。右へ入りきらないときは seatFitMemo で折り返す
+      const cpi = Math.max(0, Number(String((p.rows[prevR] || EMPTY).c || '').split('-')[0]) || 0);
+      if (g.length){ body += `<tr class="smemo" data-r="${prevR}"><td class="stm"></td>${SEAT_PLACES.map((pl, pi) => pi === cpi ? `<td class="spl smm"><div class="smw">${g.map(x => `<span>${x}</span>`).join('')}</div></td><td class="sop"></td>` : '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
     } else lastR = -1;
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
@@ -1984,7 +1986,7 @@ function seatZoomFit(){
   let z = 1; set(1);
   while (inr.getBoundingClientRect().height > window.innerHeight && z > 0.6){ z = Math.round((z - 0.03) * 100) / 100; set(z); }
 }
-window.addEventListener('resize', () => { if (document.getElementById('stZoom')) seatZoomFit(); });
+window.addEventListener('resize', () => { if (document.getElementById('stZoom')) seatZoomFit();  if (S.view === 'seat') seatFitMemo(document.getElementById('main')); });
 function seatZoomTag(r, g){
   const me = stzMemo[r] = stzMemo[r] || {}, a = me.g = me.g || [];
   const i = a.indexOf(g); if (i >= 0) a.splice(i, 1); else a.push(g);
@@ -2096,7 +2098,17 @@ function seatCalSet(){
 }
 function seatCalRefresh(){ const el = document.getElementById('stCalBox'); if (el && S.seatCal) el.innerHTML = seatCalHtml(S.seatLog || new Map()); }
 function seatPickDay(d){ S.seatPick = d; setView('seat'); }
-function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ mn.innerHTML = seatHtml(); seatFitRight(mn); } }
+function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ mn.innerHTML = seatHtml(); seatFitRight(mn); seatFitMemo(mn); } }
+// 表の中のﾒﾓが表の右はしからはみ出すときは、はみ出さない幅にして折り返す（2026-12-10-24）
+function seatFitMemo(mn){
+  (mn || document).querySelectorAll('table.seat td.smm .smw').forEach(el => {
+    const tb = el.closest('table'), td = el.closest('td'); if (!tb || !td) return;
+    el.style.whiteSpace = 'nowrap'; el.style.width = '';
+    const room = tb.getBoundingClientRect().right - td.getBoundingClientRect().left - 8;
+    if (el.getBoundingClientRect().width > room){ el.style.whiteSpace = 'normal'; el.style.width = room + 'px'; }
+    const tr = el.closest('tr'); if (tr) tr.style.height = (el.getBoundingClientRect().height + 2) + 'px';
+  });
+}
 // 油量・お下り・○日の行を1行に収める：日付の行の幅に入りきらないときは字を少しずつ小さくする（2026-12-09-40。利用者の希望）
 function seatFitRight(mn){
   const el = mn.querySelector('.stp .stright'), row = mn.querySelector('.stp .stdate'); if (!el || !row) return;
