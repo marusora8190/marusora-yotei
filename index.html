@@ -692,7 +692,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 .stp.ed table.seat button.so{cursor:pointer;border-color:#c9ced8;border-style:dashed}
 .stp.ed table.seat button.so.on{border-style:solid;border-color:var(--mine);color:#fff;background:#2b8ad6}
 .stp.ed input{border:1px solid #d9dde3;border-radius:6px;padding:3px 4px;font-size:16px;background:#fff;color:var(--mine);font-weight:700;text-align:center}
-.stp.ed input.stt{width:4.2em} .stp.ed input.stb{width:100%;min-width:0;box-sizing:border-box} .stp.ed table.seatb{table-layout:fixed} .stp.ed table.seatb td.bp input{font-size:13px;padding:3px 1px} .stp.ed table.seatb th{white-space:normal;line-height:1.2} .stp.ed input.stn{width:3em}
+.stp.ed input.stt, .stp.ed textarea.stt{width:4.2em} .stp.ed textarea.stt{display:block;margin:0 auto;resize:none;overflow:hidden;text-align:center;line-height:1.15;font:inherit;font-weight:700;color:var(--mine);border:1px solid #d9dde3;border-radius:5px;padding:2px 1px;box-sizing:border-box} .stp.ed input.stb{width:100%;min-width:0;box-sizing:border-box} .stp.ed table.seatb{table-layout:fixed} .stp.ed table.seatb td.bp input{font-size:13px;padding:3px 1px} .stp.ed table.seatb th{white-space:normal;line-height:1.2} .stp.ed input.stn{width:3em}
 .stp .stbtn{display:flex;gap:6px 8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 /* 「座」の拡大（2026-12-10-2。-3 で字を標準の大きさに・ﾒﾓを書ける／選べるように）：画面いっぱいに重ねる。行ごとの下に「ﾒﾓ」（点線） */
 #stZoom{position:fixed;inset:0;z-index:200;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -756,7 +756,7 @@ body.stzopen{overflow:hidden}
   table.seat td{padding:1px 0} table.seat td.spl{padding:1px 0 1px 2px} table.seat td.sop{padding-right:1px}
   table.seat .so{width:1.45em;height:1.45em;line-height:calc(1.45em - 3px)}
   table.seatb{font-size:13px} table.seatb th{font-size:12px;padding:3px 2px} table.seatb td{padding:3px 2px}
-  .stp.ed input.stt{width:3.4em;font-size:14px;padding:2px 1px}
+  .stp.ed input.stt, .stp.ed textarea.stt{width:3.4em;font-size:14px;padding:2px 1px}
 }
 @media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} table.seat th.sdg{height:48.5px} }
 </style>
@@ -817,7 +817,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-55';
+const APP_VERSION = '2026-12-10-56';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1860,7 +1860,7 @@ function seatHtml(){
     const rs = (!ed && r >= 0 && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
-    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<input type="text" class="stt" data-r="${r}" value="${esc(row.t)}" placeholder="：">` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
+    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx${[...row.t].length > 3 ? ' l' : ''}">${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone${(pl[0] === '南' || pl[1 + Number(String(row.c).split('-')[1])] === '南') ? ' red' : ''}"${dm ? ` data-act="stq" data-r="${r}" data-k=""` : ''}>${pl[0]}<span class="srh">礼拝場</span>${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
   const b = p.bot || {};
@@ -2197,11 +2197,14 @@ function seatEditStart(){
   S.seatEdit = true; seatRedraw();
 }
 function seatCancel(){ S.seatEdit = false; S.seatDraft = null; S.seatDayDraft = null; seatRedraw(); }
+// 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
+function seatTx2(v){ const t = String(v || '').replace(/\n/g, ''); if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
+function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
 // 書く欄の中身を下書きに入れる（期間の日は保存のときに確かめる）
 document.addEventListener('input', e => {
   if (S.view !== 'seat' || !S.seatEdit) return;
   const t = e.target, p = seatEdP(); if (!p) return;
-  if (t.matches('.stt')) p.rows[Number(t.dataset.r)].t = t.value;
+  if (t.matches('.stt')) p.rows[Number(t.dataset.r)].t = t.value.replace(/\n/g, '');  // 2行に分けて出している改行は入れない
   else if (t.matches('.stb')) (p.bot = p.bot || {})[t.dataset.k] = t.value;
   else if (t.id === 'stF') p._f = t.value;
   else if (t.id === 'stT') p._t = t.value;
