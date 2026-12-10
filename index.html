@@ -705,8 +705,8 @@ body.stzopen{overflow:hidden}
 #stZoom tr.zr td{padding:6px 8px 3px;color:var(--mine);font-weight:700;white-space:nowrap}
 #stZoom td.zt{text-align:right;width:24%;font-variant-numeric:tabular-nums;border-right:1px solid #4a4f58}
 #stZoom td.zt .zx{font-size:.8em;white-space:normal}
-#stZoom td.zp{text-align:center;border-right:1px solid #4a4f58}
-#stZoom td.zo{text-align:center;width:20%}
+#stZoom td.zp{text-align:center}
+#stZoom td.zp .zh{font-size:calc(17px + 3pt)} #stZoom td.zp .zr2{font-size:calc(17px - 2pt)}  /* 方角は3pt大きく・「礼拝場」は2pt小さく（2026-12-10-6） */
 #stZoom tr.zm td{border-bottom:1.5px dashed #4a4f58;padding:1px 2px 6px}
 #stZoom tr.zm .zl{display:block;font-size:10px;color:var(--sub);line-height:1.2}
 #stZoom .ztg{display:flex;flex-wrap:wrap;gap:4px}
@@ -798,7 +798,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-5';
+const APP_VERSION = '2026-12-10-6';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1878,14 +1878,15 @@ function seatZoomHtml(){
     if (!t && !c) return;
     const [pi, oi] = c.split('-').map(Number), pl = SEAT_PLACES[pi], me = memo[r] || {}, g = me.g || [];
     const tm = !t ? '' : /^\d{1,2}:\d{2}$/.test(t) ? esc(t) : `<span class="zx">${esc(t)}</span>`;
-    rows += `<tr class="zr"><td class="zt">${tm}</td><td class="zp">${pl ? pl[0] + '礼拝場' : ''}</td><td class="zo">${pl ? pl[1 + oi] || '' : ''}</td></tr>
-      <tr class="zm"><td colspan="3"><span class="zl">ﾒﾓ</span><div class="ztg">${SEAT_MEMO_TAGS.map(x => `<button type="button" class="${g.includes(x) ? 'on' : ''}" data-act="stztag" data-r="${r}" data-g="${x}">${x}</button>`).join('')}</div>
+    // 「北礼拝場東」と1つのマスにくっ付け、方角の字は3pt大きく・「礼拝場」は2pt小さく（2026-12-10-6。利用者の希望。-2〜-5 は「○礼拝場」と〇の字を別の列に）
+    rows += `<tr class="zr"><td class="zt">${tm}</td><td class="zp">${pl ? `<span class="zh">${pl[0]}</span><span class="zr2">礼拝場</span><span class="zh">${pl[1 + oi] || ''}</span>` : ''}</td></tr>
+      <tr class="zm"><td colspan="2"><span class="zl">ﾒﾓ</span><div class="ztg">${SEAT_MEMO_TAGS.map(x => `<button type="button" class="${g.includes(x) ? 'on' : ''}" data-act="stztag" data-r="${r}" data-g="${x}">${x}</button>`).join('')}</div>
       <input type="text" class="zmx" data-r="${r}" value="${esc(me.x || '')}" placeholder="自由に書けます"></td></tr>`;
   });
   return `<div class="stzin">
     <div class="stzh">勤詰当番者メモ（拡大）</div>
     <div class="stzd">${rikkyoLabel(y)}${m}月${d}日(${WD[parse(day).getDay()]})</div>
-    ${rows ? `<table class="stz"><thead><tr><th>時　間</th><th colspan="2">場　所</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="stze">この日の表はまだありません。</p>'}
+    ${rows ? `<table class="stz"><thead><tr><th>時　間</th><th>場　所</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="stze">この日の表はまだありません。</p>'}
     <div class="msg" id="stzMsg"></div>
     <div class="stbtn"><button type="button" class="addf" data-act="stzclose">閉じる</button></div>
   </div>`;
