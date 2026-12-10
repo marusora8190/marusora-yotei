@@ -807,7 +807,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-24';
+const APP_VERSION = '2026-12-10-25';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2099,14 +2099,13 @@ function seatCalSet(){
 function seatCalRefresh(){ const el = document.getElementById('stCalBox'); if (el && S.seatCal) el.innerHTML = seatCalHtml(S.seatLog || new Map()); }
 function seatPickDay(d){ S.seatPick = d; setView('seat'); }
 function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ mn.innerHTML = seatHtml(); seatFitRight(mn); seatFitMemo(mn); } }
-// 表の中のﾒﾓが表の右はしからはみ出すときは、はみ出さない幅にして折り返す（2026-12-10-24）
+// 表の中のﾒﾓが表の右はしからはみ出すときは、1行のまま表の右はしに右寄せ（2026-12-10-25。利用者の希望。-24 は折り返していた）
 function seatFitMemo(mn){
   (mn || document).querySelectorAll('table.seat td.smm .smw').forEach(el => {
     const tb = el.closest('table'), td = el.closest('td'); if (!tb || !td) return;
-    el.style.whiteSpace = 'nowrap'; el.style.width = '';
-    const room = tb.getBoundingClientRect().right - td.getBoundingClientRect().left - 8;
-    if (el.getBoundingClientRect().width > room){ el.style.whiteSpace = 'normal'; el.style.width = room + 'px'; }
-    const tr = el.closest('tr'); if (tr) tr.style.height = (el.getBoundingClientRect().height + 2) + 'px';
+    el.style.left = '';
+    const room = tb.getBoundingClientRect().right - td.getBoundingClientRect().left - 4, w = el.getBoundingClientRect().width;
+    if (w > room - 4) el.style.left = Math.round(room - w) + 'px';
   });
 }
 // 油量・お下り・○日の行を1行に収める：日付の行の幅に入りきらないときは字を少しずつ小さくする（2026-12-09-40。利用者の希望）
