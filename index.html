@@ -708,6 +708,7 @@ body.stzopen{overflow:hidden}
 #stZoom td.zp{text-align:left;padding-left:14px}  /* 場所は左寄せ（2026-12-10-8。利用者の希望。-2〜-7 は真ん中） */
 #stZoom td.zp .zh{font-size:calc(17px + 6pt)}  /* -8 でさらに3pt大きく（ほかの字より6pt大きい） */ #stZoom td.zp .zr2{font-size:calc(17px - 2pt)}  /* 方角は3pt大きく・「礼拝場」は2pt小さく（2026-12-10-6） */
 #stZoom tr.zm td{border-bottom:1.5px dashed #4a4f58;padding:0 2px 3px}
+#stZoom tr.zm td.zmc{padding-left:8px;padding-right:0} #stZoom tr.zm td.zme{border-right:1px solid transparent}  /* ﾒﾓのボタンと書く欄は「北礼拝場東」の「北」の真下から（2026-12-10-14。利用者の希望。左の時刻の列の下は空ける） */
 #stZoom tr.zm .zl{display:block;font-size:9px;color:var(--sub);line-height:1}
 #stZoom .ztg{display:flex;flex-wrap:nowrap;gap:3px;align-items:center}
 #stZoom .ztg button{border:1px solid #c9ced8;background:#fff;border-radius:12px;padding:2px min(7px, 1.5vw);font-size:min(12.5px, 3.3vw);color:var(--sub);white-space:nowrap;flex:1 1 0;min-width:0;text-align:center}  /* 横幅いっぱいに広げる（2026-12-10-10。利用者の希望） */
@@ -801,7 +802,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-13';
+const APP_VERSION = '2026-12-10-14';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1870,7 +1871,8 @@ function seatHtml(){
 // 2026-12-10-3〜（利用者の希望）：字は標準の大きさ（-2 は大きすぎた）。ﾒﾓは自由に書けて、「食事」などを押して選べる（いくつでも）。
 // ﾒﾓはその日の記録（marusora_seat_days の data.memo＝{ "行の番号": { x: 書いた字, g: [選んだもの] } }）に入る。その日の記録が無いときは、今出している表を写してその日の記録を作る。
 // 書くと0.8秒後・選ぶとすぐ・閉じるときに保存。①へ送る記録にもﾒﾓが入る（marusora-seat version 3 で残すようにした）。①の参考の表（seat_ref）には入れない（marusora-push がﾒﾓを外す）
-const SEAT_MEMO_TAGS = ['食事', '白衣着替', '灯明掃除', 'お掃除', '油補充'];  // 並びは 2026-12-10-9 で変えた（利用者の希望）
+const SEAT_MEMO_TAGS = ['食事', '白衣', '灯明', '掃除', '油補'];  // 並びは 2026-12-10-9、名前は -14 で短くした（利用者の希望）
+const SEAT_MEMO_OLD = { '白衣着替': '白衣', '灯明掃除': '灯明', 'お掃除': '掃除', '油補充': '油補' };  // -3〜-13 の名前で保存したものを読み替える
 // 「決定」（2026-12-10-9。利用者の希望）：押すと選んでいないものを消し、選んだものだけを出す（data.memo の k＝true）。「変更」で元に戻して選び直せる
 function stzTagsHtml(r){
   const me = (stzMemo && stzMemo[r]) || {}, g = me.g || [];
@@ -1895,7 +1897,7 @@ function seatZoomHtml(){
     const tm = !t ? '' : /^\d{1,2}:\d{2}$/.test(t) ? esc(t) : `<span class="zx">${esc(t)}</span>`;
     // 「北礼拝場東」と1つのマスにくっ付け、方角の字は3pt大きく・「礼拝場」は2pt小さく（2026-12-10-6。利用者の希望。-2〜-5 は「○礼拝場」と〇の字を別の列に）
     rows += `<tr class="zr"><td class="zt">${tm}</td><td class="zp">${pl ? `<span class="zh">${pl[0]}</span><span class="zr2">礼拝場</span><span class="zh">${pl[1 + oi] || ''}</span>` : ''}</td></tr>
-      <tr class="zm"><td colspan="2"><div class="ztg" data-r="${r}">${stzTagsHtml(r)}</div>
+      <tr class="zm"><td class="zme"></td><td class="zmc"><div class="ztg" data-r="${r}">${stzTagsHtml(r)}</div>
       <input type="text" class="zmx" data-r="${r}" value="${esc(me.x || '')}" placeholder="自由に書けます"></td></tr>`;
   });
   return `<div class="stzin">
@@ -1910,6 +1912,7 @@ function seatZoomOpen(){
   seatZoomClose(true);
   const rec = S.seatLog && S.seatLog.get(S.seatDay);
   stzMemo = seatClone((rec && rec.memo) || {});
+  Object.values(stzMemo).forEach(v => { if (v && Array.isArray(v.g)) v.g = SEAT_MEMO_TAGS.filter(x => v.g.map(y => SEAT_MEMO_OLD[y] || y).includes(x)); });
   const el = document.createElement('div'); el.id = 'stZoom'; el.innerHTML = seatZoomHtml();
   el.addEventListener('input', ev => {
     const inp = ev.target.closest('input.zmx'); if (!inp) return;
