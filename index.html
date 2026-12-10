@@ -726,7 +726,7 @@ body.stzopen{overflow:hidden}
 #stZoom .stbtn button{font-size:15px;padding:5px 26px}
 #stZoom .addf{border:1px solid #b9c0cc;background:#fff;border-radius:8px;color:var(--ink)}
 .stp .stcnt{display:flex;justify-content:flex-end;gap:4px;margin-top:6px} .stp .stcnt button{border:1px solid #c9ced8;background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;color:var(--sub)} .stp .stcnt button.on{background:var(--mine);border-color:var(--mine);color:#fff;font-weight:bold}  /* 「8回」「9回」（2026-12-10-18） */
-.stp table.seat tr.smemo td{border-top-style:hidden} .stp table.seat td.smm{text-align:left;padding:0 6px 1px;white-space:normal;line-height:1.35} .stp table.seat td.smm span{margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
+.stp table.seat tr.smemo td{border-top-style:hidden} .stp table.seat tr.smemo td{height:1.35em;padding-top:0;padding-bottom:0} .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
 .stp table.seat.onlyo td.spl, .stp table.seat.onlyo .sd, .stp table.seat.onlyo .so:not(.on){color:transparent}  /* 「〇だけ表示」：青い〇の字のほかは、礼拝場の字も見えなくする（2026-12-10-21。利用者の希望。-20 までは〇の無い礼拝場だけ） */
 .stp .stbtn.st1{flex-wrap:nowrap;gap:5px} .stp .stbtn.st1 .addf{white-space:nowrap;padding:6px 8px;flex:0 1 auto;min-width:0}  /* 4つのボタンを横1列に（2026-12-10-4。利用者の希望。-2・-3 は「拡大」が下の行） */
 @media (max-width:370px){ .stp .stbtn.st1{gap:3px} .stp .stbtn.st1 .addf{padding:5px 5px;font-size:12px} }
@@ -807,7 +807,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-21';
+const APP_VERSION = '2026-12-10-22';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1844,7 +1844,8 @@ function seatHtml(){
     else if (memo && memoOn && lastR >= 0){
       const me = memo[lastR], prevR = lastR; lastR = -1;
       const g = (me && me.k && Array.isArray(me.g)) ? SEAT_MEMO_TAGS.filter(x => me.g.map(y => SEAT_MEMO_OLD[y] || y).includes(x)) : [];
-      if (g.length){ body += `<tr class="smemo" data-r="${prevR}"><td class="stm"></td><td colspan="8" class="smm">${g.map(x => `<span>${x}</span>`).join('')}</td></tr>`; continue; }
+      // 縦の罫線がつながるように、ﾒﾓの行もほかの行と同じ8つのマスにして、字は1つ目のマスから右へはみ出して出す（2026-12-10-22。利用者の希望）
+      if (g.length){ body += `<tr class="smemo" data-r="${prevR}"><td class="stm"></td><td class="spl smm"><div class="smw">${g.map(x => `<span>${x}</span>`).join('')}</div></td><td class="sop"></td>${'<td class="spl"></td><td class="sop"></td>'.repeat(3)}</tr>`; continue; }
     } else lastR = -1;
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
