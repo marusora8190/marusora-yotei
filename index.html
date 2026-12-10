@@ -757,6 +757,7 @@ body.stzopen{overflow:hidden}
   table.seat .so{width:1.45em;height:1.45em;line-height:calc(1.45em - 3px)}
   table.seatb{font-size:13px} table.seatb th{font-size:12px;padding:3px 2px} table.seatb td{padding:3px 2px}
   .stp.ed input.stt, .stp.ed textarea.stt{width:3.4em;font-size:14px;padding:2px 1px}
+  .stp.ed textarea.stt[rows="2"]{font-size:10.5px;line-height:1.05;padding:1px 0} .stp.ed textarea.stt[rows="3"]{font-size:8.5px;line-height:1.02;padding:0}  /* 2行・3行のときは字を小さくして行の高さをあまり変えない（2026-12-10-58。利用者の希望） */
 }
 @media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} table.seat th.sdg{height:48.5px} }
 </style>
@@ -817,7 +818,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-57';
+const APP_VERSION = '2026-12-10-58';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
