@@ -816,7 +816,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-52';
+const APP_VERSION = '2026-12-10-53';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1798,6 +1798,7 @@ async function seatSaveDay(){
     r.t = osaTime(v) || v;  // 時刻なら「6:30」の形に。「朝礼後」などの字はそのまま（2026-12-09-9。利用者の希望）
   }
   p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
+  p.rows = p.rows.filter(r => r.t || r.c).slice(0, SEAT_NROW); while (p.rows.length < SEAT_NROW) p.rows.push({ t: '', c: '' });  // 上から詰めて15行に（2026-12-10-53）
   const old = S.seatLog && S.seatLog.get(day);
   const data = { rows: p.rows, bot: p.bot, ...((old && old.memo) ? { memo: seatClone(old.memo) } : {}) };  // 拡大のﾒﾓは残す（2026-12-10-3）
   const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
@@ -1827,7 +1828,7 @@ function seatHtml(){
   // 見るときの並べ方（2026-12-10-17。利用者の希望）：時刻か〇のある行を上から順に、間に空行を1つずつ入れて並べる（記録の中の行の位置は変えない）。
   // 時刻の行が9行以上で空行が全部は入らない日は、上から順に入るだけ空行を入れ、足りなくなったら下は詰める。直す画面では記録の行の位置のまま
   const EMPTY = { t: '', c: '' };
-  let order = [...Array(SEAT_NROW).keys()];
+  let order = [...Array((ed && dm) ? p.rows.length : SEAT_NROW).keys()];  // 直す画面（その日の記録）は seatSpread で並べた行の数（2026-12-10-53）
   // 2026-12-10-18〜（利用者の希望）：「8回」「9回」を選べる（seatCount）。表は回数×2行で、どの行の下にも空行（いちばん下にも）。
   // 時刻の行が回数より多い日は、空行を上から入るだけ入れる
   const cnt = dm ? seatCount(p) : 8;
@@ -2141,8 +2142,16 @@ function seatFitRight(mn){
   let z = 1; el.style.zoom = '';
   while (el.getBoundingClientRect().width > row.clientWidth - others - 4 && z > 0.55){ z = Math.round((z - 0.04) * 100) / 100; el.style.zoom = z; }
 }
+// 直す画面（その日の記録）も、時刻のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-53。利用者の希望。①と同じ）。行の数は回数×2（時刻の行が多い日はその分だけ）。
+// 保存するときは、時刻か〇のある行を上から詰めて15行にする（seatSaveDay）
+function seatSpread(p){
+  const full = (p.rows || []).filter(x => x && (String(x.t || '').trim() || x.c)), rows = [];
+  full.forEach(x => { rows.push({ t: x.t || '', c: x.c || '' }); rows.push({ t: '', c: '' }); });
+  while (rows.length < seatCount(p) * 2) rows.push({ t: '', c: '' });
+  p.rows = rows; return p;
+}
 function seatEditStart(){
-  if (S.seatDay){ const sh = seatSheetFor(S.seatDay).sheet; S.seatDayDraft = seatClone({ rows: sh.rows, bot: sh.bot || {} }); }
+  if (S.seatDay){ const sh = seatSheetFor(S.seatDay).sheet; S.seatDayDraft = seatSpread(seatClone({ rows: sh.rows, bot: sh.bot || {} })); }
   else S.seatDraft = seatClone(seatMonth(S.seatM));
   S.seatEdit = true; seatRedraw();
 }
@@ -2195,7 +2204,7 @@ function seatCopy(){
   if (!src) return;
   const p = seatEdP();
   if (!confirm(`今直している表の時刻・〇・下の欄を、${name}の中身に置きかえますか？（「保存する」を押すまでは保存されません）`)) return;
-  p.rows = seatClone(src.rows); p.bot = seatClone(src.bot || {});
+  p.rows = seatClone(src.rows); p.bot = seatClone(src.bot || {}); if (S.seatDay) seatSpread(p);
   seatRedraw(); msg('stMsg', `${name}から写しました。よければ「保存する」を押してください`, true);
 }
 function seatAdd(){
