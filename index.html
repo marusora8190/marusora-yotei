@@ -727,7 +727,7 @@ body.stzopen{overflow:hidden}
 #stZoom .addf{border:1px solid #b9c0cc;background:#fff;border-radius:8px;color:var(--ink)}
 .stp .stht{position:relative;display:inline-block} @media (max-width:360px){ .stp .stcnt{margin-left:6px;gap:3px} .stp .stcnt button{padding:2px 5px !important;font-size:12px !important} } .stp .stcnt{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;display:flex;gap:4px;letter-spacing:0;white-space:nowrap} .stp .stcnt button{text-decoration:none;border:1px solid #c9ced8;background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;color:var(--sub)} .stp .stcnt button.on{background:var(--mine);border-color:var(--mine);color:#fff;font-weight:bold}  /* 「8回」「9回」（2026-12-10-18） */
 .stp table.seat tr.smemo td, .stp table.seat tr.sund td{border-top-style:hidden} .stp table.seat tr.smemo td{height:1.35em;padding-top:0;padding-bottom:0}
-.stp:not(.ed) table.seat tbody tr:not(.smemo):not(.sund) td{padding-top:5px;padding-bottom:5px} .stp:not(.ed) table.seat tbody tr.smemo td, .stp:not(.ed) table.seat tbody tr.sund td{height:1.9em;padding-top:0;padding-bottom:3px;vertical-align:top}  /* 見るときは行を高く（2026-12-10-28。利用者の希望） */ .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
+.stp:not(.ed) table.seat tbody tr:not(.smemo):not(.sund) td{padding-top:5px;padding-bottom:5px} .stp:not(.ed) table.seat tbody tr.smemo td, .stp:not(.ed) table.seat tbody tr.sund td{height:1.9em;padding-top:0;padding-bottom:3px;vertical-align:top}  /* 見るときは行を高く（2026-12-10-28。利用者の希望） */ .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{display:inline-block;white-space:nowrap;margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
 /* 「〇だけ表示」は〇のある礼拝場の字（例「北 東・西」）を残し、〇の無い礼拝場の字を見えなくする（td.pnon）。-21 だけは青い〇の字のほかを全部消していたが、-22 で元に戻した（利用者の希望） */
 .stp .stbtn.st1{flex-wrap:nowrap;gap:5px} .stp .stbtn.st1 .addf{white-space:nowrap;padding:6px 8px;flex:0 1 auto;min-width:0}  /* 4つのボタンを横1列に（2026-12-10-4。利用者の希望。-2・-3 は「拡大」が下の行） */
 @media (max-width:370px){ .stp .stbtn.st1{gap:3px} .stp .stbtn.st1 .addf{padding:5px 5px;font-size:12px} }
@@ -808,7 +808,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-29';
+const APP_VERSION = '2026-12-10-30';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1850,7 +1850,7 @@ function seatHtml(){
       // 縦の罫線がつながるように、ﾒﾓの行もほかの行と同じ8つのマスにして、字は1つ目のマスから右へはみ出して出す（2026-12-10-22。利用者の希望）
       // 書き始めは、上の行の〇のある礼拝場のマスから（2026-12-10-24。利用者の希望）。右へ入りきらないときは seatFitMemo で折り返す
       const cpi = Math.max(0, Number(String((p.rows[prevR] || EMPTY).c || '').split('-')[0]) || 0);
-      if (g.length){ body += `<tr class="smemo" data-r="${prevR}"><td class="stm"></td>${SEAT_PLACES.map((pl, pi) => pi === cpi ? `<td class="spl smm"><div class="smw">${g.map(x => `<span>${x}</span>`).join('')}</div></td><td class="sop"></td>` : '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
+      if (g.length){ body += `<tr class="smemo" data-r="${prevR}"><td class="stm"></td>${SEAT_PLACES.map((pl, pi) => pi === cpi ? `<td class="spl smm"><div class="smw">${g.map(x => `<span>${SEAT_MEMO_LONG[x] || x}</span>`).join('')}</div></td><td class="sop"></td>` : '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
     } else lastR = -1;
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
@@ -1930,6 +1930,7 @@ async function seatSetCount(n){
 // ﾒﾓはその日の記録（marusora_seat_days の data.memo＝{ "行の番号": { x: 書いた字, g: [選んだもの] } }）に入る。その日の記録が無いときは、今出している表を写してその日の記録を作る。
 // 書くと0.8秒後・選ぶとすぐ・閉じるときに保存。①へ送る記録にもﾒﾓが入る（marusora-seat version 3 で残すようにした）。①の参考の表（seat_ref）には入れない（marusora-push がﾒﾓを外す）
 const SEAT_MEMO_TAGS = ['食事', '白衣', '灯明', '掃除', '油補'];  // 並びは 2026-12-10-9、名前は -14 で短くした（利用者の希望）
+const SEAT_MEMO_LONG = { '白衣': '白衣着用', '灯明': 'お灯明掃除', '油補': 'お灯明油補充' };  // 「座」の表の中に出すときの名前（2026-12-10-30。利用者の希望。拡大のボタンは短い名前のまま）
 const SEAT_MEMO_OLD = { '白衣着替': '白衣', '灯明掃除': '灯明', 'お掃除': '掃除', '油補充': '油補' };  // -3〜-13 の名前で保存したものを読み替える
 // 「決定」（2026-12-10-9。利用者の希望）：押すと選んでいないものを消し、選んだものだけを出す（data.memo の k＝true）。「変更」で元に戻して選び直せる
 function stzTagsHtml(r){
@@ -2103,12 +2104,18 @@ function seatCalRefresh(){ const el = document.getElementById('stCalBox'); if (e
 function seatPickDay(d){ S.seatPick = d; setView('seat'); }
 function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ mn.innerHTML = seatHtml(); seatFitRight(mn); seatFitMemo(mn); } }
 // 表の中のﾒﾓが表の右はしからはみ出すときは、1行のまま表の右はしに右寄せ（2026-12-10-25。利用者の希望。-24 は折り返していた）
+// 4つの礼拝場の幅にも入りきらないときだけ、東礼拝場の左はしから右はしまでの幅で折り返す（2026-12-10-30）
 function seatFitMemo(mn){
   (mn || document).querySelectorAll('table.seat td.smm .smw').forEach(el => {
-    const tb = el.closest('table'), td = el.closest('td'); if (!tb || !td) return;
-    el.style.left = '';
-    const room = tb.getBoundingClientRect().right - td.getBoundingClientRect().left - 4, w = el.getBoundingClientRect().width;
-    if (w > room - 4) el.style.left = Math.round(room - w) + 'px';
+    const tb = el.closest('table'), td = el.closest('td'), tr = el.closest('tr'); if (!tb || !td) return;
+    el.style.left = ''; el.style.whiteSpace = ''; el.style.width = ''; if (tr) tr.style.height = '';
+    const first = tr && tr.querySelector('td.spl'), tR = tb.getBoundingClientRect().right, tdL = td.getBoundingClientRect().left;
+    const room = tR - tdL - 4, w = el.getBoundingClientRect().width;
+    if (w <= room - 4) return;
+    const fL = first ? first.getBoundingClientRect().left : tdL, all = tR - fL - 8;
+    if (w <= all){ el.style.left = Math.round(room - w) + 'px'; return; }
+    el.style.whiteSpace = 'normal'; el.style.width = all + 'px'; el.style.left = Math.round(fL - tdL + 4) + 'px';
+    if (tr) tr.style.height = (el.getBoundingClientRect().height + 6) + 'px';
   });
 }
 // 油量・お下り・○日の行を1行に収める：日付の行の幅に入りきらないときは字を少しずつ小さくする（2026-12-09-40。利用者の希望）
