@@ -674,7 +674,7 @@ table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;borde
 table.seat th, table.seat td, table.seatb th, table.seatb td{border:1px solid #4a4f58;text-align:center;white-space:nowrap}
 table.seat th{font-weight:bold;padding:3px 2px;font-size:14px}
 table.seat th.sbig{letter-spacing:.3em}
-table.seat th .shd{font-size:calc(1em + 2pt)} table.seat th .shr{font-size:calc(1em - 2pt)}  /* 見出しの方角の字は2pt大きく、「礼拝場」は2pt小さく（2026-12-10-34。利用者の希望） */
+table.seat th .shd{font-size:calc(1em + 4pt)} table.seat th .shr{font-size:calc(1em - 2pt)}  /* 見出しの方角の字は4pt大きく（-34 で2pt、-35 でさらに2pt）、「礼拝場」は2pt小さく（2026-12-10-34。利用者の希望） */
 table.seat th.sdg{position:relative;width:4.2em;min-width:4.2em;height:2.6em;background:linear-gradient(to top right, transparent calc(50% - .6px), #4a4f58 50%, transparent calc(50% + .6px))}
 table.seat th.sdg .a{position:absolute;right:3px;top:1px;font-size:12px} table.seat th.sdg .b{position:absolute;left:3px;bottom:1px;font-size:12px}
 table.seat td{padding:2px 2px;line-height:1.5}
@@ -810,7 +810,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-34';
+const APP_VERSION = '2026-12-10-35';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
