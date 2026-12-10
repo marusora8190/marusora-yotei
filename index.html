@@ -818,7 +818,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-58';
+const APP_VERSION = '2026-12-10-59';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1780,8 +1780,13 @@ function seatSheetFor(day){
   const [y, m, d] = day.split('-').map(Number), list = seatMonth(m), i = Math.max(0, seatFind(list, d)), per = list[i];
   const log = S.seatLog || new Map(), rec = log.get(day);
   if (rec) return { sheet: rec, src: 'rec' };
+  // 2026-12-10-59〜（利用者の希望）：ひな形を保存した期間（per.set。①admin.html の「ひな形の表を直す」で保存）はひな形が先。
+  // そうでない期間は、①で保管している記録（誰のでもいちばん新しいもの＝S.seatKeep）と⑧の記録のうち新しい方 → ひな形
+  if (per && per.set) return { sheet: { rows: per.rows, bot: per.bot }, src: 'per', per: `${m}月 ${seatShort(per, m)}` };
+  const kp = (S.seatKeep && per) ? S.seatKeep[`${m}-${per.f}-${per.t}`] : null;
   const same = k => { const [, mm, dd] = k.split('-').map(Number); if (mm !== m) return false; const j = seatFind(list, dd); return j >= 0 && list[j] === per; };
   const ref = [...log.keys()].filter(k => k !== day && same(k)).sort().reverse()[0];
+  if (kp && (!ref || kp.d > ref)) return { sheet: kp.data, src: 'ref', ref: kp.d };
   if (ref) return { sheet: log.get(ref), src: 'ref', ref };
   return { sheet: { rows: per.rows, bot: per.bot }, src: 'per', per: `${m}月 ${seatShort(per, m)}` };
 }
@@ -3028,6 +3033,13 @@ async function autoSyncHonbu(got){
     const { error } = await sb.from('marusora_settings').upsert({ key: 'seats', value: JSON.stringify(seats), updated_at: new Date().toISOString() });
     if (error) throw error;
     S.seats = seats; out.push('着座表');
+  }
+  // 期間ごとに①で保管している記録（誰のでもいちばん新しいもの。読み出し口 version 4〜。2026-12-10-59）。その日の記録が無い日に出す（seatSheetFor）
+  if (Array.isArray(got.keep)){
+    const kp = {}; got.keep.forEach(r => { if (r && r.data && Array.isArray(r.data.rows)) kp[`${r.month}-${r.f}-${r.t}`] = r; });
+    const changed = JSON.stringify(kp) !== JSON.stringify(S.seatKeep || {});
+    S.seatKeep = kp;
+    if (changed && S.view === 'seat' && !S.seatEdit) seatRedraw();
   }
   return out.join('・');
 }
