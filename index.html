@@ -641,7 +641,7 @@ table.cm thead th, table.cm tr:first-child th{border:1px solid #e3e6eb;backgroun
 #toast.ng{background:var(--red)}
 @media (min-width:900px){#toast{bottom:24px}}
 .loading{color:var(--sub);text-align:center;padding:30px}
-/* 「座」（神殿奉仕着座場所控。2026-12-09-1）：PDFと同じく、時刻×4つの礼拝場の表。〇は選んだ字を丸で囲む。罫線はくっきりした実線 */
+/* 「座」（勤詰当番者メモ。2026-12-09-1）：PDFと同じく、時刻×4つの礼拝場の表。〇は選んだ字を丸で囲む。罫線はくっきりした実線 */
 body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ横幅（2026-12-09-2。利用者の希望） */
 .navrow.st .cur{min-width:64px}
 .stcal{max-width:330px;margin:0 auto 10px;background:#fff;border:1px solid #d9dde3;border-radius:10px;padding:8px}
@@ -770,7 +770,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-09-43';
+const APP_VERSION = '2026-12-10-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1659,7 +1659,7 @@ async function osaSaveEdit(){
   await osaSave(rows);
 }
 
-// ===== 座（神殿奉仕着座場所控。利用者のPDF「着座表」〔立教189年8月28日〕の写し。2026-12-09-1。利用者の希望） =====
+// ===== 座（勤詰当番者メモ。利用者のPDF「着座表」〔立教189年8月28日〕の写し。2026-12-09-1。利用者の希望） =====
 // 月ごとに「期間」を持つ（はじめは 1日・前半〔1月は2〜15日、ほかの月は1〜15日〕・後半〔16日〜末日〕・26日。3月・9月は27日、4月は16日・18日・27日も）。
 // 「番」の欄は 2026-12-09-3 で外した（利用者の希望）。1つの期間＝{ f:から, t:まで, rows:[{t:時刻, c:'場所-どちら'}]×15, bot:{下の欄} }。f＝t のときはその1日だけで、前半・後半より先に当たる。
 // 保存先は marusora_settings の key＝seats（{ "1":[期間…], … } の JSON。どの端末でも同じ。保存していない月は SEAT_PDF の中身で出す）。
@@ -1817,7 +1817,7 @@ function seatHtml(){
     : `<div class="stbtn"><button type="button" class="addf" data-act="stedit">✏ 直す</button></div>`;
   return `${nav}
   <div class="paper stp${ed ? ' ed' : ''}">
-    <h3 class="sth">神殿奉仕着座場所控</h3>
+    <h3 class="sth">勤詰当番者メモ</h3><!-- 題は 2026-12-10-1 で「勤詰当番者メモ」に（利用者の希望） -->
     <div class="stdate"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${dm ? '' : '　'}${range}</span>${info}</div>
     <div class="stwrap"><table class="seat">
       <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
