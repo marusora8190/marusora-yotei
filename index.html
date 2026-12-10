@@ -814,7 +814,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-43';
+const APP_VERSION = '2026-12-10-44';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1893,7 +1893,7 @@ function seatHtml(){
       <thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><!-- 「奉仕場所」の行は 2026-12-10-43 で外し、礼拝場の見出しを上へ広げた（利用者の希望） -->
       <tbody>${body}</tbody></table>
     <table class="seatb"><tbody>
-      <tr><th>朝　勤</th><td class="bt">${bf('asa')}</td><td class="bp">${bf('asaP')}</td><th>夕　勤</th><td class="bt">${bf('yu')}</td><td class="bp">${bf('yuP')}</td></tr>
+      <tr><th>朝　勤</th><td class="bt" colspan="2">${bf('asa')}</td><th>夕　勤</th><td class="bt" colspan="2">${bf('yu')}</td></tr><!-- 朝勤・夕勤の場所（asaP・yuP）のマスは 2026-12-10-44 で外し、時刻のマスを広げた（利用者の希望。記録の中身は残す） -->
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献　饌</th><td colspan="2">${bf('ken')}</td></tr>
     </tbody></table></div>
