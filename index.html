@@ -801,7 +801,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-11';
+const APP_VERSION = '2026-12-10-12';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1895,11 +1895,11 @@ function seatZoomHtml(){
     const tm = !t ? '' : /^\d{1,2}:\d{2}$/.test(t) ? esc(t) : `<span class="zx">${esc(t)}</span>`;
     // 「北礼拝場東」と1つのマスにくっ付け、方角の字は3pt大きく・「礼拝場」は2pt小さく（2026-12-10-6。利用者の希望。-2〜-5 は「○礼拝場」と〇の字を別の列に）
     rows += `<tr class="zr"><td class="zt">${tm}</td><td class="zp">${pl ? `<span class="zh">${pl[0]}</span><span class="zr2">礼拝場</span><span class="zh">${pl[1 + oi] || ''}</span>` : ''}</td></tr>
-      <tr class="zm"><td colspan="2"><span class="zl">ﾒﾓ</span><div class="ztg" data-r="${r}">${stzTagsHtml(r)}</div>
+      <tr class="zm"><td colspan="2"><div class="ztg" data-r="${r}">${stzTagsHtml(r)}</div>
       <input type="text" class="zmx" data-r="${r}" value="${esc(me.x || '')}" placeholder="自由に書けます"></td></tr>`;
   });
   return `<div class="stzin">
-    <div class="stzh">勤詰当番者メモ（拡大）</div>
+    <div class="stzh">勤詰当番者メモ</div><!-- 「（拡大）」と行ごとの「ﾒﾓ」の字は 2026-12-10-12 で外した（利用者の希望） -->
     <div class="stzd">${rikkyoLabel(y)}${m}月${d}日(${WD[parse(day).getDay()]})</div>
     ${rows ? `<table class="stz"><thead><tr><th>時　間</th><th>場　所</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="stze">この日の表はまだありません。</p>'}
     <div class="msg" id="stzMsg"></div>
