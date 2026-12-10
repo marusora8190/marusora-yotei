@@ -727,7 +727,7 @@ body.stzopen{overflow:hidden}
 #stZoom .addf{border:1px solid #b9c0cc;background:#fff;border-radius:8px;color:var(--ink)}
 .stp .stht{position:relative;display:inline-block} @media (max-width:360px){ .stp .stcnt{margin-left:6px;gap:3px} .stp .stcnt button{padding:2px 5px !important;font-size:12px !important} } .stp .stcnt{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;display:flex;gap:4px;letter-spacing:0;white-space:nowrap} .stp .stcnt button{text-decoration:none;border:1px solid #c9ced8;background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;color:var(--sub)} .stp .stcnt button.on{background:var(--mine);border-color:var(--mine);color:#fff;font-weight:bold}  /* 「8回」「9回」（2026-12-10-18） */
 .stp table.seat tr.smemo td, .stp table.seat tr.sund td{border-top-style:hidden} .stp table.seat tr.smemo td{height:1.35em;padding-top:0;padding-bottom:0}
-.stp:not(.ed) table.seat tbody td.spl{font-size:0;padding:0 !important;width:0}  /* 見るときは行ごとの礼拝場の字（東・西・南・北）を出さない（2026-12-10-31。利用者の希望。見出しの「○礼拝場」で分かるため。直す画面では出す） */
+.stp:not(.ed) table.seat tbody td.spl{font-size:0;padding:0 !important;width:0} .stp:not(.ed) table.seat tbody td.sop{font-size:calc(1em + 2pt);text-align:center;padding-left:0 !important;padding-right:0 !important}  /* 「南・北」などの字は2pt大きく、マスの真ん中に（2026-12-10-32。利用者の希望） */  /* 見るときは行ごとの礼拝場の字（東・西・南・北）を出さない（2026-12-10-31。利用者の希望。見出しの「○礼拝場」で分かるため。直す画面では出す） */
 .stp:not(.ed) table.seat tbody tr:not(.smemo):not(.sund) td{padding-top:5px;padding-bottom:5px} .stp:not(.ed) table.seat tbody tr.smemo td, .stp:not(.ed) table.seat tbody tr.sund td{height:1.9em;padding-top:0;padding-bottom:3px;vertical-align:top}  /* 見るときは行を高く（2026-12-10-28。利用者の希望） */ .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{display:inline-block;white-space:nowrap;margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
 /* 「〇だけ表示」は〇のある礼拝場の字（例「北 東・西」）を残し、〇の無い礼拝場の字を見えなくする（td.pnon）。-21 だけは青い〇の字のほかを全部消していたが、-22 で元に戻した（利用者の希望） */
 .stp .stbtn.st1{flex-wrap:nowrap;gap:5px} .stp .stbtn.st1 .addf{white-space:nowrap;padding:6px 8px;flex:0 1 auto;min-width:0}  /* 4つのボタンを横1列に（2026-12-10-4。利用者の希望。-2・-3 は「拡大」が下の行） */
@@ -809,7 +809,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-31';
+const APP_VERSION = '2026-12-10-32';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
