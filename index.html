@@ -814,7 +814,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-44';
+const APP_VERSION = '2026-12-10-45';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2052,7 +2052,8 @@ function seatOsa(day){
   if (!day) return '';
   const m = Number(day.slice(5, 7)), d = Number(day.slice(8));
   const ts = osaRows().filter(r => { const g = osaRange(r.d); return Number(r.m) === m && g && d >= g[0] && d <= g[1]; }).map(r => r.t).filter(Boolean);
-  return ts.length ? `<span class="sti"><span class="stk">お下り</span><span class="stv"><b>${[...new Set(ts)].map(esc).join('・')}</b></span></span>` : '';  // 同じ時刻は1つだけ
+  // 「お下り」の字は 2026-12-10-45 で「襖閉」に（利用者の希望。中身は「他」のおさがり時刻の表のまま）
+  return ts.length ? `<span class="sti"><span class="stk">襖閉</span><span class="stv"><b>${[...new Set(ts)].map(esc).join('・')}</b></span></span>` : '';  // 同じ時刻は1つだけ
 }
 // 「他」の2つ目（26日〜翌月25日の表）の、その日の行（2026-12-09-20。利用者の希望）：「27日 よ」の形
 // 「座」では「1·2」を「一下り目、二下り目」のように出す（2026-12-09-38。利用者の希望。「よ」はそのまま。「他」の表は今までどおり）
