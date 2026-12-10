@@ -818,7 +818,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-59';
+const APP_VERSION = '2026-12-10-60';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1798,6 +1798,7 @@ function seatGoDay(day){
 // 下書き（直している1枚）
 function seatEdP(){ return S.seatDay ? S.seatDayDraft : (S.seatDraft || [])[S.seatI]; }
 async function seatSaveDay(){
+  seatSyncEd();
   const p = S.seatDayDraft, day = S.seatDay;
   for (const r of p.rows){
     const v = String(r.t || '').trim();
@@ -2155,7 +2156,15 @@ function seatCalSet(){
 }
 function seatCalRefresh(){ const el = document.getElementById('stCalBox'); if (el && S.seatCal) el.innerHTML = seatCalHtml(S.seatLog || new Map()); }
 function seatPickDay(d){ S.seatPick = d; setView('seat'); }
-function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ mn.innerHTML = seatHtml(); seatFitRight(mn); seatFitMemo(mn); seatFitSone(mn); } }
+// 描き直す前に、画面の欄に書いてある字を下書きに読み取る（2026-12-10。日本語の変換中に〇などを押すと、書いたばかりの字が入らずに消えることがあったため）
+function seatSyncDom(box, dr){
+  if (!box || !dr) return;
+  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = x.value.replace(/\n/g, ''); });
+  box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = x.value; });
+}
+function seatEdKey(){ return S.seatEdit ? `${S.seatDay || ''}|${S.seatM}|${S.seatI}` : ''; }
+function seatSyncEd(){ const mn = document.getElementById('main'); if (mn && S.seatEdit && mn.dataset.k && mn.dataset.k === seatEdKey()){ const p = seatEdP(); if (p){ seatSyncDom(mn, p); mn.querySelectorAll('input.stb[data-k]').forEach(x => { p.bot = p.bot || {}; p.bot[x.dataset.k] = x.value; }); } } }
+function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ seatSyncEd(); mn.dataset.k = ''; mn.innerHTML = seatHtml(); mn.dataset.k = seatEdKey(); seatFitRight(mn); seatFitMemo(mn); seatFitSone(mn); } }
 // 「東礼拝場南」が狭い画面で入りきらず表が右へはみ出すときは、その字だけを少しずつ小さくする（2026-12-10-40）
 function seatFitSone(mn){
   const tb = (mn || document).querySelector('.stp:not(.ed) table.seat'); if (!tb) return;
@@ -2219,6 +2228,7 @@ document.addEventListener('input', e => {
 function seatDayNum(v){ const n = Number(z2h(String(v ?? '')).replace(/[日\s]/g, '')); return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null; }
 function seatSetC(r, k){ const row = seatEdP().rows[r]; row.c = row.c === k ? '' : k; seatRedraw(); }
 async function seatSave(){
+  seatSyncEd();
   if (S.seatDay) return seatSaveDay();
   const m = S.seatM, list = S.seatDraft;
   for (const p of list){
