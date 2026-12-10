@@ -814,7 +814,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-48';
+const APP_VERSION = '2026-12-10-49';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1887,8 +1887,8 @@ function seatHtml(){
     : `<div class="stbtn"><button type="button" class="addf" data-act="stedit">✏ 直す</button></div>`;
   return `${nav}
   <div class="paper stp${ed ? ' ed' : ''}">
-    ${(!ed && dm) ? `<div class="sthrow"><div class="sttl2"><button type="button" class="addf" data-act="stonly">${S.seatOnlyOn ? '全部表示' : '〇だけ表示'}</button><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '直す' : '記録を書く'}</button><span class="stcnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}" data-act="stcnt" data-n="${n}">${n}回</button>`).join('')}</span></div></div>` : ''}<!-- 題「勤詰当番者」は 2026-12-10-47 で外した（利用者の希望）。ボタンは右寄せ --><!-- 「〇だけ表示」「直す」「8回」「9回」は題の右に1列（2026-12-10-42。利用者の希望。「9回」が右はし、題はその左の残りの真ん中） --><!-- 「8回」「9回」は題の右横（2026-12-10-27。利用者の希望。-18〜-26 は表の右下） --><!-- 2026-12-10-13 で「メモ」を外した（利用者の希望） --><!-- 題は 2026-12-10-1 で「勤詰当番者メモ」に（利用者の希望） -->
-    <div class="stdate"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${dm ? '' : '　'}${range}</span>${info}</div>
+    ${(!ed && dm) ? `<div class="stdate"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${range}</span>${info}</div>` : ''}<!-- 見るときは日付の行をいちばん上に（2026-12-10-49。利用者の希望。ボタンの行はその下） -->${(!ed && dm) ? `<div class="sthrow"><div class="sttl2"><button type="button" class="addf" data-act="stonly">${S.seatOnlyOn ? '全部表示' : '〇だけ表示'}</button><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '直す' : '記録を書く'}</button><span class="stcnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}" data-act="stcnt" data-n="${n}">${n}回</button>`).join('')}</span></div></div>` : ''}<!-- 題「勤詰当番者」は 2026-12-10-47 で外した（利用者の希望）。ボタンは右寄せ --><!-- 「〇だけ表示」「直す」「8回」「9回」は題の右に1列（2026-12-10-42。利用者の希望。「9回」が右はし、題はその左の残りの真ん中） --><!-- 「8回」「9回」は題の右横（2026-12-10-27。利用者の希望。-18〜-26 は表の右下） --><!-- 2026-12-10-13 で「メモ」を外した（利用者の希望） --><!-- 題は 2026-12-10-1 で「勤詰当番者メモ」に（利用者の希望） -->
+    ${(!ed && dm) ? '' : `<div class="stdate"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${dm ? '' : '　'}${range}</span>${info}</div>`}
     <div class="stwrap"><table class="seat${(!ed && S.seatOnlyOn) ? ' onlyo' : ''}">
       <thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><!-- 「奉仕場所」の行は 2026-12-10-43 で外し、礼拝場の見出しを上へ広げた（利用者の希望） -->
       <tbody>${body}</tbody></table>
