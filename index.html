@@ -674,8 +674,8 @@ table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;borde
 table.seat th, table.seat td, table.seatb th, table.seatb td{border:1px solid #4a4f58;text-align:center;white-space:nowrap}
 table.seat th{font-weight:bold;padding:3px 2px;font-size:14px}
 table.seat th.sbig{letter-spacing:.3em}
-table.seat th .shd{font-size:calc(1em + 4pt)} table.seat th .shr{font-size:calc(1em - 2pt)}  /* 見出しの方角の字は4pt大きく（-34 で2pt、-35 でさらに2pt）、「礼拝場」は2pt小さく（2026-12-10-34。利用者の希望） */
-table.seat th.sdg{position:relative;width:4.2em;min-width:4.2em;height:2.6em;background:linear-gradient(to top right, transparent calc(50% - .6px), #4a4f58 50%, transparent calc(50% + .6px))}
+table.seat th .shd{font-size:calc(1em + 4pt)} table.seat thead th{vertical-align:middle}  /* 見出しは1行にして、前の2行分の高さに（2026-12-10-43） */ table.seat th .shr{font-size:calc(1em - 2pt)}  /* 見出しの方角の字は4pt大きく（-34 で2pt、-35 でさらに2pt）、「礼拝場」は2pt小さく（2026-12-10-34。利用者の希望） */
+table.seat th.sdg{position:relative;width:4.2em;min-width:4.2em;height:47px;background:linear-gradient(to top right, transparent calc(50% - .6px), #4a4f58 50%, transparent calc(50% + .6px))}
 table.seat th.sdg .a{position:absolute;right:3px;top:1px;font-size:12px} table.seat th.sdg .b{position:absolute;left:3px;bottom:1px;font-size:12px}
 table.seat td{padding:2px 2px;line-height:1.5}
 table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700;line-height:1.25}  /* 時刻は折り返さない。「朝礼後」などの字も入る（2026-12-09-9・-10） */
@@ -749,13 +749,13 @@ body.stzopen{overflow:hidden}
 @media all{
   .stp{padding:10px 4px}
   table.seat{font-size:13px} table.seat th{font-size:11.5px;padding:2px 0;letter-spacing:-.5px} table.seat th.sbig{letter-spacing:.15em}
-  table.seat th.sdg{width:3.4em;min-width:3.4em} table.seat th.sdg .a, table.seat th.sdg .b{font-size:10px}
+  table.seat th.sdg{width:3.4em;min-width:3.4em;height:51.5px}  /* 「奉仕場所」の行を外しても見出し全体の高さは前と同じ（2026-12-10-43） */ table.seat th.sdg .a, table.seat th.sdg .b{font-size:10px}
   table.seat td{padding:1px 0} table.seat td.spl{padding:1px 0 1px 2px} table.seat td.sop{padding-right:1px}
   table.seat .so{width:1.45em;height:1.45em;line-height:calc(1.45em - 3px)}
   table.seatb{font-size:13px} table.seatb th{font-size:12px;padding:3px 2px} table.seatb td{padding:3px 2px}
   .stp.ed input.stt{width:3.4em;font-size:14px;padding:2px 1px}
 }
-@media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} }
+@media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} table.seat th.sdg{height:48.5px} }
 </style>
 </head>
 <body>
@@ -814,7 +814,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-42';
+const APP_VERSION = '2026-12-10-43';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1890,8 +1890,7 @@ function seatHtml(){
     <div class="sthrow"><h3 class="sth">勤詰当番者</h3>${(!ed && dm) ? `<div class="sttl2"><button type="button" class="addf" data-act="stonly">${S.seatOnlyOn ? '全部表示' : '〇だけ表示'}</button><button type="button" class="addf" data-act="stedit">${sf.src === 'rec' ? '直す' : '記録を書く'}</button><span class="stcnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}" data-act="stcnt" data-n="${n}">${n}回</button>`).join('')}</span></div>` : ''}</div><!-- 「〇だけ表示」「直す」「8回」「9回」は題の右に1列（2026-12-10-42。利用者の希望。「9回」が右はし、題はその左の残りの真ん中） --><!-- 「8回」「9回」は題の右横（2026-12-10-27。利用者の希望。-18〜-26 は表の右下） --><!-- 2026-12-10-13 で「メモ」を外した（利用者の希望） --><!-- 題は 2026-12-10-1 で「勤詰当番者メモ」に（利用者の希望） -->
     <div class="stdate"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${dm ? '' : '　'}${range}</span>${info}</div>
     <div class="stwrap"><table class="seat${(!ed && S.seatOnlyOn) ? ' onlyo' : ''}">
-      <thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
-      <tr>${SEAT_PLACES.map(pl => `<th colspan="2"><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead>
+      <thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><!-- 「奉仕場所」の行は 2026-12-10-43 で外し、礼拝場の見出しを上へ広げた（利用者の希望） -->
       <tbody>${body}</tbody></table>
     <table class="seatb"><tbody>
       <tr><th>朝　勤</th><td class="bt">${bf('asa')}</td><td class="bp">${bf('asaP')}</td><th>夕　勤</th><td class="bt">${bf('yu')}</td><td class="bp">${bf('yuP')}</td></tr>
