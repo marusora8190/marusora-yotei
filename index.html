@@ -714,7 +714,7 @@ body.stzopen{overflow:hidden}
 #stZoom .ztg button.on, #stZoom .ztg span.on{border:1px solid var(--mine);background:var(--mine);color:#fff;font-weight:bold}
 #stZoom .ztg span.on{flex:0 0 auto;border-radius:12px;padding:2px min(7px, 1.5vw);font-size:min(12.5px, 3.3vw);white-space:nowrap}
 #stZoom .ztg button.zk{flex:0 0 auto;padding:2px 10px;margin-left:min(12px, 2.5vw);border:1px solid var(--ink);color:var(--ink);font-weight:bold;border-radius:6px}  /* 「決定」「変更」は少し離して（2026-12-10-9）。右はしにそろえる（-10） */
-#stZoom .ztg span.on + button.zk, #stZoom .ztg span.on ~ button.zk{margin-left:auto}
+#stZoom .ztg button.zk{min-width:3.8em} #stZoom .ztg button.zk.k{margin-left:auto}  /* 決定を押しても「変更」が同じ右はしの場所に出る（2026-12-10-11。利用者の希望） */
 #stZoom input.zmx{display:block;width:100%;box-sizing:border-box;margin-top:2px;border:0;border-bottom:1px solid #dfe2e8;padding:1px 2px;font-size:15px;color:var(--mine);font-weight:700;background:transparent}
 #stZoom input.zmx::placeholder{color:#c3c8d0;font-weight:normal}
 #stZoom .stze{text-align:center;color:var(--sub);margin:24px 0}
@@ -801,7 +801,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-10';
+const APP_VERSION = '2026-12-10-11';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1874,7 +1874,7 @@ const SEAT_MEMO_TAGS = ['食事', '白衣着替', '灯明掃除', 'お掃除', '
 // 「決定」（2026-12-10-9。利用者の希望）：押すと選んでいないものを消し、選んだものだけを出す（data.memo の k＝true）。「変更」で元に戻して選び直せる
 function stzTagsHtml(r){
   const me = (stzMemo && stzMemo[r]) || {}, g = me.g || [];
-  if (me.k) return `${SEAT_MEMO_TAGS.filter(x => g.includes(x)).map(x => `<span class="on">${x}</span>`).join('')}<button type="button" class="zk" data-act="stzkey" data-r="${r}">変更</button>`;
+  if (me.k) return `${SEAT_MEMO_TAGS.filter(x => g.includes(x)).map(x => `<span class="on">${x}</span>`).join('')}<button type="button" class="zk k" data-act="stzkey" data-r="${r}">変更</button>`;
   return `${SEAT_MEMO_TAGS.map(x => `<button type="button" class="${g.includes(x) ? 'on' : ''}" data-act="stztag" data-r="${r}" data-g="${x}">${x}</button>`).join('')}<button type="button" class="zk" data-act="stzkey" data-r="${r}">決定</button>`;
 }
 function seatZoomKey(r){
