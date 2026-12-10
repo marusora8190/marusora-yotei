@@ -710,10 +710,11 @@ body.stzopen{overflow:hidden}
 #stZoom tr.zm td{border-bottom:1.5px dashed #4a4f58;padding:0 2px 3px}
 #stZoom tr.zm .zl{display:block;font-size:9px;color:var(--sub);line-height:1}
 #stZoom .ztg{display:flex;flex-wrap:nowrap;gap:3px;align-items:center}
-#stZoom .ztg button{border:1px solid #c9ced8;background:#fff;border-radius:12px;padding:2px min(7px, 1.5vw);font-size:min(12.5px, 3.3vw);color:var(--sub);white-space:nowrap;flex:0 0 auto}
+#stZoom .ztg button{border:1px solid #c9ced8;background:#fff;border-radius:12px;padding:2px min(7px, 1.5vw);font-size:min(12.5px, 3.3vw);color:var(--sub);white-space:nowrap;flex:1 1 0;min-width:0;text-align:center}  /* 横幅いっぱいに広げる（2026-12-10-10。利用者の希望） */
 #stZoom .ztg button.on, #stZoom .ztg span.on{border:1px solid var(--mine);background:var(--mine);color:#fff;font-weight:bold}
-#stZoom .ztg span.on{border-radius:12px;padding:2px min(7px, 1.5vw);font-size:min(12.5px, 3.3vw);white-space:nowrap}
-#stZoom .ztg button.zk{margin-left:min(12px, 2.5vw);border:1px solid var(--ink);color:var(--ink);font-weight:bold;border-radius:6px}  /* 「決定」「変更」は少し離して（2026-12-10-9） */
+#stZoom .ztg span.on{flex:0 0 auto;border-radius:12px;padding:2px min(7px, 1.5vw);font-size:min(12.5px, 3.3vw);white-space:nowrap}
+#stZoom .ztg button.zk{flex:0 0 auto;padding:2px 10px;margin-left:min(12px, 2.5vw);border:1px solid var(--ink);color:var(--ink);font-weight:bold;border-radius:6px}  /* 「決定」「変更」は少し離して（2026-12-10-9）。右はしにそろえる（-10） */
+#stZoom .ztg span.on + button.zk, #stZoom .ztg span.on ~ button.zk{margin-left:auto}
 #stZoom input.zmx{display:block;width:100%;box-sizing:border-box;margin-top:2px;border:0;border-bottom:1px solid #dfe2e8;padding:1px 2px;font-size:15px;color:var(--mine);font-weight:700;background:transparent}
 #stZoom input.zmx::placeholder{color:#c3c8d0;font-weight:normal}
 #stZoom .stze{text-align:center;color:var(--sub);margin:24px 0}
@@ -800,7 +801,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-9';
+const APP_VERSION = '2026-12-10-10';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1921,8 +1922,11 @@ function seatZoomOpen(){
 // 1画面に収める（2026-12-10-9）：行が多くて画面の高さに入らないときは、全体を少しずつ縮める（いちばん小さくて0.6倍。それでも入らなければ下へ動かして見る）
 function seatZoomFit(){
   const el = document.getElementById('stZoom'), inr = el && el.querySelector('.stzin'); if (!inr) return;
-  let z = 1; inr.style.zoom = 1;
-  while (inr.getBoundingClientRect().height > window.innerHeight && z > 0.6){ z = Math.round((z - 0.03) * 100) / 100; inr.style.zoom = z; }
+  // 縮めても横幅は画面にちょうど合うように、縮めた分だけ中の幅を広げる（2026-12-10-10。利用者の希望。-9 は縮めた分だけ右が空いていた）
+  const W = Math.min(520, el.clientWidth);
+  const set = z => { inr.style.zoom = z; inr.style.maxWidth = 'none'; inr.style.width = (W / z) + 'px'; };
+  let z = 1; set(1);
+  while (inr.getBoundingClientRect().height > window.innerHeight && z > 0.6){ z = Math.round((z - 0.03) * 100) / 100; set(z); }
 }
 window.addEventListener('resize', () => { if (document.getElementById('stZoom')) seatZoomFit(); });
 function seatZoomTag(r, g){
