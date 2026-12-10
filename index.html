@@ -819,7 +819,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-65';
+const APP_VERSION = '2026-12-10-66';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2177,7 +2177,7 @@ function seatSyncDom(box, dr){
 }
 function seatEdKey(){ return S.seatEdit ? `${S.seatDay || ''}|${S.seatM}|${S.seatI}` : ''; }
 function seatSyncEd(){ const mn = document.getElementById('main'); if (mn && S.seatEdit && mn.dataset.k && mn.dataset.k === seatEdKey()){ const p = seatEdP(); if (p){ seatSyncDom(mn, p); mn.querySelectorAll('input.stb[data-k]').forEach(x => { p.bot = p.bot || {}; p.bot[x.dataset.k] = (x.dataset.auto != null && x.value.trim() === x.dataset.auto) ? '' : x.value; }); } } }
-function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ seatSyncEd(); mn.dataset.k = ''; mn.innerHTML = seatHtml(); mn.dataset.k = seatEdKey(); seatFitRight(mn); seatFitMemo(mn); seatFitSone(mn); } }
+function seatRedraw(){ const mn = document.getElementById('main'); if (mn && S.view === 'seat'){ seatSyncEd(); mn.dataset.k = ''; mn.innerHTML = seatHtml(); mn.dataset.k = seatEdKey(); mn.querySelectorAll('textarea.stt').forEach(seatTxAuto); seatFitRight(mn); seatFitMemo(mn); seatFitSone(mn); } }
 // 「東礼拝場南」が狭い画面で入りきらず表が右へはみ出すときは、その字だけを少しずつ小さくする（2026-12-10-40）
 function seatFitSone(mn){
   const tb = (mn || document).querySelector('.stp:not(.ed) table.seat'); if (!tb) return;
@@ -2229,7 +2229,11 @@ function seatCancel(){ S.seatEdit = false; S.seatDraft = null; S.seatDayDraft = 
 // 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
 // 字を書いたとき、Enter で好きな所で改行できる（2026-12-10。利用者の希望）。改行があればそのまま、無ければ今までどおり2文字・3文字ずつに分ける
 function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''); if (r.includes('\n')) return r; const t = r; if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
-function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
+function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; seatTxAuto(el); }
+// 時間の欄（textarea.stt）は、書くたびに行の数と高さを字に合わせる（2026-12-10。改行やはみ出した字が隠れていたため）
+function seatTxAuto(el){ if (!el) return; el.rows = Math.max(1, String(el.value || '').split('\n').length); el.style.height = 'auto'; if (el.scrollHeight > el.clientHeight + 1) el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
+document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) seatTxAuto(e.target); });
+
 // 書く欄の中身を下書きに入れる（期間の日は保存のときに確かめる）
 document.addEventListener('input', e => {
   if (S.view !== 'seat' || !S.seatEdit) return;
