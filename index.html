@@ -686,7 +686,7 @@ table.seat td{padding:2px 2px;line-height:1.5}
 table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700;line-height:1.25}  /* 時刻は折り返さない。「朝礼後」などの字も入る（2026-12-09-9・-10） */
 table.seat td.stm .tx{font-size:.8em;white-space:nowrap;letter-spacing:-.03em} table.seat td.stm .tx{display:inline-block;line-height:1.15} table.seat td.stm .tx.l{font-size:calc(.8em - 2.7px)}  /* 折り返すときは2pt小さく（2026-12-09-24） */
 table.seat td.stm .nc{color:var(--sub);font-weight:normal}
-table.seatl{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58;table-layout:fixed} table.seatl th{background:#f4f5f8;font-size:13px;padding:4px 2px;border:1px solid #9aa0aa} table.seatl td{border:1px solid #9aa0aa;padding:6px 4px;vertical-align:middle} table.seatl td.lt{text-align:center;color:var(--mine);font-weight:700;line-height:1.15} table.seatl td.lp{text-align:center;font-weight:700;font-size:17px;white-space:nowrap} table.seatl td.lp .srh{font-size:10px} table.seatl td.lp.red{color:#d32f2f} table.seatl td.lm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #d9dde3;border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;min-height:2em;margin:0}  /* 表示3（2026-12-11-5） */
+table.seatl{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58;table-layout:fixed} table.seatl th{background:#f4f5f8;font-size:13px;padding:4px 2px;border:1px solid #9aa0aa} table.seatl td{border:1px solid #9aa0aa;padding:6px 4px;vertical-align:middle} table.seatl td.lt{text-align:center;color:var(--mine);font-weight:700;line-height:1.15;white-space:nowrap;padding-left:2px;padding-right:2px} table.seatl td.lp{text-align:center;font-weight:700;font-size:17px;white-space:nowrap} table.seatl td.lp .srh{font-size:10px} table.seatl td.lp.red{color:#d32f2f} table.seatl td.lm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #d9dde3;border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;min-height:2em;margin:0}  /* 表示3（2026-12-11-5） */
 table.seat tr.sny td{border-top:2px solid #4a4f58} table.seat tr.sny .nyd{display:block;font-size:11px;color:#b3261e;font-weight:700;line-height:1.1} table.seat tr.sny input.stb{width:4.2em;min-width:4.2em;box-sizing:border-box;padding:2px 0;font-size:13px;text-align:center;color:var(--mine);font-weight:700}  /* 12月31日の表の「1/1」の行（2026-12-10-62） */
 table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
 table.seat td.sop{border-left:0;padding-right:4px}
@@ -825,7 +825,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-11-5';
+const APP_VERSION = '2026-12-11-6';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1946,7 +1946,7 @@ function seatListHtml(p){
   (p.rows || []).forEach((row, r) => { if (row && (String(row.t || '').trim() || row.c)) lst.push({ k: String(r), t: String(row.t || '').trim(), c: row.c || '' }); });
   { const nb = p.bot || {}; if (String(nb.nyT || '').trim() || nb.nyC) lst.push({ k: '15', t: String(nb.nyT || '').trim(), c: nb.nyC || '', ny: true }); }
   const place = c => { const [pi, oi] = String(c || '').split('-').map(Number), pl = SEAT_PLACES[pi]; if (!pl) return { h: '', red: false }; const ch = pl[1 + oi] || ''; return { h: `${pl[0]}<span class="srh">礼拝場</span>${ch}`, red: pl[0] === '南' || ch === '南' }; };
-  return `<table class="seatl"><colgroup><col style="width:19%"><col style="width:31%"><col></colgroup><thead><tr><th>時間</th><th>場所</th><th>摘要</th></tr></thead><tbody>` + lst.map(x => {
+  return `<table class="seatl"><colgroup><col style="width:4.2em"><col style="width:31%"><col></colgroup><thead><tr><th>時間</th><th>場所</th><th>摘要</th></tr></thead><tbody>` + lst.map(x => {
     const pc = place(x.c), mx = (memo[x.k] && memo[x.k].x) || '';
     const tt = x.ny ? `<span style="color:#b3261e;font-size:11px">1/1</span><br>${esc(x.t)}` : (/^\d{1,2}:\d{2}$/.test(x.t) ? esc(x.t) : seatTxLines(x.t));
     return `<tr><td class="lt">${tt}</td><td class="lp${pc.red ? ' red' : ''}">${pc.h}</td><td class="lm"><textarea class="stek" rows="1" data-k="${x.k}">${esc(mx)}</textarea></td></tr>`;
