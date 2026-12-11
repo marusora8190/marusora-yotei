@@ -689,6 +689,7 @@ table.seat td.stm .nc{color:var(--sub);font-weight:normal}
 /* 表示1（2026-12-11-9）：場所の字も出す（見る画面ではふだん隠している） */
 .stp.e1:not(.ed) table.seat tbody td.spl{font-size:inherit !important;padding:2px 1px 2px 4px !important;width:auto !important}
 .stp.e1 table.seat tbody tr.e1b td{height:1.7em}
+.stp.ed table.seat tr.eblank td.spl{color:transparent} .stp.ed table.seat tr.eblank td.sop > *{visibility:hidden}  /* 内容修正の空行（2026-12-11-11） */
 table.seatl{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58;table-layout:fixed} table.seatl th{background:#f4f5f8;font-size:13px;padding:4px 2px;border:1px solid #9aa0aa} table.seatl td{border:1px solid #9aa0aa;padding:6px 4px;vertical-align:middle} table.seatl td.lt{text-align:center;color:var(--mine);font-weight:700;line-height:1.15;white-space:nowrap;padding-left:2px;padding-right:2px} table.seatl td.lp{text-align:center;font-weight:700;font-size:16px;white-space:nowrap;padding-left:1px;padding-right:1px;letter-spacing:-.02em} table.seatl td.lp .srh{font-size:10px} table.seatl td.lp.red{color:#d32f2f} table.seatl td.lm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #d9dde3;border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;min-height:2em;margin:0}  /* 表示3（2026-12-11-5） */
 table.seat tr.sny td{border-top:2px solid #4a4f58} table.seat tr.sny .nyd{display:block;font-size:11px;color:#b3261e;font-weight:700;line-height:1.1} table.seat tr.sny input.stb{width:4.2em;min-width:4.2em;box-sizing:border-box;padding:2px 0;font-size:13px;text-align:center;color:var(--mine);font-weight:700}  /* 12月31日の表の「1/1」の行（2026-12-10-62） */
 table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
@@ -828,7 +829,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-11-10';
+const APP_VERSION = '2026-12-11-11';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1888,7 +1889,7 @@ function seatHtml(){
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
     if (e1 && hide){ body += `<tr class="e1b"><td class="stm"${dm ? ` data-act="stqt" data-r="${r}"` : ''}></td>${SEAT_PLACES.map(() => '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
-    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx"${seatTxSt(row.t)}>${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
+    body += `<tr${(hide || under || (ed && !String(row.t || '').trim() && !row.c)) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : '', (ed && !String(row.t || '').trim() && !row.c) ? 'eblank' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx"${seatTxSt(row.t)}>${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && !e1 && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone${(pl[0] === '南' || pl[1 + Number(String(row.c).split('-')[1])] === '南') ? ' red' : ''}"${dm ? ` data-act="stq" data-r="${r}" data-k=""` : ''}>${pl[0]}<span class="srh">礼拝場</span>${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
   // 12月31日の当番の人が1月1日の朝に1回だけ当たる分（2026-12-10-62。利用者の希望。①と同じ）：bot.nyT（時刻）・bot.nyC（場所）。
@@ -2275,7 +2276,9 @@ function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,
 function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; seatTxAuto(el); }
 // 時間の欄（textarea.stt）は、書くたびに行の数と高さを字に合わせる（2026-12-10。改行やはみ出した字が隠れていたため）
 function seatTxAuto(el){ if (!el) return; el.rows = Math.max(1, String(el.value || '').split('\n').length); el.style.height = 'auto'; if (el.scrollHeight > el.clientHeight + 1) el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
-document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) seatTxAuto(e.target); });
+document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) { seatTxAuto(e.target); seatEBlank(e.target); } });
+// 内容修正の画面でも、時刻も〇も無い行は空行に見せる（場所の字と「南・北」を隠す。2026-12-11。利用者の希望）。時刻を書くとその場で出る
+function seatEBlank(el){ const tr = el && el.closest && el.closest('tr'); if (!tr) return; tr.classList.toggle('eblank', !String(el.value || '').trim() && !tr.querySelector('.so.on')); }
 
 // 書く欄の中身を下書きに入れる（期間の日は保存のときに確かめる）
 document.addEventListener('input', e => {
