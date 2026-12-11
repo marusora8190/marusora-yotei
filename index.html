@@ -690,7 +690,7 @@ table.seat td.stm .nc{color:var(--sub);font-weight:normal}
 .stp.e1:not(.ed) table.seat tbody td.spl{font-size:inherit !important;padding:2px 1px 2px 4px !important;width:auto !important}
 .stp.e1 table.seat tbody tr.e1b td{height:1.7em}
 .stp.ed table.seat tr.eblank td.spl{color:transparent} .stp.ed table.seat tr.eblank td.sop > *{visibility:hidden}  /* 内容修正の空行（2026-12-11-11） */
-table.seatl{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58;table-layout:fixed} table.seatl th{background:#f4f5f8;font-size:13px;padding:4px 2px;border:1px solid #9aa0aa} table.seatl td{border:1px solid #9aa0aa;padding:6px 4px;vertical-align:middle} table.seatl td.lt{text-align:center;color:var(--mine);font-weight:700;line-height:1.15;white-space:nowrap;padding-left:2px;padding-right:2px} table.seatl td.lp{text-align:center;font-weight:700;font-size:calc(16px + 2pt);white-space:nowrap;padding-left:1px;padding-right:1px;letter-spacing:-.02em} table.seatl td.lp .srh{font-size:10px}  /* 東西南北の字は 2026-12-11-12 で2pt大きく（利用者の希望） */ table.seatl td.lp.red{color:#d32f2f} table.seatl td.lm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #d9dde3;border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;min-height:2em;margin:0}  /* 表示3（2026-12-11-5） */
+table.seatl{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58;table-layout:fixed} table.seatl th{background:#f4f5f8;font-size:13px;padding:4px 2px;border:1px solid #9aa0aa} table.seatl td{border:1px solid #9aa0aa;padding:6px 4px;vertical-align:middle} table.seatl td.lt{text-align:center;color:var(--mine);font-weight:700;line-height:1.15;white-space:nowrap;padding-left:2px;padding-right:2px} table.seatl td.lp{text-align:center;font-weight:700;font-size:calc(16px + 2pt);white-space:nowrap;padding-left:1px;padding-right:1px;letter-spacing:-.02em} table.seatl td.lp .srh{font-size:10px}  /* 東西南北の字は 2026-12-11-12 で2pt大きく（利用者の希望） */ table.seatl td.lp.red{color:#d32f2f} table.seatl td.lm.lm0{border-bottom:1px dashed #c9ced8;padding-bottom:2px} table.seatl td.lm.lm1{border-top:0;padding-top:2px} table.seatl td.lm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #d9dde3;border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;min-height:2em;margin:0}  /* 表示3（2026-12-11-5） */
 table.seat tr.sny td{border-top:2px solid #4a4f58} table.seat tr.sny .nyd{display:block;font-size:11px;color:#b3261e;font-weight:700;line-height:1.1} table.seat tr.sny input.stb{width:4.2em;min-width:4.2em;box-sizing:border-box;padding:2px 0;font-size:13px;text-align:center;color:var(--mine);font-weight:700}  /* 12月31日の表の「1/1」の行（2026-12-10-62） */
 table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
 table.seat td.sop{border-left:0;padding-right:4px}
@@ -829,7 +829,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-11-12';
+const APP_VERSION = '2026-12-11-13';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1955,14 +1955,16 @@ function seatListHtml(p){
   { const nb = p.bot || {}; if (String(nb.nyT || '').trim() || nb.nyC) lst.push({ k: '15', t: String(nb.nyT || '').trim(), c: nb.nyC || '', ny: true }); }
   const place = c => { const [pi, oi] = String(c || '').split('-').map(Number), pl = SEAT_PLACES[pi]; if (!pl) return { h: '', red: false }; const ch = pl[1 + oi] || ''; return { h: `${pl[0]}<span class="srh">礼拝場</span>${ch}`, red: pl[0] === '南' || ch === '南' }; };
   return `<table class="seatl"><colgroup><col style="width:3.7em"><col style="width:5.6em"><col></colgroup><thead><tr><th>時間</th><th>場所</th><th>摘要</th></tr></thead><tbody>` + lst.map(x => {
-    const pc = place(x.c), mx = (memo[x.k] && memo[x.k].x) || '';
+    const pc = place(x.c), mx = String((memo[x.k] && memo[x.k].x) || ''), nl = mx.indexOf('\n'), m0 = nl < 0 ? mx : mx.slice(0, nl), m1 = nl < 0 ? '' : mx.slice(nl + 1).replace(/\n/g, ' ');
     const tt = x.ny ? `<span style="color:#b3261e;font-size:11px">1/1</span><br>${esc(x.t)}` : (/^\d{1,2}:\d{2}$/.test(x.t) ? esc(x.t) : seatTxLines(x.t));
-    return `<tr><td class="lt">${tt}</td><td class="lp${pc.red ? ' red' : ''}">${pc.h}</td><td class="lm"><textarea class="stek" rows="1" data-k="${x.k}">${esc(mx)}</textarea></td></tr>`;
+    return `<tr><td class="lt" rowspan="2">${tt}</td><td class="lp${pc.red ? ' red' : ''}" rowspan="2">${pc.h}</td><td class="lm lm0"><textarea class="stek" rows="1" data-k="${x.k}" data-p="0">${esc(m0)}</textarea></td></tr><tr><td class="lm lm1"><textarea class="stek" rows="1" data-k="${x.k}" data-p="1">${esc(m1)}</textarea></td></tr>`;
   }).join('') + `</tbody></table>`;
 }
+// 摘要は1つの時刻に2行（上の欄・下の欄。2026-12-11。利用者の希望）。しまうときは「上\n下」の1つの字（下が空なら上だけ）
+function seatTekChg(el){ const tb = el.closest('table'), k = el.dataset.k; if (!tb) return; const v = [0, 1].map(p => { const t = tb.querySelector(`textarea[data-k="${k}"][data-p="${p}"]`); return t ? String(t.value || '').replace(/\r/g, '').replace(/\n/g, ' ').trim() : ''; }); seatSaveTek(k, v[1] ? v[0] + '\n' + v[1] : v[0]); }
 function seatTekAuto(el){ el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
 function seatSaveTek(k, v){
-  const x = String(v || '').replace(/\r/g, '').trim().slice(0, 200);
+  const x = String(v || '').replace(/\r/g, '').replace(/\s+$/, '').slice(0, 200);  // 先頭の改行は残す（上の欄が空で下の欄だけのとき）
   return seatQuickSave(d => {
     const mo = d.memo || {}, cur = mo[k] || {};
     if (String(cur.x || '') === x) return false;
@@ -1971,7 +1973,7 @@ function seatSaveTek(k, v){
   }, '摘要を保存しました ✓');
 }
 document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stek')) seatTekAuto(e.target); });
-document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('textarea.stek')) seatSaveTek(e.target.dataset.k, e.target.value); });
+document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('textarea.stek')) seatTekChg(e.target); });
 // ===== 「座」の回数（2026-12-10-18。利用者の希望）：「8回」「9回」を選ぶ。その日の記録の bot.n に入れる（bot は①へ送るときも残る）。
 // 選んでいないときは、時刻の行が9行以上なら9回、ほかは8回。その日の記録が無いときは、今出している表を写してその日の記録を作る
 // ===== 見る画面のまま直す（2026-12-10-54。利用者の希望）：押したらすぐその日の記録に保存する =====
