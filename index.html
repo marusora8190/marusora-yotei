@@ -699,7 +699,7 @@ table.seatb td{padding:4px 4px;color:var(--mine);font-weight:700;font-variant-nu
 .stp.ed table.seat button.so{cursor:pointer;border-color:#c9ced8;border-style:dashed}
 .stp.ed table.seat button.so.on{border-style:solid;border-color:var(--mine);color:#fff;background:#2b8ad6}
 .stp.ed input{border:1px solid #d9dde3;border-radius:6px;padding:3px 4px;font-size:16px;background:#fff;color:var(--mine);font-weight:700;text-align:center}
-.stp.ed input.stt, .stp.ed textarea.stt{width:4.2em} .stp.ed textarea.stt{display:block;margin:0 auto;resize:none;overflow:hidden;text-align:center;line-height:1.15;font:inherit;font-weight:700;color:var(--mine);border:1px solid #d9dde3;border-radius:5px;padding:2px 1px;box-sizing:border-box} .stp.ed input.stb{width:100%;min-width:0;box-sizing:border-box} .stp.ed table.seatb{table-layout:fixed} .stp.ed table.seatb td.bp input{font-size:13px;padding:3px 1px} .stp.ed table.seatb th{white-space:normal;line-height:1.2} .stp.ed input.stn{width:3em}
+.stp.ed input.stt, .stp.ed textarea.stt{width:4.2em} .stp.ed textarea.stt{white-space:pre;overflow-wrap:normal;display:block;margin:0 auto;resize:none;overflow:hidden;text-align:center;line-height:1.15;font:inherit;font-weight:700;color:var(--mine);border:1px solid #d9dde3;border-radius:5px;padding:2px 1px;box-sizing:border-box} .stp.ed input.stb{width:100%;min-width:0;box-sizing:border-box} .stp.ed table.seatb{table-layout:fixed} .stp.ed table.seatb td.bp input{font-size:13px;padding:3px 1px} .stp.ed table.seatb th{white-space:normal;line-height:1.2} .stp.ed input.stn{width:3em}
 .stp .stbtn{display:flex;gap:6px 8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 /* 「座」の拡大（2026-12-10-2。-3 で字を標準の大きさに・ﾒﾓを書ける／選べるように）：画面いっぱいに重ねる。行ごとの下に「ﾒﾓ」（点線） */
 #stZoom{position:fixed;inset:0;z-index:200;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -763,7 +763,7 @@ body.stzopen{overflow:hidden}
   table.seat td{padding:1px 0} table.seat td.spl{padding:1px 0 1px 2px} table.seat td.sop{padding-right:1px}
   table.seat .so{width:1.45em;height:1.45em;line-height:calc(1.45em - 3px)}
   table.seatb{font-size:13px} table.seatb th{font-size:12px;padding:3px 2px} table.seatb td{padding:3px 2px}
-  .stp.ed input.stt, .stp.ed textarea.stt{width:3.4em;font-size:14px;padding:2px 1px}
+  .stp.ed input.stt, .stp.ed textarea.stt{width:3.8em;font-size:14px;padding:2px 0}
   .stp.ed textarea.stt[rows="2"]{font-size:10.5px;line-height:1.05;padding:1px 0} .stp.ed textarea.stt[rows="3"]{font-size:8.5px;line-height:1.02;padding:0} .stp.ed textarea.stt[rows="4"],.stp.ed textarea.stt[rows="5"],.stp.ed textarea.stt[rows="6"]{font-size:7px;line-height:1;padding:0}  /* 2行・3行のときは字を小さくして行の高さをあまり変えない（2026-12-10-58。利用者の希望） */
 }
 @media (max-width:360px){ table.seat{font-size:12px} table.seat th{font-size:10.5px} table.seat th.sdg{height:48.5px} }
@@ -825,7 +825,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-11-6';
+const APP_VERSION = '2026-12-11-7';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
