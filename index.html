@@ -101,6 +101,8 @@ header.top .ttl .hmark{display:inline-block;width:22px;height:22px;vertical-alig
 header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;
   padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 header.top .ttl{font-weight:bold;font-size:17px;white-space:nowrap}
+header.top .ttl .lttl{display:none} header.top .ttl .hno{margin-left:0}  /* 上の帯も梅鉢と番号だけ。番号が空のときだけ「青木手帳」（2026-12-11-3。利用者の希望） */
+header.top .ttl.nono .lttl{display:inline}
 header.top .sp{flex:1}
 .outbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:bold;white-space:nowrap}
 .updbtn{background:#d6293b;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:bold}
@@ -796,7 +798,7 @@ body.stzopen{overflow:hidden}
 <!-- アプリ本体 -->
 <div id="app" class="hidden">
   <header class="top">
-    <span class="ttl"><span class="umebachi hmark"></span>青木手帳<span class="hno"></span></span>
+    <span class="ttl" id="httl"><span class="umebachi hmark"></span><span class="lttl">青木手帳</span><span class="hno"></span></span>
     <span class="sp"></span>
     <nav class="tabs" id="tabs">
       <button data-v="month">月</button>
@@ -822,7 +824,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-11-2';
+const APP_VERSION = '2026-12-11-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2543,7 +2545,7 @@ const AGE_BASE_DEFAULT = 2027;
 // 題名の横の番号（「No.01245」）。設定の「🔢 題名の横の番号」で書き換える。ログインの前の画面にも出すので、この端末に覚える（localStorage marusora-yotei-no。2026-12-04-1。利用者の希望）
 const BOOK_NO_DEFAULT = 'No.01245';
 function loadBookNo(){ try { const x = LS && LS.getItem('marusora-yotei-no'); if (x !== null && x !== undefined) return x; } catch(e){} return BOOK_NO_DEFAULT; }
-function showBookNo(){ const v = loadBookNo(); document.querySelectorAll('.hno').forEach(el => { el.textContent = v; el.style.display = v ? '' : 'none'; }); const t = document.getElementById('ltitle'); if (t) t.classList.toggle('nono', !v); }
+function showBookNo(){ const v = loadBookNo(); document.querySelectorAll('.hno').forEach(el => { el.textContent = v; el.style.display = v ? '' : 'none'; }); ['ltitle','httl'].forEach(id => { const t = document.getElementById(id); if (t) t.classList.toggle('nono', !v); }); }
 // ===== 古いデータの削除（2026-12-07-14。利用者の希望）：えらんだ日以前の marusora_entries（day）と、日曜日がえらんだ日以前の週の marusora_week_memos（week_start＋6日） =====
 const oldDayDefault = () => `${new Date().getFullYear() - 2}-12-31`;  // はじめは おととしの12月31日
 function oldDayRead(){
