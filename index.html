@@ -819,7 +819,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-10-66';
+const APP_VERSION = '2026-12-11-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1865,9 +1865,11 @@ function seatHtml(){
     const r = order[oi2];
     const row = (r >= 0 && p.rows[r]) || { t:'', c:'' };
     // 時刻の行のすぐ下の空行は、上の行との間の横の罫線を出さない（2026-12-10-26。利用者の希望）
-    const under = !ed && r < 0 && prevFull; prevFull = !ed && r >= 0;
+    const under = !ed && r < 0 && prevFull; prevFull = !ed && !under && order[oi2 + 1] === -1;
+    // 何も書いていない2行も1つのマスにまとめる（2026-12-11。利用者の希望。8回→9回で増えた空の2行が1行に見える）
+
     if (under){ body += `<tr class="semp sund"></tr>`; continue; }  // 時刻のマスも2行分（2026-12-10-38）
-    const rs = (!ed && r >= 0 && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
+    const rs = (!ed && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
     body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx"${seatTxSt(row.t)}>${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
