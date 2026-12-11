@@ -686,6 +686,9 @@ table.seat td{padding:2px 2px;line-height:1.5}
 table.seat td.stm{font-variant-numeric:tabular-nums;color:var(--mine);font-weight:700;line-height:1.25}  /* 時刻は折り返さない。「朝礼後」などの字も入る（2026-12-09-9・-10） */
 table.seat td.stm .tx{font-size:.8em;white-space:nowrap;letter-spacing:-.03em} table.seat td.stm .tx{display:inline-block;line-height:1.15} table.seat td.stm .tx.l{font-size:calc(.8em - 2.7px)}  /* 折り返すときは2pt小さく（2026-12-09-24） */
 table.seat td.stm .nc{color:var(--sub);font-weight:normal}
+/* 表示1（2026-12-11-9）：場所の字も出す（見る画面ではふだん隠している） */
+.stp.e1:not(.ed) table.seat tbody td.spl{font-size:inherit !important;padding:2px 1px 2px 4px !important;width:auto !important}
+.stp.e1 table.seat tbody tr.e1b td{height:1.7em}
 table.seatl{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58;table-layout:fixed} table.seatl th{background:#f4f5f8;font-size:13px;padding:4px 2px;border:1px solid #9aa0aa} table.seatl td{border:1px solid #9aa0aa;padding:6px 4px;vertical-align:middle} table.seatl td.lt{text-align:center;color:var(--mine);font-weight:700;line-height:1.15;white-space:nowrap;padding-left:2px;padding-right:2px} table.seatl td.lp{text-align:center;font-weight:700;font-size:17px;white-space:nowrap} table.seatl td.lp .srh{font-size:10px} table.seatl td.lp.red{color:#d32f2f} table.seatl td.lm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #d9dde3;border-radius:5px;padding:3px 5px;resize:none;overflow:hidden;min-height:2em;margin:0}  /* 表示3（2026-12-11-5） */
 table.seat tr.sny td{border-top:2px solid #4a4f58} table.seat tr.sny .nyd{display:block;font-size:11px;color:#b3261e;font-weight:700;line-height:1.1} table.seat tr.sny input.stb{width:4.2em;min-width:4.2em;box-sizing:border-box;padding:2px 0;font-size:13px;text-align:center;color:var(--mine);font-weight:700}  /* 12月31日の表の「1/1」の行（2026-12-10-62） */
 table.seat td.spl{font-weight:900;border-right:0;padding:2px 1px 2px 4px}
@@ -825,7 +828,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-11-8';
+const APP_VERSION = '2026-12-11-9';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1869,20 +1872,24 @@ function seatHtml(){
   const memo = (!ed && dm && sf.src === 'rec' && p.memo) || null, memoOn = seatMemoOn();
   // ﾒﾓを表に出すのは 2026-12-10-37 でやめた（利用者の希望。-20〜-36 は時刻の下の空行に出していた。ﾒﾓの記録は残っている）
   // 時刻の行とすぐ下の空行は、礼拝場のマスを2行分の1つのマスにして、字をマスの上下左右の真ん中に出す（2026-12-10-37。利用者の希望）
+  // 表示1（2026-12-11-9。利用者の希望）：内容修正の画面と同じ形（行ごとに分け、場所の字と「南・北」を出し、〇を付けた所を塗る）。
+  // 時刻も〇も無い行は何も出さない空行、時刻のマスの「：」も出さない
+  const e1 = !ed && dm && S.seatMode !== 2;
   let prevFull = false;
   for (let oi2 = 0; oi2 < order.length; oi2++){
     const r = order[oi2];
     const row = (r >= 0 && p.rows[r]) || { t:'', c:'' };
     // 時刻の行のすぐ下の空行は、上の行との間の横の罫線を出さない（2026-12-10-26。利用者の希望）
-    const under = !ed && r < 0 && prevFull; prevFull = !ed && !under && order[oi2 + 1] === -1;
+    const under = !ed && !e1 && r < 0 && prevFull; prevFull = !ed && !e1 && !under && order[oi2 + 1] === -1;
     // 何も書いていない2行も1つのマスにまとめる（2026-12-11。利用者の希望。8回→9回で増えた空の2行が1行に見える）
 
     if (under){ body += `<tr class="semp sund"></tr>`; continue; }  // 時刻のマスも2行分（2026-12-10-38）
-    const rs = (!ed && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
+    const rs = (!ed && !e1 && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
-    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx"${seatTxSt(row.t)}>${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
-      `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone${(pl[0] === '南' || pl[1 + Number(String(row.c).split('-')[1])] === '南') ? ' red' : ''}"${dm ? ` data-act="stq" data-r="${r}" data-k=""` : ''}>${pl[0]}<span class="srh">礼拝場</span>${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
+    if (e1 && hide){ body += `<tr class="e1b"><td class="stm"${dm ? ` data-act="stqt" data-r="${r}"` : ''}></td>${SEAT_PLACES.map(() => '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
+    body += `<tr${(hide || under) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx"${seatTxSt(row.t)}>${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
+      `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && !e1 && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone${(pl[0] === '南' || pl[1 + Number(String(row.c).split('-')[1])] === '南') ? ' red' : ''}"${dm ? ` data-act="stq" data-r="${r}" data-k=""` : ''}>${pl[0]}<span class="srh">礼拝場</span>${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
   // 12月31日の当番の人が1月1日の朝に1回だけ当たる分（2026-12-10-62。利用者の希望。①と同じ）：bot.nyT（時刻）・bot.nyC（場所）。
   // 12月31日の記録を書くときはいつも出し、見るときは書いてあるときだけ出す（無い年もある）
@@ -1924,7 +1931,7 @@ function seatHtml(){
     </div>`
     : `<div class="stbtn"><button type="button" class="addf" data-act="stedit">✏ 直す</button></div>`;
   return `${nav}
-  <div class="paper stp${ed ? ' ed' : ''}">
+  <div class="paper stp${ed ? ' ed' : ''}${(!ed && dm && S.seatMode !== 2) ? ' e1' : ''}">
     ${(!ed && dm) ? `<div class="stdate srow1"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${range}</span><div class="sttl2"><button type="button" class="addf" data-act="stedit">内容修正</button><span class="stcnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}" data-act="stcnt" data-n="${n}">${n}回</button>`).join('')}</span></div></div><div class="stdate srow2"><button type="button" class="addf sonly" data-act="stonly">表示${S.seatMode === 2 ? 2 : 1}</button>${info}</div>` : ''}<!-- 見るときは、1行目に日付と「直す」「8回」「9回」、2行目に「〇だけ表示」と油量・襖閉・まなび（2026-12-10-50。利用者の希望）。ボタンの字は「〇だけ表示」→「表示2」、「全部表示」→「表示1」（-51）、「直す」→「内容修正」（-52）、記録の無い日の「記録を書く」も「内容修正」（-55） --><!-- 題「勤詰当番者」は 2026-12-10-47 で外した（利用者の希望）。ボタンは右寄せ --><!-- 「〇だけ表示」「直す」「8回」「9回」は題の右に1列（2026-12-10-42。利用者の希望。「9回」が右はし、題はその左の残りの真ん中） --><!-- 「8回」「9回」は題の右横（2026-12-10-27。利用者の希望。-18〜-26 は表の右下） --><!-- 2026-12-10-13 で「メモ」を外した（利用者の希望） --><!-- 題は 2026-12-10-1 で「勤詰当番者メモ」に（利用者の希望） -->
     ${(!ed && dm) ? '' : `<div class="stdate"><span class="stdl">${rikkyoLabel(S.seatY || new Date().getFullYear())}${dm ? '' : '　'}${range}</span>${info}</div>`}
     <div class="stwrap">${(!ed && dm && S.seatMode === 2) ? seatListHtml(p) : `<table class="seat${(!ed && S.seatOnlyOn) ? ' onlyo' : ''}">
