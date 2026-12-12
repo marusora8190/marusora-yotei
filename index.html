@@ -749,7 +749,7 @@ body.stzopen{overflow:hidden}
 .stp:not(.ed) table.seat tbody td.sop{font-size:calc(1em + 2pt);text-align:center;vertical-align:middle;padding-left:0 !important;padding-right:0 !important}  /* 「南・北」などの字は2pt大きく、マスの真ん中に（2026-12-10-32。利用者の希望） */  /* 見るときは行ごとの礼拝場の字（東・西・南・北）を出さない（2026-12-10-31。利用者の希望。見出しの「○礼拝場」で分かるため。直す画面では出す） */
 .stp:not(.ed) table.seat tbody tr:not(.smemo):not(.sund) td{padding-top:2px;padding-bottom:1px} .stp:not(.ed) table.seat tbody tr.smemo td, .stp:not(.ed) table.seat tbody tr.sund td{height:1.45em;padding-top:0;padding-bottom:1px;vertical-align:top}  /* -33 で低くした（利用者の希望） */  /* 見るときは行を高く（2026-12-10-28。利用者の希望） */ .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{display:inline-block;white-space:nowrap;margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
 /* 表示2の行を少し低く（2026-12-12-3。利用者の希望）：時刻と空行の2行分のマス 48px→40px。表示1は前のまま（-2 で表示1も低くしたが、利用者の言うのは表示2だった） */
-.stp:not(.ed):not(.e1) table.seat tbody td.stm[rowspan]{height:40px}
+.stp:not(.ed):not(.e1) table.seat tbody td.stm[rowspan]{height:35px}  /* -6 でさらに 40px→35px（利用者の希望） */
 /* 表示1は空行を出さないかわりに、時刻の行を高く（2026-12-12-4。利用者の希望。それまでは26px） */
 .stp.e1:not(.ed) table.seat tbody td.stm{height:38px}
 /* 下の朝勤・献饌などの表も行を高く（2026-12-12-5。利用者の希望。見る画面だけ。表示1・表示2とも） */
@@ -835,7 +835,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-12-5';
+const APP_VERSION = '2026-12-12-6';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
