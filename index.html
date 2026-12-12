@@ -750,6 +750,8 @@ body.stzopen{overflow:hidden}
 .stp:not(.ed) table.seat tbody tr:not(.smemo):not(.sund) td{padding-top:2px;padding-bottom:1px} .stp:not(.ed) table.seat tbody tr.smemo td, .stp:not(.ed) table.seat tbody tr.sund td{height:1.45em;padding-top:0;padding-bottom:1px;vertical-align:top}  /* -33 で低くした（利用者の希望） */  /* 見るときは行を高く（2026-12-10-28。利用者の希望） */ .stp table.seat td.smm{position:relative;text-align:left} .stp table.seat td.smm .smw{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.35;z-index:1} .stp table.seat td.smm span{display:inline-block;white-space:nowrap;margin-right:.8em;color:var(--mine);font-weight:bold;font-size:13px}  /* 表の中のﾒﾓ（2026-12-10-20）。-21 で青い字だけにして、上の行との間の罫線を消した（利用者の希望） */
 /* 表示2の行を少し低く（2026-12-12-3。利用者の希望）：時刻と空行の2行分のマス 48px→40px。表示1は前のまま（-2 で表示1も低くしたが、利用者の言うのは表示2だった） */
 .stp:not(.ed):not(.e1) table.seat tbody td.stm[rowspan]{height:40px}
+/* 表示1は空行を出さないかわりに、時刻の行を高く（2026-12-12-4。利用者の希望。それまでは26px） */
+.stp.e1:not(.ed) table.seat tbody td.stm{height:38px}
 /* 「〇だけ表示」は〇のある礼拝場の字（例「北 東・西」）を残し、〇の無い礼拝場の字を見えなくする（td.pnon）。-21 だけは青い〇の字のほかを全部消していたが、-22 で元に戻した（利用者の希望） */
 .stp .stbtn.st1{flex-wrap:nowrap;gap:5px} .stp .stbtn.st1 .addf{white-space:nowrap;padding:6px 8px;flex:0 1 auto;min-width:0}  /* 4つのボタンを横1列に（2026-12-10-4。利用者の希望。-2・-3 は「拡大」が下の行） */
 @media (max-width:370px){ .stp .stbtn.st1{gap:3px} .stp .stbtn.st1 .addf{padding:5px 5px;font-size:12px} }
@@ -831,7 +833,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-12-3';
+const APP_VERSION = '2026-12-12-4';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1890,7 +1892,7 @@ function seatHtml(){
     const rs = (!ed && !e1 && order[oi2 + 1] === -1) ? ' rowspan="2"' : '';
     // 時間（字）が無く〇も無い行は、場所の字を出さない（2026-12-09-14。利用者の希望。はじめは隠す。「空いた行も表示」で出す。直す画面ではいつも出す）
     const hide = !ed && !String(row.t || '').trim() && !row.c;  // 空行はいつも方角の字を出さない（2026-12-10-19。利用者の希望。「空行表示」のボタンは外した）
-    if (e1 && hide){ body += `<tr class="e1b"><td class="stm"${dm ? ` data-act="stqt" data-r="${r}"` : ''}></td>${SEAT_PLACES.map(() => '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
+    if (e1 && hide) continue;  // 表示1は空行を出さない（2026-12-12-4。利用者の希望。-3 までは時刻も〇も無い空行を出していた）
     body += `<tr${(hide || under || (ed && !String(row.t || '').trim() && !row.c)) ? ` class="${[hide ? 'semp' : '', under ? 'sund' : '', (ed && !String(row.t || '').trim() && !row.c) ? 'eblank' : ''].filter(Boolean).join(' ')}"` : ''}><td${rs} class="stm"${(!ed && dm) ? ` data-act="stqt" data-r="${r}"` : ''}>${ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" onblur="seatTxFix(this)">${esc(seatTx2(row.t))}</textarea>` : (!row.t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(row.t) ? esc(row.t) : `<span class="tx"${seatTxSt(row.t)}>${seatTxLines(row.t)}</span>`)}</td>${SEAT_PLACES.map((pl, pi) =>
       `<td${rs} class="spl${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td${rs} class="sop${(!ed && S.seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${(!ed && !e1 && String(row.c || '').startsWith(pi + '-')) ? `<span class="sone${(pl[0] === '南' || pl[1 + Number(String(row.c).split('-')[1])] === '南') ? ' red' : ''}"${dm ? ` data-act="stq" data-r="${r}" data-k=""` : ''}>${pl[0]}<span class="srh">礼拝場</span>${pl[1 + Number(String(row.c).split('-')[1])] || ''}</span>` : `${opt(r, pi, 0, pl[1])}<span class="sd">・</span>${opt(r, pi, 1, pl[2])}`}</td>`).join('')}</tr>`;
   }
