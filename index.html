@@ -752,6 +752,8 @@ body.stzopen{overflow:hidden}
 .stp:not(.ed):not(.e1) table.seat tbody td.stm[rowspan]{height:40px}
 /* 表示1は空行を出さないかわりに、時刻の行を高く（2026-12-12-4。利用者の希望。それまでは26px） */
 .stp.e1:not(.ed) table.seat tbody td.stm{height:38px}
+/* 下の朝勤・献饌などの表も行を高く（2026-12-12-5。利用者の希望。見る画面だけ。表示1・表示2とも） */
+.stp:not(.ed) table.seatb th, .stp:not(.ed) table.seatb td{height:36px}
 /* 「〇だけ表示」は〇のある礼拝場の字（例「北 東・西」）を残し、〇の無い礼拝場の字を見えなくする（td.pnon）。-21 だけは青い〇の字のほかを全部消していたが、-22 で元に戻した（利用者の希望） */
 .stp .stbtn.st1{flex-wrap:nowrap;gap:5px} .stp .stbtn.st1 .addf{white-space:nowrap;padding:6px 8px;flex:0 1 auto;min-width:0}  /* 4つのボタンを横1列に（2026-12-10-4。利用者の希望。-2・-3 は「拡大」が下の行） */
 @media (max-width:370px){ .stp .stbtn.st1{gap:3px} .stp .stbtn.st1 .addf{padding:5px 5px;font-size:12px} }
@@ -833,7 +835,7 @@ body.stzopen{overflow:hidden}
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-12-4';
+const APP_VERSION = '2026-12-12-5';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
