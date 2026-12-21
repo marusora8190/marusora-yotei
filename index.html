@@ -835,7 +835,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-21-5';
+const APP_VERSION = '2026-12-21-7';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2649,10 +2649,18 @@ function saveBookNo(){
 // 家族の生まれた年（罫線で囲んで薄く塗る。昭和40・46・60・63、平成12・14・15・16・18、令和2。2026-12-03-4に作り、2026-12-21-1で1985・1988・2020を足した。利用者の希望）
 const FAMILY_YEARS = [1965, 1971, 1985, 1988, 2000, 2002, 2003, 2004, 2006, 2020];
 const ERAS = [['明治',1868],['大正',1912],['昭和',1926],['平成',1989],['令和',2019]];
-function loadAgeBase(){ let v = AGE_BASE_DEFAULT; try { const x = Number(LS && LS.getItem('marusora-yotei-agebase')); if (x) v = x; } catch(e){} return Math.min(2200, Math.max(1912, v)); }
+// 「歳」の基準の年（2026-12-21-7。利用者の希望）：何も選んでいないときは今年（2027年より前なら2027年）。◀▶で選んだ年は、その年のあいだだけ覚える。
+// 新年になると選んだ年は忘れて、自動で今年に進む（いつ選んだかの年は marusora-yotei-agebase-yr に覚える。それが無い古い記録は使わない）
+function ageDefault(){ return Math.max(AGE_BASE_DEFAULT, new Date().getFullYear()); }
+function loadAgeBase(){
+  const ty = new Date().getFullYear(); let v = ageDefault();
+  try { const x = Number(LS && LS.getItem('marusora-yotei-agebase')), yr = Number(LS && LS.getItem('marusora-yotei-agebase-yr')); if (x && yr === ty) v = x; } catch(e){}
+  S.ageBaseYr = ty;
+  return Math.min(2200, Math.max(1912, v));
+}
 function setAgeBase(y){
-  y = Math.min(2200, Math.max(1912, Math.round(Number(y) || AGE_BASE_DEFAULT)));
-  S.ageBase = y; try { LS && LS.setItem('marusora-yotei-agebase', String(y)); } catch(e){}
+  y = Math.min(2200, Math.max(1912, Math.round(Number(y) || ageDefault())));
+  S.ageBase = y; S.ageBaseYr = new Date().getFullYear(); try { LS && LS.setItem('marusora-yotei-agebase', String(y)); LS && LS.setItem('marusora-yotei-agebase-yr', String(S.ageBaseYr)); } catch(e){}
   render();
 }
 // 年号：その年に改元があったときは、前の年号の年に「(1)」を付ける（例 明治45(1)）。新しい年号の名前は次の行の上に出す
@@ -2662,15 +2670,19 @@ function eraOf(y){
   return { name: ERAS[i][0], n: String(y - ERAS[i][1] + 1), next: '' };
 }
 function ageHtml(){
-  const base = S.ageBase || (S.ageBase = loadAgeBase()), ty = new Date().getFullYear();
+  const ty = new Date().getFullYear();
+  if (S.ageBase && S.ageBaseYr !== ty) S.ageBase = 0;  // 新年になったら、選んだ年を忘れて今年に進む
+  const base = S.ageBase || (S.ageBase = loadAgeBase());
   const items = [];   // {era:'名前'} か {r,y,g}
   items.push({era:'寛政'}, {r:'', y:1798, g:'10'}, {era:'天保'}, {r:1, y:1838, g:'9'}, {era:'明治'});
   for (let y = 1912; y <= base; y++){
     if (y >= 1913 && y <= 1926) continue;  // 大正（1913〜1926年）は出さない（2026-12-21-5。利用者の希望）。1912年（明治45(1)）の次は昭和
     const e = eraOf(y);
-    items.push({ r: y - 1837, y, g: e.n, en: e.name });
+    // 昭和以降は、年齢が100をこえる行は出さない（2026-12-21-6。利用者の希望。新年になって基準の年が進むと、先頭の行は100のまま、101になる行は自動で消える）
+    if (!(y >= 1927 && base - y > 100)) items.push({ r: y - 1837, y, g: e.n, en: e.name });
     if (e.next) items.push({ era: e.next === '大正' ? '昭和' : e.next });
   }
+  for (let k = items.length - 2; k >= 0; k--) if (items[k].era && items[k+1].era) items.splice(k, 1);  // 行が全部消えた年号の名前は出さない（名前が続くときは後ろだけ残す）
   if (items.length && items[items.length-1].era) items.pop();
   // スマホもパソコンも3つの列に分ける（2026-12-03-3〜。それまでスマホは2つ）
   const nCol = 3;
