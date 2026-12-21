@@ -662,7 +662,7 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 .stcal .stcg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .stcal .stcl{font-size:12px;color:var(--sub);margin-top:6px;text-align:center}
 .stcal .stcl .du{display:inline-block;width:14px;height:14px;border-radius:50%;background:#cfe0f5;vertical-align:-2px}
-.stcal .stcl .rec{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--mine);color:transparent;line-height:10px;vertical-align:-2px;margin-left:6px}
+.stcal .stcl .rec{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--mine);color:transparent;vertical-align:-4px;margin-left:6px}
 .stp .sth{text-align:center;font-size:19px;letter-spacing:.2em;margin:2px 0 6px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}
 .stp table.seat tr.semp td.spl, .stp table.seat tr.semp td.sop, .stp table.seat tr.semp .sd, .stp table.seat tr.semp .so, .stp table.seat tr.semp .nc{color:transparent}  /* 空いた行の「：」も見えなく（2026-12-09-17） */  /* 字だけ見えなくして行の高さはそのまま（2026-12-09-15） */
 .stp table.seat td.pnon, .stp table.seat td.pnon .so, .stp table.seat td.pnon .sd{color:transparent}  /* 「〇の場所だけ表示」のとき、〇の無い場所の字を見えなくする（罫線・行の高さはそのまま。2026-12-09-30） */
@@ -835,7 +835,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-21-1';
+const APP_VERSION = '2026-12-21-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2210,7 +2210,7 @@ function seatCalHtml(log){
   }
   return `<div class="stcal"><div class="stch"><button type="button" data-act="stcalmv" data-n="-1">◀</button><b>${y}年${m}月</b><button type="button" data-act="stcalmv" data-n="1">▶</button></div>
     <div class="stcg">${WD.map((w, i) => `<span class="wd${i === 0 ? ' r' : ''}">${w}</span>`).join('')}${cells}</div>
-    <div class="stcl"><span class="du">　</span>当番日　<span class="rec">○</span>記録あり</div></div>`;
+    <div class="stcl"><span class="du">　</span>当番日　<span class="rec">　</span>記録あり</div></div>`;
 }
 async function seatCalMove(n){ let [y, m] = S.seatCal; m += n; if (m < 1){ m = 12; y--; } if (m > 12){ m = 1; y++; } S.seatCal = [y, m]; seatCalRefresh(); try { await loadYear(y); seatCalRefresh(); } catch(e){} }
 // 設定の「🪑 座の記録」のカレンダー（2026-12-09-27。利用者の希望。それまでは「座」の上）。日を押すとその日の「座」を開く
