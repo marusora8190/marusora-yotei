@@ -835,7 +835,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-12-7';
+const APP_VERSION = '2026-12-21-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2640,8 +2640,8 @@ function saveBookNo(){
   document.getElementById('bookNo').value = v; showBookNo(); setHdrH();
   msg('noMsg', v ? '保存しました ✓' : '番号を出さないようにしました', true);
 }
-// 家族の生まれた年（罫線で囲んで薄く塗る。昭和40・46、平成12・14・15・16・18。2026-12-03-4。利用者の希望）
-const FAMILY_YEARS = [1965, 1971, 2000, 2002, 2003, 2004, 2006];
+// 家族の生まれた年（罫線で囲んで薄く塗る。昭和40・46・60・63、平成12・14・15・16・18、令和2。2026-12-03-4に作り、2026-12-21-1で1985・1988・2020を足した。利用者の希望）
+const FAMILY_YEARS = [1965, 1971, 1985, 1988, 2000, 2002, 2003, 2004, 2006, 2020];
 const ERAS = [['明治',1868],['大正',1912],['昭和',1926],['平成',1989],['令和',2019]];
 function loadAgeBase(){ let v = AGE_BASE_DEFAULT; try { const x = Number(LS && LS.getItem('marusora-yotei-agebase')); if (x) v = x; } catch(e){} return Math.min(2200, Math.max(1912, v)); }
 function setAgeBase(y){
