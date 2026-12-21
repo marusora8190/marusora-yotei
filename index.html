@@ -835,7 +835,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-21-2';
+const APP_VERSION = '2026-12-21-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1224,11 +1224,15 @@ const ROSTER_URL = 'https://thwlerletbndqqtrodub.supabase.co/functions/v1/maruso
 const PUSH_URL = 'https://thwlerletbndqqtrodub.supabase.co/functions/v1/marusora-push';
 // 「座」の参考の表（2026-12-09-35）：月・期間ごとに、その期間のいちばん新しい記録。記録が無い日に⑧が出すもの（seatSheetFor の 'ref'）と同じ。
 // ①へも送り、①の詰員の画面で青木さんの日に記録が無いときも⑧と同じ表を出す
+// 保存した時刻（2026-12-21-3。利用者の希望）：⑧で保存した日の時刻を覚え、①へ送る。「期間の最新」は、当番日の新しさではなく、あとから保存したほうにする
+function seatAtMark(day){ (S.seatLogAt = S.seatLogAt || new Map()).set(day, new Date().toISOString()); }
+// 新しい順に並べる比べ方：保存した時刻が新しいほうが先。時刻が無い日は当番日の新しさ（a・b は日の文字）
+function seatNewerFirst(a, b){ const x = (S.seatLogAt && S.seatLogAt.get(a)) || '', y = (S.seatLogAt && S.seatLogAt.get(b)) || ''; return x === y ? (a < b ? 1 : a > b ? -1 : 0) : (x < y ? 1 : -1); }
 function seatRefMap(){
   const out = {}, log = S.seatLog || new Map();
-  for (const k of [...log.keys()].sort()){
+  for (const k of [...log.keys()].sort((a, b) => -seatNewerFirst(a, b))){
     const [, m, d] = k.split('-').map(Number), j = seatFind(seatMonth(m), d);
-    if (j >= 0) out[m + '-' + j] = { d: k, data: log.get(k) };
+    if (j >= 0) out[m + '-' + j] = { d: k, data: log.get(k), at: (S.seatLogAt && S.seatLogAt.get(k)) || null };
   }
   return out;
 }
@@ -1282,6 +1286,7 @@ async function seatSync1(token){
   if (!got || !Array.isArray(got.dates) || !/^\d{4}-\d{2}-\d{2}$/.test(got.cutoff || '')) return '';
   const pend = seatPendGet();
   const one = new Map((got.days || []).filter(r => r && r.data && Array.isArray(r.data.rows)).map(r => [r.d, r.data]));
+  const oneAt = new Map((got.days || []).filter(r => r && r.at).map(r => [r.d, r.at]));  // ①で保存した時刻（2026-12-21-3）
   const { data: mineRows, error } = await sb.from('marusora_seat_days').select('day,data').gte('day', got.cutoff).range(0, 999);
   if (error) throw error;
   const mine = new Map((mineRows || []).map(r => [r.day, r.data]));
@@ -1289,7 +1294,7 @@ async function seatSync1(token){
   for (const d of got.dates){
     if (pend[d]) continue;
     const o = one.get(d), m = mine.get(d);
-    if (o && seatCanon(o) !== seatCanon(m)) ups.push({ day: d, data: o, updated_at: now });
+    if (o && seatCanon(o) !== seatCanon(m)) ups.push({ day: d, data: o, updated_at: oneAt.get(d) || now });
     else if (!o && m) dels.push(d);
   }
   if (ups.length){ const { error: e1 } = await sb.from('marusora_seat_days').upsert(ups); if (e1) throw e1; }
@@ -1787,9 +1792,10 @@ async function seatLoadDuty(){
 // 日を出すとき：その日の記録があればそれ、無ければ同じ月・同じ期間のほかの日の記録のいちばん新しいもの（参考）、それも無ければ期間の表
 async function seatLoadLog(){
   try {
-    const { data, error } = await sb.from('marusora_seat_days').select('day,data').order('day', { ascending: false }).range(0, 999);
+    const { data, error } = await sb.from('marusora_seat_days').select('day,data,updated_at').order('day', { ascending: false }).range(0, 999);
     if (error) throw error;
     S.seatLog = new Map((data || []).filter(r => r.data && Array.isArray(r.data.rows)).map(r => [r.day, r.data]));
+    S.seatLogAt = new Map((data || []).filter(r => r.data && Array.isArray(r.data.rows) && r.updated_at).map(r => [r.day, r.updated_at]));  // 保存した時刻（2026-12-21-3。①の「期間の最新」を、あとから保存したものにするため）
     if (S.view === 'seat' && !S.seatEdit) seatRedraw();
     seatCalRefresh();
   } catch(e){}
@@ -1803,7 +1809,7 @@ function seatSheetFor(day){
   if (per && per.set) return { sheet: { rows: per.rows, bot: per.bot }, src: 'per', per: `${m}月 ${seatShort(per, m)}` };
   const kp = (S.seatKeep && per) ? S.seatKeep[`${m}-${per.f}-${per.t}`] : null;
   const same = k => { const [, mm, dd] = k.split('-').map(Number); if (mm !== m) return false; const j = seatFind(list, dd); return j >= 0 && list[j] === per; };
-  const ref = [...log.keys()].filter(k => k !== day && same(k)).sort().reverse()[0];
+  const ref = [...log.keys()].filter(k => k !== day && same(k)).sort(seatNewerFirst)[0];
   // 2026-12-10-64〜（利用者の希望）：①のサンプル（S.seatKeep）があればいつもそれ（①の詰員の画面と同じ。①の管理画面で直したサンプルも⑧に出る）。⑧の記録は①へ送ると、その期間でいちばん新しければ①のサンプルになる
   if (kp && kp.data && Array.isArray(kp.data.rows)) return { sheet: kp.data, src: 'ref', ref: kp.d };
   if (ref) return { sheet: log.get(ref), src: 'ref', ref };
@@ -1833,7 +1839,7 @@ async function seatSaveDay(){
   const data = { rows: p.rows, bot: p.bot, ...(Object.keys(mo).length ? { memo: mo } : {}) };
   const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
   if (error) return msg('stMsg', '保存できませんでした（電波を確かめてください）', false);
-  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
+  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data)); seatAtMark(day);
   seat1Send(day, 'save', data);  // ①へも（青木さんの当番日だけ①が受け取る。2026-12-09-34）
   pushSeatExtra();  // 参考の表も①へ（2026-12-09-35）
   S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', `${seatDayFull(day)}の記録を保存しました ✓`, true);
@@ -1843,7 +1849,7 @@ async function seatDelDay(){
   if (!confirm(`${seatDayFull(day)}の記録を消しますか？`)) return;
   const { error } = await sb.from('marusora_seat_days').delete().eq('day', day);
   if (error) return msg('stMsg', '消せませんでした（電波を確かめてください）', false);
-  S.seatLog.delete(day); seat1Send(day, 'del');  // ①からも（2026-12-09-34）
+  S.seatLog.delete(day); if (S.seatLogAt) S.seatLogAt.delete(day); seat1Send(day, 'del');  // ①からも（2026-12-09-34）
   pushSeatExtra();  // 参考の表も①へ（2026-12-09-35）
   S.seatEdit = false; S.seatDayDraft = null; seatRedraw(); msg('stMsg', '記録を消しました', true);
 }
@@ -1995,7 +2001,7 @@ async function seatQuickSave(fn, okMsg){
   if (fn(data) === false) return;
   const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
   if (error) return msg('stMsg', '保存できませんでした（電波を確かめてください）', false);
-  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
+  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data)); seatAtMark(day);
   seat1Send(day, 'save', data);  // ①へも
   pushSeatExtra();               // 参考の表も①へ
   seatRedraw(); msg('stMsg', okMsg || '保存しました ✓', true);
@@ -2039,7 +2045,7 @@ async function seatSetCount(n){
   data.bot = data.bot || {}; data.bot.n = String(n);
   const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
   if (error) return msg('stMsg', '保存できませんでした（電波を確かめてください）', false);
-  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
+  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data)); seatAtMark(day);
   seat1Send(day, 'save', data);
   if (!rec) pushSeatExtra();
   seatRedraw();
@@ -2132,7 +2138,7 @@ async function seatZoomSave(){
   if (!Object.keys(memo).length) delete data.memo;
   const { error } = await sb.from('marusora_seat_days').upsert({ day, data, updated_at: new Date().toISOString() });
   if (error){ msg('stzMsg', 'ﾒﾓを保存できませんでした（電波を確かめてください）', false); return false; }
-  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data));
+  (S.seatLog = S.seatLog || new Map()).set(day, seatClone(data)); seatAtMark(day);
   seat1Send(day, 'save', data);  // ①へも（青木さんの当番日だけ①が受け取る）
   if (!rec) pushSeatExtra();     // 記録が増えたので参考の表も①へ（ﾒﾓは marusora-push が外す）
   msg('stzMsg', 'ﾒﾓを保存しました ✓', true);
