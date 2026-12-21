@@ -835,7 +835,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-21-3';
+const APP_VERSION = '2026-12-21-4';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2977,11 +2977,36 @@ document.addEventListener('touchend', async ev => {
 // アプリに戻ったときに読み直す（書いている途中は読み直さない）
 document.addEventListener('visibilitychange', async () => {
   if (!document.hidden) setLoginYear();  // ログイン画面を開いたまま年が変わっても直す
+  if (!document.hidden && Date.now() - verLastCheck > 5 * 60 * 1000) checkNewVersion();  // 戻ったとき、新しい版が上がっていれば自動で更新（2026-12-21-4）
   if (document.visibilityState === 'hidden'){ flushAll(); return; }
   if (!loggedIn || dlgDay || timers.size || (document.activeElement && document.activeElement.matches('textarea,input,[contenteditable]'))) return;
   try { S.loadedYears.clear(); S.memos.clear(); S.dutyYears.clear(); S.dutyNames = null; await loadMasters(); await render(); } catch(e){ handleErr(e, '読み込み'); }
 });
 window.addEventListener('beforeunload', ev => { if (timers.size){ flushAll(); ev.preventDefault(); ev.returnValue = ''; } });
+// ===== 開いたとき・戻ったときに、新しい版が上がっていれば自動で読み込み直す（2026-12-21-4。利用者の希望） =====
+// このページ自身を読み直して版の印（APP_VERSION）を見る。違えば、保存してから読み込み直す（Update ボタンと同じ。ログインはし直さない）。
+// 書いている途中は読み直さない（次に開いた・戻ったときにまた見る）。同じ版へは1回だけ（読み込み直しをくり返さないため）。電波が無いなど失敗しても何も出さない
+let verChecking = false, verLastCheck = 0;
+async function checkNewVersion(){
+  if (verChecking) return;
+  verChecking = true; verLastCheck = Date.now();
+  try {
+    const base = location.href.split('#')[0].split('?')[0];
+    const res = await fetch(base + '?vcheck=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const text = await res.text();
+    const m = new RegExp("APP_" + "VERSION = '([0-9A-Za-z_.-]+)'").exec(text);
+    if (!m || m[1] === APP_VERSION) return;
+    let tried = ''; try { tried = sessionStorage.getItem('marusora-yotei-autoupd') || ''; } catch(e){}
+    if (tried === m[1]) return;
+    if (dlgDay || timers.size || (document.activeElement && document.activeElement.matches('textarea,input,[contenteditable]'))) return;
+    try { sessionStorage.setItem('marusora-yotei-autoupd', m[1]); } catch(e){}
+    await flushAll();
+    toast('新しい版に更新します');
+    try { await fetch(base, { cache: 'reload' }); } catch(e){}
+    setTimeout(() => location.reload(), 700);
+  } catch(e){ /* 電波が無いときなど。今までどおり使える */ } finally { verChecking = false; }
+}
 document.getElementById('updBtn').addEventListener('click', async () => {
   await flushAll();
   try { await fetch(location.href.split('#')[0], { cache: 'reload' }); } catch(e){}
@@ -3170,6 +3195,7 @@ document.getElementById('lnum').addEventListener('keydown', ev => { if (ev.key =
   let opened = false; try { opened = sessionStorage.getItem('marusora-yotei-opened') === '1'; } catch(e){}
   // アプリを開いたときはいつも表紙から。Update で読み直したとき（同じ画面のまま）は表紙を出さずに前の画面へ
   if (has && opened) showApp(); else showLogin(has);
+  checkNewVersion();  // 開いたとき、新しい版があれば自動で更新（2026-12-21-4）
 })();
 </script>
 </body>
