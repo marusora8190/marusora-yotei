@@ -835,7 +835,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-21-7';
+const APP_VERSION = '2026-12-21-8';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2649,9 +2649,9 @@ function saveBookNo(){
 // 家族の生まれた年（罫線で囲んで薄く塗る。昭和40・46・60・63、平成12・14・15・16・18、令和2。2026-12-03-4に作り、2026-12-21-1で1985・1988・2020を足した。利用者の希望）
 const FAMILY_YEARS = [1965, 1971, 1985, 1988, 2000, 2002, 2003, 2004, 2006, 2020];
 const ERAS = [['明治',1868],['大正',1912],['昭和',1926],['平成',1989],['令和',2019]];
-// 「歳」の基準の年（2026-12-21-7。利用者の希望）：何も選んでいないときは今年（2027年より前なら2027年）。◀▶で選んだ年は、その年のあいだだけ覚える。
+// 「歳」の基準の年（2026-12-21-7。利用者の希望）：何も選んでいないときは今年（2026-12-21-8で、2027年より前でも今年にした。それまでは2027年が下限だった）。◀▶で選んだ年は、その年のあいだだけ覚える。
 // 新年になると選んだ年は忘れて、自動で今年に進む（いつ選んだかの年は marusora-yotei-agebase-yr に覚える。それが無い古い記録は使わない）
-function ageDefault(){ return Math.max(AGE_BASE_DEFAULT, new Date().getFullYear()); }
+function ageDefault(){ return new Date().getFullYear() || AGE_BASE_DEFAULT; }
 function loadAgeBase(){
   const ty = new Date().getFullYear(); let v = ageDefault();
   try { const x = Number(LS && LS.getItem('marusora-yotei-agebase')), yr = Number(LS && LS.getItem('marusora-yotei-agebase-yr')); if (x && yr === ty) v = x; } catch(e){}
