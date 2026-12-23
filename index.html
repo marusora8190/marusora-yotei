@@ -675,6 +675,8 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 @media (max-width:380px){ .stp .stdate{font-size:13px;gap:4px} .stp .stright{gap:5px} .stp .stright .stk, .stp .stright .stv{font-size:11px} .stp .stright .stv b{font-size:13px} }
 @media (max-width:340px){ .stp .stdate{font-size:11.5px} .stp .stright{gap:4px} .stp .stright .stk, .stp .stright .stv{font-size:10px} .stp .stright .stv b{font-size:11.5px} }  /* 幅の狭いスマホでも1行に（2026-12-09-25） */
 .stwrap{overflow-x:auto}
+.stp .stnext{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:8px 2px 0;font-size:15px;font-weight:bold}  /* 翌日の日付とまなび（2026-12-23-1） */
+.stp .stnext .stk{font-size:12px;font-weight:normal;color:var(--text);margin-right:2px} .stp .stnext .stv{color:var(--mine);font-size:14px;font-weight:900}
 table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58}
 table.seat th, table.seat td, table.seatb th, table.seatb td{border:1px solid #4a4f58;text-align:center;white-space:nowrap}
 table.seat th{font-weight:bold;padding:3px 2px;font-size:14px}
@@ -835,7 +837,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-21-8';
+const APP_VERSION = '2026-12-23-1';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1955,6 +1957,7 @@ function seatHtml(){
       <tr><th>撤　饌</th><td colspan="2"${(!ed && dm) ? ' data-act="stqb" data-k="tes" class="sqb"' : ''}>${bf('tes')}</td><th>お掃除</th><td colspan="2"${(!ed && dm) ? ' data-act="stqb" data-k="sou" class="sqb"' : ''}>${bf('sou')}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2"${(!ed && dm) ? ' data-act="stqb" data-k="asasoM" class="sqb"' : ''}>${ed ? `<input type="text" class="stb" data-k="asasoM" value="${esc(String(b.asasoM || '').trim() || (au && au.asaso) || b.asaso || '')}" data-auto="${esc((au && au.asaso) || b.asaso || '')}">` : esc(asasoV)}</td><th>献　饌</th><td colspan="2">${bf('ken')}</td></tr>
     </tbody></table></div>
+    ${(!ed && dm) ? seatNextLine(S.seatDay) : ''}
     ${tools}
     <div class="msg" id="stMsg"></div>
   </div>`;
@@ -2195,6 +2198,13 @@ function seatRot(day){
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
   const i = days.indexOf(d); if (i < 0) return '';
   return `<span class="sti"><span class="stk">まなび</span><span class="stv"><b>${seatRotLong(ROT[i % 7])}</b></span></span>`;  // 前は「○日」。2026-12-09-43 で「まなび」に（利用者の希望）
+}
+// 下の表の下（2026-12-23-1。利用者の希望）：出している日の翌日の日付と、その日の「まなび」を左寄せで
+function seatNextLine(day){
+  if (!day) return '';
+  const [y, m, d] = day.split('-').map(Number), t = new Date(y, m - 1, d + 1), pad = n => String(n).padStart(2, '0');
+  const next = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  return `<div class="stnext"><span>${rikkyoLabel(t.getFullYear())}${t.getMonth() + 1}月${t.getDate()}日(${WD[t.getDay()]})</span>${seatRot(next)}</div>`;
 }
 // 日付の行の右（2026-12-09-20）：左に名前・右に中身の3行。「油　量　52mℓ」「お下り　19:00」「27日　よ」（26日〜25日の表の行）
 function seatRight(asaso, day){
