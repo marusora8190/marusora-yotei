@@ -675,7 +675,7 @@ body[data-view=seat] main{max-width:430px}  /* パソコンもスマホと同じ
 @media (max-width:380px){ .stp .stdate{font-size:13px;gap:4px} .stp .stright{gap:5px} .stp .stright .stk, .stp .stright .stv{font-size:11px} .stp .stright .stv b{font-size:13px} }
 @media (max-width:340px){ .stp .stdate{font-size:11.5px} .stp .stright{gap:4px} .stp .stright .stk, .stp .stright .stv{font-size:10px} .stp .stright .stv b{font-size:11.5px} }  /* 幅の狭いスマホでも1行に（2026-12-09-25） */
 .stwrap{overflow-x:auto}
-.stp .stnext{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:8px 2px 0;font-size:15px;font-weight:bold}  /* 翌日の日付とまなび（2026-12-23-1） */
+.stp .stnext{display:flex;justify-content:flex-end;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:8px 2px 0;font-size:15px;font-weight:bold}  /* 翌日の日付とまなび（2026-12-23-1） */
 .stp .stnext .stk{font-size:12px;font-weight:normal;color:var(--text);margin-right:2px} .stp .stnext .stv{color:var(--mine);font-size:14px;font-weight:900}
 table.seat, table.seatb{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #4a4f58}
 table.seat th, table.seat td, table.seatb th, table.seatb td{border:1px solid #4a4f58;text-align:center;white-space:nowrap}
@@ -837,7 +837,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-23-3';
+const APP_VERSION = '2026-12-23-4';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
