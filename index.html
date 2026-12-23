@@ -837,7 +837,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-23-1';
+const APP_VERSION = '2026-12-23-2';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -2203,11 +2203,14 @@ function seatRot(day){
 function seatNextLine(day){
   if (!day) return '';
   const [y, m, d] = day.split('-').map(Number), t = new Date(y, m - 1, d + 1), pad = n => String(n).padStart(2, '0');
+  if (t.getMonth() === 0 && t.getDate() === 1) return '';  // 12月31日は何も出さない（毎年1月1日はまなびが無い。2026-12-23-2）
   const next = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
   return `<div class="stnext"><span>${rikkyoLabel(t.getFullYear())}${t.getMonth() + 1}月${t.getDate()}日(${WD[t.getDay()]})</span>${seatRot(next)}</div>`;
 }
 // 日付の行の右（2026-12-09-20）：左に名前・右に中身の3行。「油　量　52mℓ」「お下り　19:00」「27日　よ」（26日〜25日の表の行）
 function seatRight(asaso, day){
+  // 毎年1月1日は「襖閉19:00」だけ（油量・まなびは出さない。2026-12-23-2。利用者の希望）
+  if (day && day.slice(5) === '01-01') return '<span class="stright"><span class="sti"><span class="stk">襖閉</span><span class="stv"><b>19:00</b></span></span></span>';
   const a = seatOil(asaso), o = seatOsa(day), r = seatRot(day);
   return (a || o || r) ? `<span class="stright">${a}${o}${r}</span>` : '';
 }
