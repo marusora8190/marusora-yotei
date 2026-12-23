@@ -837,7 +837,7 @@ table.seatl td.lm.lm0{padding:1px 3px 0} table.seatl td.lm.lm1{padding:0 3px 1px
 <script>
 'use strict';
 // ===== 接続先（スパーベース。anonキーは公開してよいもの。データはログインしないと読めない） =====
-const APP_VERSION = '2026-12-23-2';
+const APP_VERSION = '2026-12-23-3';
 const SB_URL = 'https://zhxuntrhxnrssqpvcmvl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoeHVudHJoeG5yc3NxcHZjbXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDcyNjYsImV4cCI6MjA5NzgyMzI2Nn0.l3pwvKZVVJqDA4HORqt-Op-cTvVF3bkX1ovWgAuSO58';
 const LOGIN_EMAIL = 'marusora@marusora-apps.example.com';
@@ -1914,7 +1914,7 @@ function seatHtml(){
       body += `<tr class="sny"><td class="stm">${tmN}</td>${SEAT_PLACES.map((pl, pi) => {
         const has = nyC.startsWith(pi + '-'), pn = (!ed && S.seatOnlyOn && !has) ? ' pnon' : '', ch = has ? pl[1 + Number(nyC.split('-')[1])] || '' : '';
         const so = (oi, nm) => ed ? `<button type="button" class="so${nyC === pi + '-' + oi ? ' on' : ''}" data-act="stny" data-k="${pi}-${oi}">${nm}</button>` : `<span class="so${nyC === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
-        const inner = (!ed && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>` : `${so(0, pl[1])}<span class="sd">・</span>${so(1, pl[2])}`;
+        const inner = (!ed && !e1 && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>` : `${so(0, pl[1])}<span class="sd">・</span>${so(1, pl[2])}`;
         return `<td class="spl${pn}">${pl[0]}</td><td class="sop${pn}">${inner}</td>`;
       }).join('')}</tr>`;
     } }
